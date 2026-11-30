@@ -351,14 +351,14 @@ export function initPortfolioUI({ getEngine, setThemeCallback, setLiteCallback }
     const letters = $$('.ch');
     gsap.set(letters, { yPercent: 115 });
     introTL = gsap.timeline({ paused: true });
-    introTL.to(letters, { yPercent: 0, duration: 1.4, ease: 'power4.out', stagger: { each: 0.045, from: 'center' } });
-    introTL.to('#home .rv', { opacity: 1, y: 0, scale: 1, duration: 1.05, ease: 'power4.out', stagger: 0.11 }, 0.3);
-    ASM.v = 0;
+    introTL.to(letters, { yPercent: 0, duration: 1.05, ease: 'power4.out', stagger: { each: 0.038, from: 'center' } });
+    introTL.to('#home .rv', { opacity: 1, y: 0, scale: 1, duration: 0.85, ease: 'power4.out', stagger: 0.08 }, 0.2);
+    ASM.v = 0.45;
     introTL.to(
       ASM,
       {
         v: 1,
-        duration: 2.6,
+        duration: 1.4,
         ease: 'power3.out',
         onUpdate: () => {
           const eng = getEngine();
@@ -367,7 +367,6 @@ export function initPortfolioUI({ getEngine, setThemeCallback, setLiteCallback }
       },
       0
     );
-    introTL.fromTo('#heroGlow', { opacity: 0 }, { opacity: 1, duration: 2.0, ease: 'power2.out' }, 0.2);
 
     window.ScrollTrigger.batch('main .rv:not(#home .rv)', {
       start: 'top 90%',
@@ -463,14 +462,14 @@ export function initPortfolioUI({ getEngine, setThemeCallback, setLiteCallback }
         requestAnimationFrame(() => {
           if (pre) {
             pre.classList.add('done');
-            setTimeout(() => pre.parentNode && pre.parentNode.removeChild(pre), 2200);
+            setTimeout(() => pre.parentNode && pre.parentNode.removeChild(pre), 1400);
           }
-          if (introTL) setTimeout(() => introTL.play(), RM ? 0 : 420);
+          if (introTL) setTimeout(() => introTL.play(), RM ? 0 : 120);
         });
-      }, RM ? 0 : 220);
-    }, RM ? 0 : 60);
+      }, RM ? 0 : 100);
+    }, RM ? 0 : 40);
   }
-  setTimeout(releasePreloader, 3400);
+  setTimeout(releasePreloader, 2600);
 
   // Fast scroll jump detector
   (function initFastScrollDetector() {

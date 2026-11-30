@@ -15,8 +15,9 @@ export class UniverseEngine {
     this.onSelectTarget = options.onSelectTarget || (() => {});
     this.onReady = options.onReady || (() => {});
 
-    this.isMobile = window.innerWidth < 820;
-    this.isCompact = this.isMobile || (window.innerWidth / Math.max(1, window.innerHeight)) < 1.05;
+    this.isMobile = window.innerWidth <= 960;
+    this.isPortrait = (window.innerWidth / Math.max(1, window.innerHeight)) < 1.05;
+    this.isCompact = this.isMobile;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.finePointer = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
     this.lite = this._readLiteFlag();
@@ -27,7 +28,7 @@ export class UniverseEngine {
     this.scrollProgress = 0;
     this.scrollVelocity = 0;
     this.pulseStrength = 0;
-    this.introFactor = 0;
+    this.introFactor = 0.45;
     this.pointer = { x: 0, y: 0, tx: 0, ty: 0, ndcX: -9, ndcY: -9 };
     this.hoveredHit = null;
     this.paused = false;
@@ -81,15 +82,15 @@ export class UniverseEngine {
     this.height = h;
 
     this.renderer = new THREE.WebGLRenderer({
-      alpha: false,
+      alpha: true,
       antialias: !this.isCompact && !this.lite,
       powerPreference: 'high-performance',
       stencil: false
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
-    this.renderer.setClearColor(0x04050c, 1);
+    this.renderer.toneMappingExposure = 1.16;
+    this.renderer.setClearColor(0x03040a, 1);
 
     this._updatePixelRatio();
     this.renderer.setSize(w, h, false);
@@ -99,9 +100,9 @@ export class UniverseEngine {
     this.hostEl.appendChild(this.canvas);
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x04050c, 0.0085);
+    this.scene.fog = new THREE.FogExp2(0x03040a, 0.0042);
 
-    this.camera = new THREE.PerspectiveCamera(this.isCompact ? 50 : 44, w / h, 0.1, 220);
+    this.camera = new THREE.PerspectiveCamera(this.isPortrait ? 52 : 44, w / h, 0.1, 220);
     this.camera.position.set(0, 0.4, 16);
 
     this._onContextLost = (e) => {
@@ -188,15 +189,15 @@ export class UniverseEngine {
   _defineSpatialAnchors() {
     const mob = this.isCompact;
     this.anchors = [
-      { id: 'home', center: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(mob ? 0 : 2.1, mob ? 0.65 : 0.35, mob ? 9.4 : 8.2), lookOffset: new THREE.Vector3(mob ? 0 : -0.95, mob ? -0.3 : 0.1, 0) },
-      { id: 'preview', center: new THREE.Vector3(24, -3.0, -58), cam: new THREE.Vector3(24, mob ? -1.4 : -1.9, mob ? -45.5 : -48.0), lookOffset: new THREE.Vector3(0, mob ? -0.25 : 0.1, 0) },
-      { id: 'about', center: new THREE.Vector3(-22, 2.5, -116), cam: new THREE.Vector3(mob ? -22 : -19.2, mob ? 3.8 : 2.8, mob ? -103.5 : -106.2), lookOffset: new THREE.Vector3(mob ? 0 : -1.1, -0.1, 0) },
-      { id: 'skills', center: new THREE.Vector3(24, 0, -174), cam: new THREE.Vector3(24, mob ? 1.5 : 0.9, mob ? -158.0 : -162.0), lookOffset: new THREE.Vector3(0, mob ? -0.4 : -0.1, 0) },
-      { id: 'projects', center: new THREE.Vector3(-24, -1.5, -232), cam: new THREE.Vector3(-24, mob ? 0.4 : -0.2, mob ? -216.5 : -220.4), lookOffset: new THREE.Vector3(0, -0.1, 0) },
-      { id: 'journey', center: new THREE.Vector3(20, 2.5, -290), cam: new THREE.Vector3(17.4, mob ? 3.8 : 3.2, mob ? -277.5 : -280.4), lookOffset: new THREE.Vector3(0.4, -0.2, 0) },
-      { id: 'focus', center: new THREE.Vector3(-20, 0.5, -348), cam: new THREE.Vector3(mob ? -20 : -17.8, mob ? 1.8 : 1.0, mob ? -335.0 : -338.6), lookOffset: new THREE.Vector3(mob ? 0 : -0.9, 0, 0) },
-      { id: 'online', center: new THREE.Vector3(20, -1.0, -406), cam: new THREE.Vector3(20, mob ? 0.9 : 0.25, mob ? -392.8 : -396.0), lookOffset: new THREE.Vector3(0, -0.1, 0) },
-      { id: 'contact', center: new THREE.Vector3(0, 0, -468), cam: new THREE.Vector3(0, mob ? 1.3 : 0.9, mob ? -455.2 : -457.6), lookOffset: new THREE.Vector3(0, 0, 0) }
+      { id: 'home', center: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(mob ? 0 : 0.2, mob ? 0.45 : 0.2, mob ? 9.8 : 8.4), lookOffset: new THREE.Vector3(mob ? 0 : 0.55, mob ? 0.35 : 0.0, 0) },
+      { id: 'preview', center: new THREE.Vector3(24, -3.0, -58), cam: new THREE.Vector3(24, mob ? -1.4 : -1.9, mob ? -45.5 : -48.0), lookOffset: new THREE.Vector3(0, mob ? 0.1 : 0.1, 0) },
+      { id: 'about', center: new THREE.Vector3(-22, 2.5, -116), cam: new THREE.Vector3(mob ? -22 : -19.8, mob ? 3.7 : 2.8, mob ? -103.5 : -106.2), lookOffset: new THREE.Vector3(mob ? 0 : -0.8, 0.1, 0) },
+      { id: 'skills', center: new THREE.Vector3(24, 0, -174), cam: new THREE.Vector3(24, mob ? 1.3 : 0.7, mob ? -158.0 : -162.5), lookOffset: new THREE.Vector3(0, mob ? 0.15 : 0.05, 0) },
+      { id: 'projects', center: new THREE.Vector3(-24, -1.5, -232), cam: new THREE.Vector3(-24, mob ? 0.2 : -0.3, mob ? -216.5 : -220.4), lookOffset: new THREE.Vector3(0, 0.1, 0) },
+      { id: 'journey', center: new THREE.Vector3(20, 2.5, -290), cam: new THREE.Vector3(17.4, mob ? 3.6 : 3.1, mob ? -277.5 : -280.4), lookOffset: new THREE.Vector3(0.4, 0.0, 0) },
+      { id: 'focus', center: new THREE.Vector3(-20, 0.5, -348), cam: new THREE.Vector3(mob ? -20 : -18.2, mob ? 1.6 : 0.9, mob ? -335.0 : -338.6), lookOffset: new THREE.Vector3(mob ? 0 : -0.6, 0.1, 0) },
+      { id: 'online', center: new THREE.Vector3(20, -1.0, -406), cam: new THREE.Vector3(20, mob ? 0.7 : 0.2, mob ? -392.8 : -396.0), lookOffset: new THREE.Vector3(0, 0.1, 0) },
+      { id: 'contact', center: new THREE.Vector3(0, 0, -468), cam: new THREE.Vector3(0, mob ? 1.1 : 0.85, mob ? -455.2 : -457.6), lookOffset: new THREE.Vector3(0, 0.25, 0) }
     ];
 
     this.camPoints = this.anchors.map((a) => a.cam.clone());
@@ -234,6 +235,7 @@ export class UniverseEngine {
 
     // Build Sector 0 immediately so Hero core renders on first reveal
     this.ensureBuilt(0);
+    this.render(performance.now(), false);
     this.onReady();
   }
 
@@ -253,6 +255,7 @@ export class UniverseEngine {
       group,
       anchor: slot.anchor,
       isMobile: this.isCompact,
+      isPortrait: this.isPortrait,
       lite: this.lite,
       reducedMotion: this.reducedMotion,
       theme: { a: this.themeColors.a, b: this.themeColors.b, c: this.themeColors.c },
@@ -373,19 +376,20 @@ export class UniverseEngine {
 
     this.width = w;
     this.height = h;
-    this.isMobile = w < 820;
-    this.isCompact = this.isMobile || (w / Math.max(1, h)) < 1.05;
+    this.isMobile = w <= 960;
+    this.isPortrait = (w / Math.max(1, h)) < 1.05;
+    this.isCompact = this.isMobile;
     this._updatePixelRatio();
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.camera.fov = this.isCompact ? 50 : 44;
+    this.camera.fov = this.isPortrait ? 52 : 44;
     this.camera.updateProjectionMatrix();
     this.starMat.uniforms.uDpr.value = this.dpr;
     this._defineSpatialAnchors();
     for (const s of this.sectors) {
       if (s.built && s.group) {
         s.group.position.copy(this.anchors[this.sectors.indexOf(s)].center);
-        if (s.instance && s.instance.onResize) s.instance.onResize(this.isCompact);
+        if (s.instance && s.instance.onResize) s.instance.onResize(this.isCompact, this.isPortrait);
       }
     }
     this._dirty = true;

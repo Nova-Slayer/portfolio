@@ -43,28 +43,28 @@ export function initSectionFeatures(ctx) {
       });
     }
     if (skillInspector) {
-      skillInspector.style.setProperty('--c', sk.c);
+      skillInspector.style.setProperty('--cc', sk.c);
       skillInspector.dataset.skillIndex = String(activeSkillIdx);
       skillInspector.innerHTML = `
-        <div class="top">
-          <div class="hd">
-            <span>${esc(sk.tier)}</span>
-            <button class="m3b" type="button" aria-label="Skill options" aria-haspopup="menu" aria-expanded="false"><i class="m3" aria-hidden="true"></i></button>
+        <div class="skill-ins-head">
+          <span class="skill-tier">${esc(sk.tier)}</span>
+          <button class="m3b" type="button" aria-label="Skill options" aria-haspopup="menu" aria-expanded="false"><i class="m3" aria-hidden="true"></i></button>
+        </div>
+        <div class="skill-ins-grid">
+          <div class="skill-ins-main">
+            <h3>${esc(sk.n)}</h3>
+            <span class="lvl">${esc(sk.role)}</span>
+            <p>${esc(sk.d)}</p>
+            <div class="tags">${sk.tags.map((t) => `<span style="--c:${sk.c}">${esc(t)}</span>`).join('')}</div>
           </div>
-          <div class="mid skill-mid">
+          <div class="skill-ins-meta">
             <div class="skill-id-badge">
               <span class="av" aria-hidden="true"><svg class="i" viewBox="0 0 24 24">${sk.ic}</svg></span>
               <span class="shape-tag">${esc(sk.shapeLabel)}</span>
             </div>
-            <h3>${esc(sk.n)}</h3>
-            <span class="lvl">${esc(sk.role)}</span>
-            <p class="sbt">${esc(sk.d)}</p>
+            <span class="pill-b">Spatial Node 0${activeSkillIdx + 1}/0${SKILLS.length}</span>
+            <button class="btn primary sm qv-trigger" type="button" data-open-skill="${activeSkillIdx}"><span>Inspect Node</span><svg class="i"><use href="#i-ar"/></svg></button>
           </div>
-          <div class="tags">${sk.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-        </div>
-        <div class="foot">
-          <span class="pill-b">Spatial Node 0${activeSkillIdx + 1}/0${SKILLS.length}</span>
-          <button class="pill qv-trigger" type="button" data-open-skill="${activeSkillIdx}"><span>Inspect Node</span><svg class="i"><use href="#i-ar"/></svg></button>
         </div>
       `;
     }
@@ -92,8 +92,7 @@ export function initSectionFeatures(ctx) {
     skillRail.innerHTML = SKILLS.map(
       (sk, idx) =>
         `<button type="button" class="node-pill${idx === 0 ? ' active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-skill-btn="${idx}" style="--c:${sk.c}">
-          <span class="node-dot" aria-hidden="true"></span>
-          <span>${esc(sk.n)}</span>
+          <span class="node-pill-top"><span class="node-dot" aria-hidden="true"></span><span>${esc(sk.n)}</span></span>
           <small>${esc(sk.tier.split('·')[0].trim())}</small>
         </button>`
     ).join('');
@@ -114,22 +113,17 @@ export function initSectionFeatures(ctx) {
   if (projGrid) {
     projGrid.innerHTML = PROJECTS.map(
       (p, idx) =>
-        `<article class="proj dk c3d${p.wip ? ' hot' : ''}${idx === 0 ? ' active-proj' : ''}" data-proj-card="${idx}" style="--c:${p.c}">
-          <div class="top">
-            <div class="hd">
-              <span>${p.y} // ${esc(p.status)}</span>
-              <button class="m3b" type="button" aria-label="Card options" aria-haspopup="menu" aria-expanded="false"><i class="m3" aria-hidden="true"></i></button>
-            </div>
-            <div class="mid">
-              <h3>${esc(p.n)}</h3>
-              ${p.wip ? '<span class="wip">NOW BUILDING</span>' : ''}
-              <p class="sbt">${esc(p.d)}</p>
-            </div>
-            <div class="tags">${p.t.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        `<article class="proj cockpit-card c3d${p.wip ? ' hot' : ''}${idx === 0 ? ' active-proj' : ''}" data-proj-card="${idx}" style="--cc:${p.c};--c:${p.c}">
+          <div class="proj-row-hd">
+            <span>0${idx + 1} · ${p.y} // ${esc(p.status)}</span>
+            <button class="m3b" type="button" aria-label="Card options" aria-haspopup="menu" aria-expanded="false"><i class="m3" aria-hidden="true"></i></button>
           </div>
-          <div class="foot">
-            <button class="pill focus-btn" type="button" data-focus-proj="${idx}"><span>Focus 3D</span></button>
-            <a class="pill" href="${p.g}" target="_blank" rel="noopener noreferrer" aria-label="View ${esc(p.n)} on GitHub"><span>GitHub</span><svg class="i"><use href="#i-ar"/></svg></a>
+          <h3>${esc(p.n)}</h3>
+          <p class="sbt">${esc(p.d)}</p>
+          <div class="tags">${p.t.map((t) => `<span style="--c:${p.c}">${esc(t)}</span>`).join('')}</div>
+          <div class="proj-foot">
+            <button class="btn sm focus-btn" type="button" data-focus-proj="${idx}"><span>Focus 3D</span></button>
+            <a class="btn sm" href="${p.g}" target="_blank" rel="noopener noreferrer" aria-label="View ${esc(p.n)} on GitHub"><span>GitHub</span><svg class="i"><use href="#i-ar"/></svg></a>
           </div>
         </article>`
     ).join('');
@@ -150,6 +144,7 @@ export function initSectionFeatures(ctx) {
 
     if (projActiveCard) {
       projActiveCard.style.setProperty('--c', p.c);
+      projActiveCard.style.setProperty('--cc', p.c);
       projActiveCard.innerHTML = `
         <div class="proj-hud-meta">
           <span class="proj-hud-year">0${activeProjectIdx + 1}/0${PROJECTS.length} · ${p.y}</span>
@@ -158,7 +153,7 @@ export function initSectionFeatures(ctx) {
         <h3>${esc(p.n)}</h3>
         <p class="proj-hud-spec">${esc(p.spec)}</p>
         <p class="proj-hud-desc">${esc(p.d)}</p>
-        <div class="tags">${p.t.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        <div class="tags">${p.t.map((t) => `<span style="--c:${p.c}">${esc(t)}</span>`).join('')}</div>
         <div class="proj-hud-actions">
           <a class="btn primary sm" href="${p.g}" target="_blank" rel="noopener noreferrer"><span>Open on GitHub</span><svg class="i"><use href="#i-ar"/></svg></a>
           <button class="btn sm" type="button" data-open-proj="${activeProjectIdx}"><span>Inspect Deep Dive</span></button>
@@ -191,6 +186,21 @@ export function initSectionFeatures(ctx) {
   }
   selectProject(0, false);
   window.__selectProject = (idx) => selectProject(idx, true);
+
+  // Hero clean role cycler (zero CSS keyframe compositor glitches)
+  (function initHeroRoleCycle() {
+    const roleSpans = $$('#home .role > span');
+    if (!roleSpans.length) return;
+    let idx = 0;
+    roleSpans[0].classList.add('on');
+    if (RM || roleSpans.length === 1) return;
+    setInterval(() => {
+      if (D.hidden) return;
+      roleSpans[idx].classList.remove('on');
+      idx = (idx + 1) % roleSpans.length;
+      roleSpans[idx].classList.add('on');
+    }, 2200);
+  })();
 
   // Marquee, year, hero letter splits
   const mqTrack = $('#mqTrack');

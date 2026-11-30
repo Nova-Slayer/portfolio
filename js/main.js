@@ -82,7 +82,7 @@ function startUniverse() {
 
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fontsReady = (document.fonts && document.fonts.ready) || Promise.resolve();
-const minPreloaderWait = new Promise((r) => setTimeout(r, RM ? 220 : 2100));
+const minPreloaderWait = new Promise((r) => setTimeout(r, RM ? 180 : 1150));
 
 requestAnimationFrame(() => {
   setTimeout(() => {

@@ -398,15 +398,16 @@ export function initOverlays(ctx) {
   cpIn.addEventListener('input', cpRender);
 
   const nav = $('#nav');
+  const navActions = $('#navActions') || nav;
   const menuBtn = $('#menuBtn');
-  if (nav && menuBtn) {
+  if (navActions && menuBtn) {
     const kb = el('button', 'kbtn');
     kb.type = 'button';
     kb.setAttribute('aria-label', 'Open command palette');
     kb.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>CTRL K</span>';
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>CMD K</span>';
     kb.addEventListener('click', openCP);
-    nav.insertBefore(kb, menuBtn);
+    navActions.insertBefore(kb, menuBtn);
   }
 
   /* ---------- GLOBAL CLICKS + KEYBOARD ROUTING ---------- */
@@ -417,7 +418,7 @@ export function initOverlays(ctx) {
 
     const mbn = c('.m3b');
     if (mbn) {
-      const card = mbn.closest('.dk');
+      const card = mbn.closest('.cockpit-card, .dk');
       if (cmCard === card) {
         cmClose();
         return;

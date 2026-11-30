@@ -124,9 +124,9 @@ export function initHudAndRadar({ D, R, RM, fine, $, $$, getEngine, goTo, isMenu
       }
     });
 
-    $$('.dk').forEach((card) => {
+    $$('.cockpit-card, .dk').forEach((card) => {
       let raf = 0;
-      const max = card.classList.contains('proj') ? 5 : 6;
+      const max = card.classList.contains('proj') ? 4 : 5;
       card.addEventListener('pointermove', (e) => {
         const r = card.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width;
@@ -211,8 +211,8 @@ export function initHudAndRadar({ D, R, RM, fine, $, $$, getEngine, goTo, isMenu
   let rh = '<span class="rs" aria-hidden="true"></span><b class="rc" aria-hidden="true">01</b>';
   SECTORS.forEach((x, i) => {
     const a = (i / SECTORS.length) * 6.2832 - 1.5708;
-    const r = [31, 21, 37][i % 3];
-    rh += `<button type="button" data-id="${x.id}" aria-label="Go to ${x.label}" style="left:${(46 + Math.cos(a) * r - 5).toFixed(1)}px;top:${(46 + Math.sin(a) * r - 5).toFixed(1)}px"></button>`;
+    const r = [26, 17, 31][i % 3];
+    rh += `<button type="button" data-id="${x.id}" aria-label="Go to ${x.label}" style="left:${(39 + Math.cos(a) * r - 4).toFixed(1)}px;top:${(39 + Math.sin(a) * r - 4).toFixed(1)}px"></button>`;
   });
   rd.innerHTML = rh;
   const rc = rd.querySelector('.rc');
@@ -261,7 +261,11 @@ export function initHudAndRadar({ D, R, RM, fine, $, $$, getEngine, goTo, isMenu
           const id = e.target.id;
           const secMeta = SECTORS.find((s) => s.id === id);
           if (hudSec) {
-            hudSec.textContent = `${id === 'preview' ? 'BUILDS' : id.toUpperCase()}${secMeta ? ` \u00b7 ${secMeta.world}` : ''}`;
+            hudSec.textContent = `${id === 'preview' ? 'DECK' : id.toUpperCase()}${secMeta ? ` \u00b7 ${secMeta.world}` : ''}`;
+          }
+          const navPill = $('#navSectorPill');
+          if (navPill && secMeta) {
+            navPill.innerHTML = `<em>${secMeta.num} \u00b7 ${secMeta.world}</em>`;
           }
           radarSet(id);
           const navId = id === 'preview' ? 'home' : id === 'online' ? 'contact' : id === 'focus' ? 'journey' : id;

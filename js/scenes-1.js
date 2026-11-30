@@ -83,9 +83,10 @@ function makePreviewCanvasTexture(proj, accentHex, track) {
  * SECTOR 01 — HOME / HERO (SOL: Quantum Energy Core & Astrolabe)
  * ============================================================================ */
 export function buildHeroScene(ctx) {
-  const { group, isMobile, lite, theme, track, registerInteractable } = ctx;
+  const { group, isMobile, isPortrait, lite, theme, track, registerInteractable } = ctx;
+  const heroX = (mob, port) => (mob ? 0 : port ? 1.25 : 2.35);
   const root = new THREE.Group();
-  root.position.set(isMobile ? 0 : 1.05, isMobile ? 1.55 : 0.15, 0);
+  root.position.set(heroX(isMobile, isPortrait), isMobile ? 1.5 : 0.05, 0);
   group.add(root);
 
   const seg = isMobile || lite ? 28 : 48;
@@ -106,8 +107,8 @@ export function buildHeroScene(ctx) {
   });
 
   // Volumetric Corona Glow Halo
-  const coronaGeo = track(new THREE.PlaneGeometry(7.2, 7.2));
-  const coronaMat = track(createCoronaMaterial(theme.c, 0.78));
+  const coronaGeo = track(new THREE.PlaneGeometry(7.6, 7.6));
+  const coronaMat = track(createCoronaMaterial(theme.c, 0.94));
   const coronaMesh = new THREE.Mesh(coronaGeo, coronaMat);
   coronaMesh.position.z = -0.35;
   root.add(coronaMesh);
@@ -217,8 +218,8 @@ export function buildHeroScene(ctx) {
       accentEmissiveMat.emissive.set(th.c);
       pylonMat.emissive.set(th.a);
     },
-    onResize(mob) {
-      root.position.set(mob ? 0 : 1.05, mob ? 1.55 : 0.15, 0);
+    onResize(mob, port) {
+      root.position.set(heroX(mob, port), mob ? 1.5 : 0.05, 0);
     }
   };
 }
