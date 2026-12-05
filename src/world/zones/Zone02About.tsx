@@ -9,14 +9,15 @@ interface Zone02AboutProps {
 
 /**
  * Zone 02 — Identity Pavilion (z = -28).
- * Architectural wings, Android monolith, and data slabs emerge smoothly into alignment
- * as the camera approaches Zone 02.
+ * Features a 3D Android-first mobile development monolith with holographic UI bars,
+ * orbiting crest rings, angled architectural studio wings, and floating data slabs.
  */
 export const Zone02About: React.FC<Zone02AboutProps> = ({ reducedMotion }) => {
   const monolithRef = useRef<THREE.Group>(null);
   const beaconRef = useRef<THREE.Mesh>(null);
-  const leftWingRef = useRef<THREE.Mesh>(null);
-  const rightWingRef = useRef<THREE.Mesh>(null);
+  const haloRef = useRef<THREE.Mesh>(null);
+  const leftWingRef = useRef<THREE.Group>(null);
+  const rightWingRef = useRef<THREE.Group>(null);
   const slabsRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
@@ -29,13 +30,13 @@ export const Zone02About: React.FC<Zone02AboutProps> = ({ reducedMotion }) => {
     if (leftWingRef.current) {
       leftWingRef.current.position.x = THREE.MathUtils.damp(
         leftWingRef.current.position.x,
-        -5.2 - (1 - emerge) * 1.9,
+        -(1 - emerge) * 2.1,
         6,
         dt
       );
       leftWingRef.current.rotation.y = THREE.MathUtils.damp(
         leftWingRef.current.rotation.y,
-        0.15 + (1 - emerge) * 0.28,
+        (1 - emerge) * 0.25,
         6,
         dt
       );
@@ -43,19 +44,19 @@ export const Zone02About: React.FC<Zone02AboutProps> = ({ reducedMotion }) => {
     if (rightWingRef.current) {
       rightWingRef.current.position.x = THREE.MathUtils.damp(
         rightWingRef.current.position.x,
-        5.2 + (1 - emerge) * 1.9,
+        (1 - emerge) * 2.1,
         6,
         dt
       );
       rightWingRef.current.rotation.y = THREE.MathUtils.damp(
         rightWingRef.current.rotation.y,
-        -0.15 - (1 - emerge) * 0.28,
+        -(1 - emerge) * 0.25,
         6,
         dt
       );
     }
     if (monolithRef.current) {
-      const targetY = -0.85 * (1 - emerge) + Math.sin(t * 0.85) * 0.12;
+      const targetY = -0.95 * (1 - emerge) + Math.sin(t * 0.85) * 0.14;
       monolithRef.current.position.y = THREE.MathUtils.damp(
         monolithRef.current.position.y,
         targetY,
@@ -72,59 +73,109 @@ export const Zone02About: React.FC<Zone02AboutProps> = ({ reducedMotion }) => {
     if (slabsRef.current) {
       slabsRef.current.position.y = THREE.MathUtils.damp(
         slabsRef.current.position.y,
-        -(1 - emerge) * 1.0,
+        -(1 - emerge) * 1.15,
         6,
         dt
       );
-      const targetScale = 0.72 + emerge * 0.28;
       slabsRef.current.scale.setScalar(
-        THREE.MathUtils.damp(slabsRef.current.scale.x, targetScale, 6, dt)
+        THREE.MathUtils.damp(slabsRef.current.scale.x, 0.7 + emerge * 0.3, 6, dt)
       );
     }
     if (beaconRef.current) {
-      beaconRef.current.rotation.y += dt * (0.45 + emerge * 0.3);
+      beaconRef.current.rotation.y += dt * (0.5 + emerge * 0.35);
+    }
+    if (haloRef.current) {
+      haloRef.current.rotation.z -= dt * 0.35;
     }
   });
 
   return (
     <group position={[0, 0, -28]}>
-      <mesh position={[0, 0.18, 0]}>
-        <boxGeometry args={[11.2, 0.36, 12.6]} />
-        <meshLambertMaterial color="#182442" />
+      {/* Circular studio terrace + perimeter glow ring */}
+      <mesh position={[0, 0.16, 0]}>
+        <cylinderGeometry args={[6.4, 7.0, 0.32, 24]} />
+        <meshLambertMaterial color="#16223e" />
       </mesh>
-      <mesh ref={leftWingRef} position={[-5.2, 3.2, 0]} rotation={[0, 0.15, 0]}>
-        <boxGeometry args={[0.45, 6.2, 7.2]} />
-        <meshLambertMaterial color="#1d2a4b" />
-      </mesh>
-      <mesh ref={rightWingRef} position={[5.2, 3.2, 0]} rotation={[0, -0.15, 0]}>
-        <boxGeometry args={[0.45, 6.2, 7.2]} />
-        <meshLambertMaterial color="#1d2a4b" />
+      <mesh position={[0, 0.34, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[5.5, 5.85, 36]} />
+        <meshBasicMaterial color="#3b82f6" side={THREE.DoubleSide} transparent opacity={0.75} />
       </mesh>
 
-      <group ref={monolithRef}>
-        <mesh position={[1.8, 2.2, 0]} rotation={[0.04, -0.32, 0]}>
-          <boxGeometry args={[1.2, 2.2, 0.16]} />
-          <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.25} />
+      {/* Architectural flanking wings with luminous edge trims */}
+      <group ref={leftWingRef}>
+        <mesh position={[-5.4, 3.3, 0]} rotation={[0, 0.22, 0]}>
+          <boxGeometry args={[0.42, 6.4, 6.8]} />
+          <meshLambertMaterial color="#1d2a4b" />
         </mesh>
-        <mesh position={[1.76, 2.24, 0.09]} rotation={[0.04, -0.32, 0]}>
-          <planeGeometry args={[0.96, 1.82]} />
-          <meshBasicMaterial color="#3b82f6" />
+        <mesh position={[-5.0, 3.3, 3.2]} rotation={[0, 0.22, 0]}>
+          <boxGeometry args={[0.08, 6.0, 0.1]} />
+          <meshBasicMaterial color="#60a5fa" />
         </mesh>
-        <mesh ref={beaconRef} position={[1.8, 3.75, 0]}>
-          <icosahedronGeometry args={[0.36, 0]} />
+      </group>
+      <group ref={rightWingRef}>
+        <mesh position={[5.4, 3.3, 0]} rotation={[0, -0.22, 0]}>
+          <boxGeometry args={[0.42, 6.4, 6.8]} />
+          <meshLambertMaterial color="#1d2a4b" />
+        </mesh>
+        <mesh position={[5.0, 3.3, 3.2]} rotation={[0, -0.22, 0]}>
+          <boxGeometry args={[0.08, 6.0, 0.1]} />
           <meshBasicMaterial color="#a78bfa" />
         </mesh>
       </group>
 
+      {/* Overhead Identity Crescent Halo */}
+      <mesh ref={haloRef} position={[1.9, 2.75, -0.2]} rotation={[0.2, -0.3, 0]}>
+        <torusGeometry args={[2.3, 0.045, 8, 36]} />
+        <meshBasicMaterial color="#60a5fa" transparent opacity={0.65} />
+      </mesh>
+
+      {/* Sculpted Android Development Monolith + Floating Holographic Code Screen */}
+      <group ref={monolithRef}>
+        <group position={[1.9, 2.65, 0]} rotation={[0.04, -0.34, 0]}>
+          <mesh>
+            <boxGeometry args={[1.5, 2.75, 0.18]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.04, 0.1]}>
+            <planeGeometry args={[1.28, 2.38]} />
+            <meshBasicMaterial color="#2563eb" />
+          </mesh>
+          {/* Holographic UI code modules projecting in front of Android device */}
+          <mesh position={[-0.12, 0.65, 0.22]}>
+            <boxGeometry args={[0.85, 0.22, 0.04]} />
+            <meshBasicMaterial color="#93c5fd" />
+          </mesh>
+          <mesh position={[0.08, 0.22, 0.26]}>
+            <boxGeometry args={[0.92, 0.36, 0.04]} />
+            <meshBasicMaterial color="#38bdf8" transparent opacity={0.85} />
+          </mesh>
+          <mesh position={[-0.05, -0.35, 0.24]}>
+            <boxGeometry args={[0.78, 0.42, 0.04]} />
+            <meshBasicMaterial color="#a78bfa" transparent opacity={0.8} />
+          </mesh>
+        </group>
+
+        <mesh ref={beaconRef} position={[1.9, 4.65, 0]}>
+          <icosahedronGeometry args={[0.42, 0]} />
+          <meshBasicMaterial color="#c4b5fd" />
+        </mesh>
+      </group>
+
+      {/* Suspended translucent data panes framing both sides */}
       <group ref={slabsRef}>
         {[
-          [-2.8, 2.6, -2.2, 0.25],
-          [-2.2, 3.5, 1.5, -0.18],
-          [3.6, 3.2, -2.6, 0.3],
+          [-3.1, 2.6, -2.2, 0.25],
+          [-2.3, 3.8, 1.4, -0.18],
+          [3.9, 3.3, -2.5, 0.3],
+          [-3.6, 4.5, -0.6, 0.14],
         ].map(([x, y, z, ry], idx) => (
           <mesh key={idx} position={[x, y, z]} rotation={[0, ry, 0]}>
-            <boxGeometry args={[1.65, 0.92, 0.07]} />
-            <meshBasicMaterial color="#3b82f6" transparent opacity={0.35} />
+            <boxGeometry args={[1.75, 0.96, 0.06]} />
+            <meshBasicMaterial
+              color={idx % 2 === 0 ? '#60a5fa' : '#a78bfa'}
+              transparent
+              opacity={0.34}
+            />
           </mesh>
         ))}
       </group>

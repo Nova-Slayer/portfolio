@@ -53,7 +53,8 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
 
     if (isMobile) {
       desiredPos.current.z += 2.2;
-      desiredPos.current.y += 0.35;
+      desiredPos.current.y += 0.55;
+      desiredLook.current.y += 0.35;
     }
 
     if (!reducedMotion) {

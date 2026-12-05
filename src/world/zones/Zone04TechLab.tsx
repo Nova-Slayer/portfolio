@@ -11,6 +11,95 @@ interface Zone04TechLabProps {
   reducedMotion: boolean;
 }
 
+const TechSculptureMesh: React.FC<{ shape: TechNode['shape']; color: string; isHot: boolean }> = ({
+  shape,
+  color,
+  isHot,
+}) => {
+  switch (shape) {
+    case 'monolith':
+      return (
+        <group>
+          <mesh>
+            <boxGeometry args={[0.66, 0.96, 0.2]} />
+            <meshLambertMaterial color={color} emissive={color} emissiveIntensity={isHot ? 0.95 : 0.45} />
+          </mesh>
+          <mesh rotation={[0.45, 0.3, 0]}>
+            <torusGeometry args={[0.72, 0.035, 8, 24]} />
+            <meshBasicMaterial color="#93c5fd" />
+          </mesh>
+        </group>
+      );
+    case 'blade':
+      return (
+        <group>
+          <mesh>
+            <octahedronGeometry args={[0.56, 0]} />
+            <meshLambertMaterial color={color} emissive={color} emissiveIntensity={isHot ? 0.95 : 0.5} />
+          </mesh>
+          <mesh rotation={[0, Math.PI / 4, 0]} scale={1.32}>
+            <octahedronGeometry args={[0.56, 0]} />
+            <meshBasicMaterial color={color} wireframe />
+          </mesh>
+        </group>
+      );
+    case 'pillar':
+      return (
+        <group>
+          {[-0.28, 0, 0.28].map((y, idx) => (
+            <mesh key={idx} position={[0, y, 0]}>
+              <cylinderGeometry args={[0.46, 0.46, 0.14, 12]} />
+              <meshLambertMaterial color={color} emissive={color} emissiveIntensity={isHot ? 1.0 : 0.55} />
+            </mesh>
+          ))}
+          <mesh>
+            <cylinderGeometry args={[0.12, 0.12, 0.85, 8]} />
+            <meshBasicMaterial color="#a7f3d0" />
+          </mesh>
+        </group>
+      );
+    case 'pyramid':
+      return (
+        <group>
+          <mesh>
+            <coneGeometry args={[0.56, 0.92, 4]} />
+            <meshLambertMaterial color={color} emissive={color} emissiveIntensity={isHot ? 0.95 : 0.5} />
+          </mesh>
+          <mesh position={[0, -0.35, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.68, 0.035, 8, 20]} />
+            <meshBasicMaterial color="#e2e8f0" />
+          </mesh>
+        </group>
+      );
+    case 'diamond':
+      return (
+        <group>
+          <mesh>
+            <octahedronGeometry args={[0.52, 0]} />
+            <meshLambertMaterial color={color} emissive={color} emissiveIntensity={isHot ? 1.0 : 0.55} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2.2, 0, 0]}>
+            <torusGeometry args={[0.78, 0.04, 8, 24]} />
+            <meshBasicMaterial color="#5eead4" />
+          </mesh>
+        </group>
+      );
+    case 'ring':
+      return (
+        <group>
+          <mesh>
+            <torusGeometry args={[0.48, 0.1, 8, 22]} />
+            <meshLambertMaterial color={color} emissive={color} emissiveIntensity={isHot ? 1.0 : 0.55} />
+          </mesh>
+          <mesh rotation={[0, Math.PI / 2, 0]}>
+            <torusGeometry args={[0.48, 0.06, 8, 22]} />
+            <meshBasicMaterial color="#c4b5fd" />
+          </mesh>
+        </group>
+      );
+  }
+};
+
 const TechPedestal: React.FC<{
   tech: TechNode;
   index: number;
@@ -19,7 +108,7 @@ const TechPedestal: React.FC<{
   reducedMotion: boolean;
 }> = ({ tech, index, isSelected, onSelect, reducedMotion }) => {
   const pedestalRef = useRef<THREE.Group>(null);
-  const holoRef = useRef<THREE.Mesh>(null);
+  const holoRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
@@ -39,28 +128,28 @@ const TechPedestal: React.FC<{
     if (pedestalRef.current && !reducedMotion) {
       pedestalRef.current.position.y = THREE.MathUtils.damp(
         pedestalRef.current.position.y,
-        -(1 - emerge) * 1.6,
-        7,
+        -(1 - emerge) * 1.8,
+        6,
         dt
       );
     }
 
     if (ringRef.current) {
-      const ringScale = isHot ? 1.24 : 1.0;
+      const ringScale = isHot ? 1.32 : 1.0;
       ringRef.current.scale.setScalar(THREE.MathUtils.damp(ringRef.current.scale.x, ringScale, 8, dt));
     }
 
     if (!holoRef.current) return;
-    const targetScale = (isHot ? 1.26 : 1.0) * (0.4 + 0.6 * emerge);
+    const targetScale = (isHot ? 1.3 : 1.0) * (0.4 + 0.6 * emerge);
     holoRef.current.scale.setScalar(
       THREE.MathUtils.damp(holoRef.current.scale.x, targetScale, 8, dt)
     );
     if (!reducedMotion) {
-      holoRef.current.rotation.y += dt * (isHot ? 1.25 : 0.45);
-      const lift = isHot ? 0.18 : 0;
+      holoRef.current.rotation.y += dt * (isHot ? 1.35 : 0.45);
+      const lift = isHot ? 0.25 : 0;
       holoRef.current.position.y = THREE.MathUtils.damp(
         holoRef.current.position.y,
-        1.65 + lift + Math.sin(t * 1.4 + tech.position[0]) * 0.1,
+        2.35 + lift + Math.sin(t * 1.4 + tech.position[0]) * 0.12,
         8,
         dt
       );
@@ -68,6 +157,7 @@ const TechPedestal: React.FC<{
   });
 
   const [x, , z] = tech.position;
+  const isHot = isSelected || hovered;
 
   return (
     <group
@@ -93,24 +183,18 @@ const TechPedestal: React.FC<{
         onSelect(tech);
       }}
     >
-      <mesh position={[0, 0.55, 0]}>
-        <cylinderGeometry args={[0.42, 0.56, 1.1, 6]} />
+      <mesh position={[0, 0.72, 0]}>
+        <cylinderGeometry args={[0.45, 0.62, 1.44, 6]} />
         <meshLambertMaterial color="#1a2645" />
       </mesh>
-      <mesh ref={ringRef} position={[0, 1.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.32, 0.44, 20]} />
+      <mesh ref={ringRef} position={[0, 1.48, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.38, 0.54, 24]} />
         <meshBasicMaterial color={tech.color} side={THREE.DoubleSide} />
       </mesh>
 
-      <mesh ref={holoRef} position={[0, 1.65, 0]}>
-        {tech.shape === 'monolith' && <boxGeometry args={[0.62, 0.85, 0.18]} />}
-        {tech.shape === 'blade' && <octahedronGeometry args={[0.48, 0]} />}
-        {tech.shape === 'pillar' && <cylinderGeometry args={[0.35, 0.35, 0.78, 8]} />}
-        {tech.shape === 'pyramid' && <coneGeometry args={[0.48, 0.78, 4]} />}
-        {tech.shape === 'diamond' && <octahedronGeometry args={[0.45, 0]} />}
-        {tech.shape === 'ring' && <torusGeometry args={[0.38, 0.11, 8, 18]} />}
-        <meshBasicMaterial color={tech.color} wireframe={!isSelected} />
-      </mesh>
+      <group ref={holoRef} position={[0, 2.35, 0]}>
+        <TechSculptureMesh shape={tech.shape} color={tech.color} isHot={isHot} />
+      </group>
     </group>
   );
 };
@@ -123,12 +207,17 @@ export const Zone04TechLab: React.FC<Zone04TechLabProps> = ({
   return (
     <group>
       <mesh position={[0, 0.14, -88]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[3.8, 6.2, 28, 1, Math.PI * 0.08, Math.PI * 0.84]} />
+        <ringGeometry args={[3.9, 6.4, 32, 1, Math.PI * 0.08, Math.PI * 0.84]} />
         <meshLambertMaterial color="#182442" side={THREE.DoubleSide} />
       </mesh>
 
-      <mesh position={[0, 5.2, -91.5]}>
-        <torusGeometry args={[5.8, 0.14, 8, 28, Math.PI]} />
+      {/* Dual glowing Holographic Observatory Gantry Arches */}
+      <mesh position={[0, 5.5, -86.5]}>
+        <torusGeometry args={[6.1, 0.09, 8, 32, Math.PI]} />
+        <meshBasicMaterial color="#0ea5e9" transparent opacity={0.75} />
+      </mesh>
+      <mesh position={[0, 5.8, -91.5]}>
+        <torusGeometry args={[6.4, 0.14, 8, 32, Math.PI]} />
         <meshBasicMaterial color="#3b82f6" />
       </mesh>
 

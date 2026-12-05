@@ -21,6 +21,7 @@ const SkillArtifact: React.FC<{
 }> = ({ skill, index, isSelected, isConnected, onSelect, reducedMotion }) => {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
+  const cageRef = useRef<THREE.Mesh>(null);
   const matRef = useRef<THREE.MeshLambertMaterial>(null);
   const [hovered, setHovered] = useState(false);
 
@@ -37,7 +38,7 @@ const SkillArtifact: React.FC<{
       emerge = tRaw * tRaw * (3 - 2 * tRaw);
     }
 
-    const baseScale = isHot ? 1.25 : isConnected ? 1.05 : 0.95;
+    const baseScale = isHot ? 1.3 : isConnected ? 1.1 : 1.0;
     const targetScale = baseScale * (0.35 + 0.65 * emerge);
 
     if (groupRef.current) {
@@ -48,9 +49,9 @@ const SkillArtifact: React.FC<{
         const tx = THREE.MathUtils.lerp(0, skill.position[0], emerge);
         const tz = THREE.MathUtils.lerp(-58.5, skill.position[2], emerge);
         const ty =
-          THREE.MathUtils.lerp(1.4, skill.position[1], emerge) +
-          Math.sin(t * 1.1 + skill.position[0]) * 0.14 * emerge +
-          (isDomHovered ? 0.16 : 0);
+          THREE.MathUtils.lerp(1.5, skill.position[1] + 0.35, emerge) +
+          Math.sin(t * 1.1 + skill.position[0]) * 0.16 * emerge +
+          (isDomHovered ? 0.2 : 0);
         groupRef.current.position.x = THREE.MathUtils.damp(groupRef.current.position.x, tx, 7, dt);
         groupRef.current.position.y = THREE.MathUtils.damp(groupRef.current.position.y, ty, 7, dt);
         groupRef.current.position.z = THREE.MathUtils.damp(groupRef.current.position.z, tz, 7, dt);
@@ -58,7 +59,7 @@ const SkillArtifact: React.FC<{
     }
 
     if (matRef.current) {
-      const targetEmissive = isHot ? 1.35 : isConnected ? 0.8 : 0.5;
+      const targetEmissive = isHot ? 1.45 : isConnected ? 0.9 : 0.62;
       matRef.current.emissiveIntensity = THREE.MathUtils.damp(
         matRef.current.emissiveIntensity,
         targetEmissive,
@@ -68,17 +69,20 @@ const SkillArtifact: React.FC<{
     }
 
     if (meshRef.current && !reducedMotion) {
-      meshRef.current.rotation.y += dt * (isHot ? 1.05 : 0.35);
-      meshRef.current.rotation.x = Math.sin(t * 0.7 + skill.position[2]) * 0.16;
+      meshRef.current.rotation.y += dt * (isHot ? 1.1 : 0.38);
+      meshRef.current.rotation.x = Math.sin(t * 0.7 + skill.position[2]) * 0.18;
+    }
+    if (cageRef.current && !reducedMotion) {
+      cageRef.current.rotation.y -= dt * 0.3;
     }
   });
 
-  const emissiveBoost = isSelected ? 1.25 : hovered ? 1.0 : isConnected ? 0.75 : 0.5;
+  const emissiveBoost = isSelected ? 1.35 : hovered ? 1.1 : isConnected ? 0.85 : 0.6;
 
   return (
     <group
       ref={groupRef}
-      position={skill.position}
+      position={[skill.position[0], skill.position[1] + 0.35, skill.position[2]]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -100,11 +104,11 @@ const SkillArtifact: React.FC<{
       }}
     >
       <mesh ref={meshRef}>
-        {skill.shape === 'helix' && <torusKnotGeometry args={[0.52, 0.15, 36, 8]} />}
-        {skill.shape === 'prism' && <octahedronGeometry args={[0.72, 0]} />}
-        {skill.shape === 'layers' && <dodecahedronGeometry args={[0.68, 0]} />}
-        {skill.shape === 'gyro' && <icosahedronGeometry args={[0.66, 0]} />}
-        {skill.shape === 'hex' && <cylinderGeometry args={[0.68, 0.68, 0.65, 6]} />}
+        {skill.shape === 'helix' && <torusKnotGeometry args={[0.56, 0.16, 36, 8]} />}
+        {skill.shape === 'prism' && <octahedronGeometry args={[0.76, 0]} />}
+        {skill.shape === 'layers' && <dodecahedronGeometry args={[0.72, 0]} />}
+        {skill.shape === 'gyro' && <icosahedronGeometry args={[0.7, 0]} />}
+        {skill.shape === 'hex' && <cylinderGeometry args={[0.7, 0.7, 0.7, 6]} />}
         <meshLambertMaterial
           ref={matRef}
           color={skill.color}
@@ -113,14 +117,26 @@ const SkillArtifact: React.FC<{
         />
       </mesh>
 
+      {/* Outer translucent geometric wireframe halo cage */}
+      <mesh ref={cageRef} scale={1.42}>
+        <octahedronGeometry args={[0.68, 0]} />
+        <meshBasicMaterial color={skill.color} wireframe transparent opacity={0.32} />
+      </mesh>
+
       {skill.id === 'python' ? (
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.08, 0.05, 8, 28, Math.PI * 2 * 0.56]} />
-          <meshBasicMaterial color="#93c5fd" />
-        </mesh>
+        <group rotation={[Math.PI / 2.2, 0, 0]}>
+          <mesh>
+            <torusGeometry args={[1.18, 0.065, 8, 32, Math.PI * 2 * 0.56]} />
+            <meshBasicMaterial color="#93c5fd" />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[1.34, 0.025, 8, 32]} />
+            <meshBasicMaterial color="#60a5fa" transparent opacity={0.45} />
+          </mesh>
+        </group>
       ) : (
         <mesh rotation={[Math.PI / 2.3, 0.25, 0]}>
-          <torusGeometry args={[1.02, 0.03, 8, 24]} />
+          <torusGeometry args={[1.12, 0.036, 8, 28]} />
           <meshBasicMaterial color={skill.color} />
         </mesh>
       )}
@@ -134,8 +150,8 @@ const EnergyConduit: React.FC<{
   active: boolean;
 }> = ({ a, b, active }) => {
   const { midpoint, length, quaternion } = useMemo(() => {
-    const va = new THREE.Vector3(...a);
-    const vb = new THREE.Vector3(...b);
+    const va = new THREE.Vector3(a[0], a[1] + 0.35, a[2]);
+    const vb = new THREE.Vector3(b[0], b[1] + 0.35, b[2]);
     const dir = new THREE.Vector3().subVectors(vb, va);
     const len = dir.length();
     const mid = new THREE.Vector3().addVectors(va, vb).multiplyScalar(0.5);
@@ -148,11 +164,11 @@ const EnergyConduit: React.FC<{
 
   return (
     <mesh position={midpoint} quaternion={quaternion}>
-      <cylinderGeometry args={[active ? 0.026 : 0.014, active ? 0.026 : 0.014, length, 6]} />
+      <cylinderGeometry args={[active ? 0.034 : 0.018, active ? 0.034 : 0.018, length, 6]} />
       <meshBasicMaterial
-        color={active ? '#93c5fd' : '#334155'}
+        color={active ? '#93c5fd' : '#475569'}
         transparent
-        opacity={active ? 0.92 : 0.5}
+        opacity={active ? 0.95 : 0.58}
       />
     </mesh>
   );
@@ -164,6 +180,7 @@ export const Zone03Skills: React.FC<Zone03SkillsProps> = ({
   reducedMotion,
 }) => {
   const pulseRef = useRef<THREE.InstancedMesh>(null);
+  const celestialRingRef = useRef<THREE.Mesh>(null);
 
   const selectedSkill = useMemo(
     () => SKILL_NODES.find((s) => s.id === selectedSkillId) ?? SKILL_NODES[0],
@@ -206,27 +223,30 @@ export const Zone03Skills: React.FC<Zone03SkillsProps> = ({
     if (!pulses) return;
     edges.forEach((edge, i) => {
       const x = THREE.MathUtils.lerp(edge.a[0], edge.b[0], 0.5);
-      const y = THREE.MathUtils.lerp(edge.a[1], edge.b[1], 0.5);
+      const y = THREE.MathUtils.lerp(edge.a[1] + 0.35, edge.b[1] + 0.35, 0.5);
       const z = THREE.MathUtils.lerp(edge.a[2], edge.b[2], 0.5);
       dummy.position.set(x, y, z);
-      dummy.scale.setScalar(edge.active ? 1.35 : 0.85);
+      dummy.scale.setScalar(edge.active ? 1.4 : 0.9);
       dummy.updateMatrix();
       pulses.setMatrixAt(i, dummy.matrix);
     });
     pulses.instanceMatrix.needsUpdate = true;
   }, [dummy, edges]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const pulses = pulseRef.current;
+    if (celestialRingRef.current && !reducedMotion) {
+      celestialRingRef.current.rotation.z += Math.min(delta, 0.05) * 0.14;
+    }
     if (!pulses || reducedMotion) return;
     const t = state.clock.elapsedTime;
     edges.forEach((edge, i) => {
-      const u = (t * 0.45 + i * 0.21) % 1;
+      const u = (t * 0.48 + i * 0.21) % 1;
       const x = THREE.MathUtils.lerp(edge.a[0], edge.b[0], u);
-      const y = THREE.MathUtils.lerp(edge.a[1], edge.b[1], u);
+      const y = THREE.MathUtils.lerp(edge.a[1] + 0.35, edge.b[1] + 0.35, u);
       const z = THREE.MathUtils.lerp(edge.a[2], edge.b[2], u);
       dummy.position.set(x, y, z);
-      dummy.scale.setScalar(edge.active ? 1.35 : 0.85);
+      dummy.scale.setScalar(edge.active ? 1.4 : 0.9);
       dummy.updateMatrix();
       pulses.setMatrixAt(i, dummy.matrix);
     });
@@ -235,9 +255,20 @@ export const Zone03Skills: React.FC<Zone03SkillsProps> = ({
 
   return (
     <group>
+      {/* Illuminated Orbital Sanctuary Ring */}
       <mesh position={[0, 0.08, -58.5]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[5.4, 5.75, 36]} />
+        <ringGeometry args={[5.5, 5.9, 40]} />
         <meshBasicMaterial color="#60a5fa" side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0.09, -58.5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[3.4, 3.6, 32]} />
+        <meshBasicMaterial color="#a78bfa" side={THREE.DoubleSide} transparent opacity={0.6} />
+      </mesh>
+
+      {/* Tilted Celestial Constellation Gyroscope Ring */}
+      <mesh ref={celestialRingRef} position={[0, 3.4, -59.5]} rotation={[0.45, 0.18, 0]}>
+        <torusGeometry args={[5.8, 0.05, 8, 40]} />
+        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.55} />
       </mesh>
 
       {edges.map((edge) => (
@@ -245,7 +276,7 @@ export const Zone03Skills: React.FC<Zone03SkillsProps> = ({
       ))}
 
       <instancedMesh ref={pulseRef} args={[undefined, undefined, edges.length]}>
-        <sphereGeometry args={[0.1, 8, 8]} />
+        <sphereGeometry args={[0.11, 8, 8]} />
         <meshBasicMaterial color="#93c5fd" />
       </instancedMesh>
 

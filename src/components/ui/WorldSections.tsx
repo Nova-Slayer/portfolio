@@ -1012,7 +1012,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
 
             {/* Open exhibition directory leaving center-right viewport unobstructed for the 3D gallery */}
             <div className="mt-10 grid items-start gap-4 lg:grid-cols-[minmax(0,30rem)_1fr]">
-              <div className="pointer-events-auto divide-y divide-slate-800/80 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#080b16]/80 backdrop-blur-xl">
+              <div className="pointer-events-auto divide-y divide-slate-800/80 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#070b18]/62 backdrop-blur-xl">
                 {PROJECTS.map((project) => (
                   <div
                     key={project.id}

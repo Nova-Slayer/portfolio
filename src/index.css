@@ -99,13 +99,13 @@
 }
 
 .obsidian-glass {
-  background: color-mix(in oklab, #0b1021 76%, transparent);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: color-mix(in oklab, #070b18 60%, transparent);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   box-shadow:
-    0 24px 60px -24px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+    0 24px 60px -24px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 @media (prefers-contrast: more) {

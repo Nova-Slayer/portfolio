@@ -93,12 +93,12 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
           onWorldReady();
         }}
       >
-        <fogExp2 attach="fog" args={['#06070c', capabilities.isMobileViewport ? 0.015 : 0.012]} />
+        <fogExp2 attach="fog" args={['#050814', capabilities.isMobileViewport ? 0.0095 : 0.0075]} />
 
         {/* Strictly 3 global lights across the entire scene for smooth Android GPU performance */}
-        <ambientLight intensity={0.8} color="#cbd5e1" />
-        <hemisphereLight args={['#93c5fd', '#0b1021', 1.1]} />
-        <directionalLight position={[14, 24, 18]} intensity={2.0} color="#f1f5f9" />
+        <ambientLight intensity={0.95} color="#cbd5e1" />
+        <hemisphereLight args={['#93c5fd', '#0b1021', 1.25]} />
+        <directionalLight position={[14, 24, 18]} intensity={2.2} color="#f8fafc" />
 
         <CameraRig
           isMobile={capabilities.isMobileViewport}
