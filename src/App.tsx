@@ -63,10 +63,14 @@ export function App() {
   const use3D = capabilities.webglAvailable && !lite2D && !contextLost;
 
   useEffect(() => {
-    const minDelay = capabilities.prefersReducedMotion ? 160 : 850;
+    worldMotion.entered = !preloaderVisible;
+  }, [preloaderVisible]);
+
+  useEffect(() => {
+    const minDelay = capabilities.prefersReducedMotion ? 120 : 1150;
     const fallbackCap = window.setTimeout(() => {
       setPreloaderVisible(false);
-    }, 2400);
+    }, 2200);
 
     if (worldReady || !use3D) {
       const t = window.setTimeout(() => setPreloaderVisible(false), minDelay);

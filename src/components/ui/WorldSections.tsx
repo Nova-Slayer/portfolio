@@ -104,19 +104,21 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
     if (!heroItems.length) return;
 
     if (!heroReady) {
-      gsap.set(heroItems, { y: 28, opacity: 0 });
+      gsap.set(heroItems, { y: 36, scale: 0.95, opacity: 0 });
       return;
     }
 
     const tween = gsap.fromTo(
       heroItems,
-      { y: 28, opacity: 0 },
+      { y: 36, scale: 0.95, opacity: 0 },
       {
         y: 0,
+        scale: 1,
         opacity: 1,
-        duration: 0.65,
-        stagger: 0.07,
-        ease: 'power3.out',
+        duration: 0.78,
+        delay: 0.28,
+        stagger: 0.08,
+        ease: 'power4.out',
         clearProps: 'transform,opacity',
       }
     );

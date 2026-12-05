@@ -8,6 +8,7 @@ export const worldMotion = {
   progress: 0,
   zoneCursor: 0,
   activeZone: 0,
+  entered: false,
   pointerX: 0,
   pointerY: 0,
   hoveredSkillId: null as string | null,

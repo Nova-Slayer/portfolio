@@ -29,6 +29,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
   const smoothedFocus = useRef(new THREE.Vector3(0, 0, 0));
   const smoothedTargetFocus = useRef(new THREE.Vector3(0, 0, 0));
   const smoothedCursor = useRef(0);
+  const entryBlend = useRef(1);
 
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
@@ -43,12 +44,21 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
 
     if (reducedMotion) {
       smoothedCursor.current = targetU;
+      entryBlend.current = 0;
     } else {
       smoothedCursor.current = THREE.MathUtils.damp(smoothedCursor.current, targetU, 7.5, dt);
+      const targetEntry = worldMotion.entered ? 0 : 1;
+      entryBlend.current = THREE.MathUtils.damp(entryBlend.current, targetEntry, 2.8, dt);
     }
 
     cameraSpline.getPointAt(smoothedCursor.current, desiredPos.current);
     lookAtSpline.getPointAt(smoothedCursor.current, desiredLook.current);
+
+    if (entryBlend.current > 0.002 && !reducedMotion) {
+      desiredPos.current.z += entryBlend.current * 6.5;
+      desiredPos.current.y += entryBlend.current * 2.2;
+      desiredLook.current.y += entryBlend.current * 0.45;
+    }
 
     if (isMobile) {
       // Center horizontally & shift 3D focal point into upper showcase stage
