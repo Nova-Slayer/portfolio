@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #06070c;
+  --color-graphite: #111420;
+  --color-navy: #0b1021;
+  --color-electric: #3b82f6;
+  --color-electric-bright: #60a5fa;
+  --color-violet-accent: #8b5cf6;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --in-oklab: ;
+  }
+
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+      --in-oklab: in oklab;
+    }
+  }
+
+  html {
+    background-color: #06070c;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: #06070c;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  a,
+  button,
+  summary,
+  [tabindex] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+  }
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 120;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #3b82f6;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  transform: translateY(-220%);
+  transition: transform 160ms ease-out;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Spatial glass surface built with oklab mixing where supported */
+.obsidian-glass {
+  background: color-mix(in oklab, #0b1021 76%, transparent);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow:
+    0 24px 60px -24px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+@media (prefers-contrast: more) {
+  .obsidian-glass {
+    background: #0b1021;
+    border-color: rgba(148, 163, 184, 0.48);
+  }
+}
+
+/* Subtle 21st.dev-inspired traveling border beam */
+@keyframes border-beam-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.border-beam-ring {
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .border-beam-ring {
+    animation: border-beam-spin var(--beam-duration, 9s) linear infinite;
+  }
+}
+
+/* Hover-revealed actions stay accessible on focus and touch screens */
+.reveal-on-interest {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.group:hover .reveal-on-interest,
+.group:focus-within .reveal-on-interest {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .reveal-on-interest {
+    opacity: 1;
+  }
+}
+
+/* Top-layer <dialog> entry/exit animation per modern-web-guidance */
+dialog.exhibition-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 1rem;
+  background-color: #0b1021;
+  color: #f8fafc;
+  max-width: min(58rem, calc(100vw - 1.5rem));
+  width: 100%;
+  max-height: min(90svh, 52rem);
+  overflow-y: auto;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.exhibition-dialog {
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.exhibition-dialog {
+    transition-duration: 0.1s;
+  }
+}
+
+dialog.exhibition-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.exhibition-dialog[open]:where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@starting-style {
+  dialog.exhibition-dialog[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.exhibition-dialog[open]:where(:not([data-closing])) {
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+}
+
+dialog.exhibition-dialog::backdrop {
+  background-color: rgba(3, 4, 9, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.exhibition-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(3, 4, 9, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+@starting-style {
+  dialog.exhibition-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(3, 4, 9, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #06070c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
