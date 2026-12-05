@@ -60,10 +60,17 @@ export const lookAtSpline = new THREE.CatmullRomCurve3(
   0.45
 );
 
+let focusTimerId: number | null = null;
+
 export function setCameraFocusOffset(
   offset: [number, number, number] | null,
-  targetOffset: [number, number, number] | null = null
+  targetOffset: [number, number, number] | null = null,
+  autoResetMs?: number
 ): void {
+  if (focusTimerId !== null) {
+    window.clearTimeout(focusTimerId);
+    focusTimerId = null;
+  }
   if (!offset) {
     worldMotion.focusOffset.set(0, 0, 0);
     worldMotion.focusTargetOffset.set(0, 0, 0);
@@ -73,6 +80,13 @@ export function setCameraFocusOffset(
   worldMotion.focusOffset.set(...offset);
   worldMotion.focusTargetOffset.set(...(targetOffset ?? [0, 0, 0]));
   worldMotion.focusActive = true;
+
+  if (autoResetMs && autoResetMs > 0) {
+    focusTimerId = window.setTimeout(() => {
+      focusTimerId = null;
+      setCameraFocusOffset(null);
+    }, autoResetMs);
+  }
 }
 
 export function scrollToZone(zoneId: string, instant = false): void {

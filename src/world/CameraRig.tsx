@@ -33,7 +33,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
 
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
-    cam.fov = isMobile ? 48 : 38;
+    cam.fov = isMobile ? 58 : 38;
     cam.updateProjectionMatrix();
   }, [camera, isMobile]);
 
@@ -61,12 +61,12 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
     }
 
     if (isMobile) {
-      // Center horizontally & shift 3D focal point into upper showcase stage
-      desiredPos.current.x *= 0.16;
-      desiredLook.current.x *= 0.12;
-      desiredPos.current.z += 2.6;
-      desiredPos.current.y += 0.45;
-      desiredLook.current.y -= 1.05;
+      // Wide-angle framing centered horizontally so side wings/satellites never crop on 360px portrait screens
+      desiredPos.current.x *= 0.14;
+      desiredLook.current.x *= 0.1;
+      desiredPos.current.z += 5.4;
+      desiredPos.current.y += 0.65;
+      desiredLook.current.y -= 0.72;
     } else if (!reducedMotion) {
       desiredPos.current.x += worldMotion.pointerX * 0.55;
       desiredPos.current.y += worldMotion.pointerY * 0.25;

@@ -29,9 +29,8 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
     const tick = () => {
       const elapsed = performance.now() - start;
       const t = Math.min(1, elapsed / duration);
-      // Fast start, smooth settle near 98% until cleared
       const eased = 1 - Math.pow(1 - t, 3);
-      setPercent(Math.min(99, Math.round(eased * 99)));
+      setPercent(Math.min(100, Math.round(eased * 100)));
       if (t < 1 && visible) {
         timer = window.setTimeout(tick, 32);
       }
@@ -57,14 +56,14 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
           }}
           className="pointer-events-none fixed inset-0 z-[100] overflow-hidden"
         >
-          {/* Top split shutter */}
+          {/* Top split shutter (non-blocking once curtains begin opening) */}
           <motion.div
             initial={{ y: '0%' }}
             exit={{
               y: reducedMotion ? '0%' : '-100%',
               transition: { duration: 0.78, delay: 0.14, ease: CURTAIN_EASE },
             }}
-            className="pointer-events-auto absolute inset-x-0 top-0 h-1/2 border-b border-blue-400/20 bg-[#050814]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-1/2 border-b border-blue-400/20 bg-[#050814]"
           />
 
           {/* Bottom split shutter */}
@@ -74,7 +73,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
               y: reducedMotion ? '0%' : '100%',
               transition: { duration: 0.78, delay: 0.14, ease: CURTAIN_EASE },
             }}
-            className="pointer-events-auto absolute inset-x-0 bottom-0 h-1/2 border-t border-violet-400/20 bg-[#050814]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 border-t border-violet-400/20 bg-[#050814]"
           />
 
           {/* Illuminated center aperture seam & wordmark */}
@@ -87,7 +86,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
             }}
             className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"
           >
-            {/* Glowing laser seam */}
             <motion.div
               initial={reducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -126,7 +124,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
               <span>Spatial Portfolio</span>
               <span className="text-slate-600">·</span>
               <span className="tabular-nums text-blue-300">
-                {String(visible ? percent : 100).padStart(2, '0')}%
+                {String(percent).padStart(2, '0')}%
               </span>
             </motion.div>
 

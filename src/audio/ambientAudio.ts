@@ -10,14 +10,12 @@ class AmbientAudioEngine {
   private oscB: OscillatorNode | null = null;
   private lfo: OscillatorNode | null = null;
   private enabled = false;
-  private disposed = false;
 
   public isEnabled(): boolean {
     return this.enabled;
   }
 
   public toggle(): boolean {
-    if (this.disposed) return false;
     if (!this.enabled) {
       this.enable();
     } else {
@@ -28,7 +26,7 @@ class AmbientAudioEngine {
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    if (!this.ctx) {
+    if (!this.ctx || this.ctx.state === 'closed') {
       const AudioCtx =
         window.AudioContext ||
         (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -154,7 +152,6 @@ class AmbientAudioEngine {
   }
 
   public dispose(): void {
-    this.disposed = true;
     this.enabled = false;
     try {
       this.oscA?.stop();
@@ -168,6 +165,11 @@ class AmbientAudioEngine {
     } catch {
       // Ignore cleanup errors on already-closed AudioContext
     }
+    this.masterGain = null;
+    this.droneGain = null;
+    this.oscA = null;
+    this.oscB = null;
+    this.lfo = null;
     this.ctx = null;
   }
 }

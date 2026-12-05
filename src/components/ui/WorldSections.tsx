@@ -54,7 +54,6 @@ gsap.registerPlugin(ScrollTrigger);
 interface WorldSectionsProps {
   activeZone: number;
   onZoneChange: (zoneIndex: number) => void;
-  onProgressChange: (progress: number) => void;
   selectedSkill: SkillNode;
   onSelectSkill: (skill: SkillNode) => void;
   selectedTech: TechNode;
@@ -78,7 +77,6 @@ const SOCIAL_ICON_MAP = {
 export const WorldSections: React.FC<WorldSectionsProps> = ({
   activeZone,
   onZoneChange,
-  onProgressChange,
   selectedSkill,
   onSelectSkill,
   selectedTech,
@@ -182,7 +180,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
     const el = rootRef.current;
     if (!el) return;
 
-    let rafProgress = 0;
+    let unmounted = false;
     const ctx = gsap.context(() => {
       // Map vertical scroll position 1:1 to `worldMotion.zoneCursor` (0..8)
       const computeZoneCursor = (scrollTop: number): { cursor: number; activeIdx: number } => {
@@ -221,12 +219,6 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
             lastZoneRef.current = activeIdx;
             onZoneChange(activeIdx);
             ambientAudio.playZoneShift(activeIdx);
-          }
-          if (!rafProgress) {
-            rafProgress = requestAnimationFrame(() => {
-              rafProgress = 0;
-              onProgressChange(self.progress);
-            });
           }
         },
       });
@@ -324,11 +316,15 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       }
     }, rootRef);
 
+    document.fonts?.ready?.then(() => {
+      if (!unmounted) ScrollTrigger.refresh();
+    });
+
     return () => {
-      if (rafProgress) cancelAnimationFrame(rafProgress);
+      unmounted = true;
       ctx.revert();
     };
-  }, [onProgressChange, onZoneChange, reducedMotion]);
+  }, [onZoneChange, reducedMotion]);
 
   return (
     <div ref={rootRef} id="world-scroll-track" className="relative z-10">
@@ -365,7 +361,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
               data-hero-item
               className="mt-2.5 font-display text-[clamp(2.4rem,6.5vw,4.9rem)] leading-[0.95] font-bold tracking-tight text-white"
             >
-              <TextScramble trigger={activeZone === 0} durationMs={650}>
+              <TextScramble trigger={heroReady && activeZone === 0} durationMs={650}>
                 NOVA SLAYER
               </TextScramble>
             </h1>
@@ -524,9 +520,9 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
                         onSelectSkill(skill);
                         setCameraFocusOffset(
                           [skill.position[0] * 0.25, 0.2, 1.2],
-                          [skill.position[0] * 0.35, 0.15, 0]
+                          [skill.position[0] * 0.35, 0.15, 0],
+                          1500
                         );
-                        window.setTimeout(() => setCameraFocusOffset(null), 1500);
                       }}
                       onPointerEnter={() => {
                         ambientAudio.playHover();
@@ -681,9 +677,9 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
                         onSelectTech(tech);
                         setCameraFocusOffset(
                           [tech.position[0] * 0.2, 0.15, 0.75],
-                          [tech.position[0] * 0.3, 0.1, 0]
+                          [tech.position[0] * 0.3, 0.1, 0],
+                          1400
                         );
-                        window.setTimeout(() => setCameraFocusOffset(null), 1400);
                       }}
                       onPointerEnter={() => {
                         ambientAudio.playHover();
@@ -921,9 +917,9 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
                         onSelectService(service);
                         setCameraFocusOffset(
                           [service.position[0] * 0.2, 0.2, 0.85],
-                          [service.position[0] * 0.3, 0.1, 0]
+                          [service.position[0] * 0.3, 0.1, 0],
+                          1400
                         );
-                        window.setTimeout(() => setCameraFocusOffset(null), 1400);
                       }}
                       onPointerEnter={() => {
                         ambientAudio.playHover();

@@ -46,9 +46,9 @@ const MiniProjectPreview: React.FC<MiniProjectPreviewProps> = ({
 }) => {
   return (
     <Canvas
-      dpr={[1, 1.3]}
+      dpr={[1, 1.75]}
       camera={{ position: [0, 0.3, 4.1], fov: 40 }}
-      gl={{ antialias: false, powerPreference: 'low-power' }}
+      gl={{ antialias: true, powerPreference: 'default' }}
     >
       <color attach="background" args={['#070913']} />
       <ambientLight intensity={0.9} />

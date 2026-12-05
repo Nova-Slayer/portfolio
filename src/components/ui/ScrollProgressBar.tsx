@@ -2,7 +2,6 @@ import React from 'react';
 import { WORLD_ZONES } from '../../data/portfolioData';
 
 interface ScrollProgressBarProps {
-  progress?: number;
   activeZone: number;
 }
 

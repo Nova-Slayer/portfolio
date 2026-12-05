@@ -33,7 +33,6 @@ export function App() {
   const [preloaderVisible, setPreloaderVisible] = useState(true);
 
   const [activeZone, setActiveZone] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(false);
 
   const [selectedSkill, setSelectedSkill] = useState<SkillNode>(SKILL_NODES[0]);
@@ -113,7 +112,7 @@ export function App() {
         enabled={capabilities.isFinePointer && !capabilities.prefersReducedMotion}
       />
 
-      <ScrollProgressBar progress={progress} activeZone={activeZone} />
+      <ScrollProgressBar activeZone={activeZone} />
 
       <TopNavigation
         activeZone={activeZone}
@@ -126,7 +125,7 @@ export function App() {
 
       {/* Single continuous 3D world OR clean 2D fallback */}
       {use3D ? (
-        <Suspense fallback={<Fallback2DWorld progress={progress} />}>
+        <Suspense fallback={<Fallback2DWorld />}>
           <NovaWorldCanvas
             capabilities={capabilities}
             selectedSkillId={selectedSkill.id}
@@ -142,14 +141,13 @@ export function App() {
           />
         </Suspense>
       ) : (
-        <Fallback2DWorld progress={progress} />
+        <Fallback2DWorld />
       )}
 
       <main id="main-world" className="pointer-events-none relative z-10">
         <WorldSections
           activeZone={activeZone}
           onZoneChange={setActiveZone}
-          onProgressChange={setProgress}
           selectedSkill={selectedSkill}
           onSelectSkill={setSelectedSkill}
           selectedTech={selectedTech}
