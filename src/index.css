@@ -5,12 +5,12 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #06070c;
-  --color-graphite: #111420;
-  --color-navy: #0b1021;
-  --color-electric: #3b82f6;
-  --color-electric-bright: #60a5fa;
-  --color-violet-accent: #8b5cf6;
+  --color-void: #030305;
+  --color-surface: #09090d;
+  --color-chrome: #e4e4e7;
+  --color-silver: #a1a1aa;
+  --color-sapphire: #638cff;
+  --color-iris: #8e7cf6;
 }
 
 @layer base {
@@ -26,24 +26,16 @@
   }
 
   html {
-    background-color: #06070c;
-    color: #f1f5f9;
+    background-color: #030305;
+    color: #f4f4f5;
     font-family: var(--font-sans);
     line-height: 1.5;
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
   }
 
   body {
     margin: 0;
     min-height: 100svh;
-    background-color: #06070c;
-    overflow-x: clip;
+    background-color: #030305;
   }
 
   h1,
@@ -67,7 +59,7 @@
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid #60a5fa;
+    outline: 2px solid #e4e4e7;
     outline-offset: 3px;
   }
 }
@@ -79,61 +71,53 @@
   left: 0.75rem;
   z-index: 120;
   padding: 0.625rem 1rem;
-  border-radius: 0.5rem;
-  background-color: #3b82f6;
-  color: #ffffff;
+  border-radius: 0.375rem;
+  background-color: #f4f4f5;
+  color: #030305;
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
   transform: translateY(-220%);
-  transition: transform 160ms ease-out;
+  transition: transform 160ms ease-out, opacity 120ms ease-out;
 }
 
-.skip-link:focus {
+.skip-link:focus,
+.skip-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
   transform: translateY(0);
 }
 
-/* Spatial glass surface built with oklab mixing where supported */
-.perspective-zone {
-  perspective: 1200px;
-  overflow-x: clip;
+/* Monochrome architectural surface strictly for modals, drawers & focused overlays */
+.chrome-surface {
+  background: linear-gradient(160deg, rgba(16, 17, 23, 0.96) 0%, rgba(7, 7, 10, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.obsidian-glass {
-  background: linear-gradient(155deg, rgba(14, 21, 42, 0.96) 0%, rgba(8, 12, 26, 0.96) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  box-shadow:
-    0 20px 50px -20px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+/* Restraint brushed-silver typographic accent */
+.chrome-shimmer-text {
+  background: linear-gradient(
+    115deg var(--in-oklab),
+    #ffffff 12%,
+    #d4d4d8 42%,
+    #9bb4ff 68%,
+    #ffffff 92%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-@media (prefers-contrast: more) {
-  .obsidian-glass {
-    background: #0b1021;
-    border-color: rgba(148, 163, 184, 0.48);
+@media (forced-colors: active) {
+  .chrome-shimmer-text {
+    background: none;
+    color: CanvasText;
   }
 }
 
-/* Subtle 21st.dev-inspired traveling border beam */
-@keyframes border-beam-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.border-beam-ring {
-  opacity: 0.65;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .border-beam-ring {
-    animation: border-beam-spin var(--beam-duration, 9s) linear infinite;
-  }
-}
-
-/* Hover-revealed actions stay accessible on focus and touch screens */
+/* Accessible hover/focus reveal actions */
 .reveal-on-interest {
   opacity: 0;
   transition: opacity 160ms ease-out;
@@ -150,14 +134,14 @@
   }
 }
 
-/* Top-layer <dialog> entry/exit animation per modern-web-guidance */
+/* Top-layer <dialog> transitions following modern-web-guidance */
 dialog.exhibition-dialog {
   margin: auto;
   padding: 0;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 1rem;
-  background-color: #0b1021;
-  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.75rem;
+  background-color: #09090d;
+  color: #f4f4f5;
   max-width: min(58rem, calc(100vw - 1.5rem));
   width: 100%;
   max-height: min(90svh, 52rem);
@@ -171,7 +155,7 @@ dialog.exhibition-dialog {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.exhibition-dialog {
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(14px) scale(0.97);
   }
 }
 
@@ -198,13 +182,13 @@ dialog.exhibition-dialog[open]:where(:not([data-closing])) {
 
   @media (prefers-reduced-motion: no-preference) {
     dialog.exhibition-dialog[open]:where(:not([data-closing])) {
-      transform: translateY(12px) scale(0.97);
+      transform: translateY(14px) scale(0.97);
     }
   }
 }
 
 dialog.exhibition-dialog::backdrop {
-  background-color: rgba(3, 4, 9, 0);
+  background-color: rgba(3, 3, 5, 0);
   backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
   transition-duration: 0.26s;
@@ -213,18 +197,18 @@ dialog.exhibition-dialog::backdrop {
 }
 
 dialog.exhibition-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(3, 4, 9, 0.78);
-  backdrop-filter: blur(8px);
+  background-color: rgba(3, 3, 5, 0.84);
+  backdrop-filter: blur(6px);
 }
 
 @starting-style {
   dialog.exhibition-dialog[open]:where(:not([data-closing]))::backdrop {
-    background-color: rgba(3, 4, 9, 0);
+    background-color: rgba(3, 3, 5, 0);
     backdrop-filter: blur(0px);
   }
 }
 
-/* Hide browser scrollbars cleanly while keeping scroll navigation active */
+/* Hide scrollbars cleanly while keeping native wheel/touch/keyboard scroll active */
 html,
 body,
 * {

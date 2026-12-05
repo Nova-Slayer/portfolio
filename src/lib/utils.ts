@@ -16,8 +16,7 @@ export interface DeviceCapabilities {
   tier: QualityTier;
   dpr: [number, number];
   particleCount: number;
-  monolithCount: number;
-  geometryDetail: 'high' | 'low';
+  meshSubdivisions: number;
 }
 
 export function detectWebGLSupport(): boolean {
@@ -43,10 +42,9 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
       prefersReducedMotion: false,
       antialias: true,
       tier: 'balanced',
-      dpr: [1.25, 1.75],
-      particleCount: 110,
-      monolithCount: 0,
-      geometryDetail: 'high',
+      dpr: [1, 1.75],
+      particleCount: 100,
+      meshSubdivisions: 48,
     };
   }
 
@@ -58,20 +56,20 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cores = navigator.hardwareConcurrency || 4;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
   const nativeDpr = Math.min(2, window.devicePixelRatio || 1.5);
 
   let tier: QualityTier = 'high';
-  if (isMobileViewport || isAndroid) {
+  if (isMobileViewport || isAndroid || cores <= 4 || memory <= 4) {
     tier = 'mobile';
   } else if (w < 1200) {
     tier = 'balanced';
   }
 
-  // Keep crisp Retina DPR (min 1.35 where supported, up to 1.75 mobile / 2.0 desktop)
-  // so edges never look pixelated while lightweight geometry holds 60fps.
   const targetMaxDpr = isMobileViewport
-    ? Math.min(1.75, Math.max(1.35, nativeDpr))
-    : Math.min(2.0, Math.max(1.5, nativeDpr));
+    ? Math.min(1.5, Math.max(1.25, nativeDpr))
+    : Math.min(1.85, Math.max(1.4, nativeDpr));
 
   return {
     webglAvailable,
@@ -81,8 +79,7 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
     antialias: area <= 3_600_000,
     tier,
     dpr: [1, Number(targetMaxDpr.toFixed(2))],
-    particleCount: tier === 'mobile' ? 90 : tier === 'balanced' ? 120 : 150,
-    monolithCount: 0,
-    geometryDetail: 'high',
+    particleCount: tier === 'mobile' ? 55 : tier === 'balanced' ? 90 : 120,
+    meshSubdivisions: tier === 'mobile' ? 36 : tier === 'balanced' ? 48 : 60,
   };
 }

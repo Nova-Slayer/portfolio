@@ -6,7 +6,7 @@ interface ScrollProgressBarProps {
 }
 
 /**
- * Clean floating zone indicator without any top scrollbar track.
+ * Quiet editorial chapter coordinate indicator on desktop.
  */
 export const ScrollProgressBar: React.FC<ScrollProgressBarProps> = ({
   activeZone,
@@ -16,12 +16,13 @@ export const ScrollProgressBar: React.FC<ScrollProgressBarProps> = ({
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed top-20 right-6 z-30 hidden items-center gap-2 rounded-full border border-slate-800/90 bg-[#080d1c] px-3 py-1 lg:flex"
+      className="pointer-events-none fixed top-20 right-8 z-30 hidden items-center gap-2 font-mono text-[0.68rem] tracking-[0.22em] text-zinc-400 uppercase lg:flex"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-blue-400" aria-hidden="true" />
-      <span className="font-mono text-[0.68rem] tracking-widest text-slate-300 uppercase">
-        {zone.code} · {zone.title}
-      </span>
+      <span className="text-zinc-200">{zone.code}</span>
+      <span>/</span>
+      <span>0{WORLD_ZONES.length}</span>
+      <span className="text-zinc-600">—</span>
+      <span className="text-zinc-300">{zone.title}</span>
     </div>
   );
 };

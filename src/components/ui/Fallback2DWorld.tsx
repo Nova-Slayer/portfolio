@@ -1,19 +1,20 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * Clean architectural 2D spatial atmosphere shown automatically when WebGL
- * is unavailable or when Lightweight 2D Mode is selected by the user.
- * Animates directly via DOM without triggering React state updates on scroll.
+ * Minimal brushed-silver obsidian fallback atmosphere shown cleanly when
+ * WebGL is unavailable or Lightweight Fallback Mode is toggled by the user.
  */
 export const Fallback2DWorld: React.FC = () => {
-  const gridRef = useRef<HTMLDivElement>(null);
+  const orbRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const update = () => {
-      if (!gridRef.current) return;
+      if (!orbRef.current) return;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const shift = Math.round((window.scrollY / maxScroll) * 80);
-      gridRef.current.style.backgroundPosition = `0px ${shift}px`;
+      const frac = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const scale = 1 + Math.sin(frac * Math.PI) * 0.16;
+      const y = (frac - 0.5) * -40;
+      orbRef.current.style.transform = `translate3d(0px, ${y}px, 0) scale(${scale})`;
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -23,30 +24,24 @@ export const Fallback2DWorld: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#060811]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#030305]"
     >
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 70% 50% at 62% 28%, rgba(59,130,246,0.22), transparent 70%), radial-gradient(ellipse 55% 45% at 24% 72%, rgba(139,92,246,0.16), transparent 68%)',
+            'radial-gradient(ellipse 58% 48% at 68% 36%, rgba(180,198,255,0.12), transparent 68%), radial-gradient(ellipse 46% 42% at 32% 68%, rgba(142,124,246,0.08), transparent 70%)',
         }}
       />
 
       <div
-        ref={gridRef}
-        className="absolute inset-x-0 bottom-0 h-[66vh] opacity-50"
+        ref={orbRef}
+        className="absolute top-[22%] right-[12%] h-72 w-72 rounded-full border border-white/10"
         style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(96,165,250,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(96,165,250,0.2) 1px, transparent 1px)',
-          backgroundSize: '52px 52px',
-          maskImage: 'linear-gradient(to top, black 25%, transparent 95%)',
-          WebkitMaskImage: 'linear-gradient(to top, black 25%, transparent 95%)',
+          background:
+            'radial-gradient(circle at 32% 30%, rgba(244,244,245,0.22), rgba(99,140,255,0.08) 45%, rgba(9,9,13,0.92) 82%)',
         }}
       />
-
-      <div className="absolute top-[22%] right-[12%] h-72 w-72 rotate-45 rounded-3xl border border-blue-400/25 bg-blue-500/[0.04]" />
-      <div className="absolute top-[28%] right-[16%] h-52 w-52 rotate-12 rounded-2xl border border-violet-400/25 bg-violet-500/[0.03]" />
     </div>
   );
 };

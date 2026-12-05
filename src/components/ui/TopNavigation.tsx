@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Menu, X, Box, Sparkles } from 'lucide-react';
+import { Volume2, VolumeX, Menu, X } from 'lucide-react';
 import { scrollToZone } from '../../state/worldStore';
 import { ambientAudio } from '../../audio/ambientAudio';
 import { cn } from '../../lib/utils';
@@ -16,9 +16,9 @@ interface TopNavigationProps {
 const NAV_ITEMS = [
   { id: 'about', label: 'About', zoneIndex: 1 },
   { id: 'skills', label: 'Skills', zoneIndex: 2 },
-  { id: 'projects', label: 'Projects', zoneIndex: 4 },
-  { id: 'services', label: 'Services', zoneIndex: 5 },
-  { id: 'contact', label: 'Contact', zoneIndex: 7 },
+  { id: 'projects', label: 'Projects', zoneIndex: 3 },
+  { id: 'journey', label: 'Journey', zoneIndex: 4 },
+  { id: 'contact', label: 'Contact', zoneIndex: 5 },
 ];
 
 export const TopNavigation: React.FC<TopNavigationProps> = ({
@@ -59,25 +59,20 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   };
 
   return (
-    <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
-      <div className="obsidian-glass pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 sm:px-5">
-        {/* Brand mark */}
+    <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#030305]/80">
+      <div className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
         <button
           type="button"
           onClick={() => handleNavigate('arrival')}
-          className="flex items-center gap-2.5 rounded-lg text-left"
-          aria-label="Nova Slayer — return to Zone 01 Arrival"
+          className="flex items-center gap-3 text-left transition-opacity hover:opacity-80"
+          aria-label="Nova Slayer — return to top"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-400/40 bg-blue-500/15 font-mono text-xs font-semibold tracking-tight text-blue-300">
-            NS
-          </span>
-          <span className="font-display text-sm font-semibold tracking-[0.12em] text-white uppercase">
-            NOVA <span className="text-blue-400">SLAYER</span>
+          <span className="font-mono text-xs font-semibold tracking-[0.22em] text-zinc-100 uppercase">
+            NOVA SLAYER
           </span>
         </button>
 
-        {/* Desktop links */}
-        <nav aria-label="Primary world navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary portfolio navigation" className="hidden items-center gap-6 md:flex">
           {NAV_ITEMS.map((item) => {
             const isCurrent = activeZone === item.zoneIndex;
             return (
@@ -88,20 +83,23 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 onPointerEnter={() => ambientAudio.playHover()}
                 aria-current={isCurrent ? 'location' : undefined}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 font-mono text-xs tracking-wider uppercase transition-colors',
-                  isCurrent
-                    ? 'bg-blue-500/20 text-blue-300'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                  'relative py-1 font-mono text-[0.72rem] tracking-[0.18em] uppercase transition-colors',
+                  isCurrent ? 'text-white' : 'text-zinc-400 hover:text-zinc-100'
                 )}
               >
                 {item.label}
+                {isCurrent && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-0.5 h-px bg-zinc-200"
+                  />
+                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Controls: Audio toggle, 3D/2D quality toggle, mobile menu */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-3">
           {webglAvailable && (
             <button
               type="button"
@@ -110,40 +108,30 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 onToggleLite2D();
               }}
               aria-pressed={lite2D}
-              title={lite2D ? 'Switch to 3D Universe' : 'Switch to Lightweight 2D Mode'}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 py-1.5 font-mono text-[0.7rem] text-slate-300 transition-colors hover:border-blue-400/50 hover:text-white"
+              title={lite2D ? 'Enable 3D Chrome Scene' : 'Switch to Lightweight Fallback'}
+              className="rounded border border-white/10 px-2.5 py-1 font-mono text-[0.68rem] tracking-wider text-zinc-300 uppercase transition-colors hover:border-white/30 hover:text-white"
             >
-              {lite2D ? (
-                <>
-                  <Sparkles className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
-                  <span className="hidden sm:inline">3D</span>
-                </>
-              ) : (
-                <>
-                  <Box className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
-                  <span className="hidden sm:inline">2D</span>
-                </>
-              )}
+              {lite2D ? '3D Mode' : 'Lite'}
             </button>
           )}
 
           <button
             type="button"
             onClick={onToggleAudio}
-            aria-label={audioEnabled ? 'Mute ambient spatial audio' : 'Enable ambient spatial audio'}
+            aria-label={audioEnabled ? 'Mute ambient audio' : 'Enable ambient audio'}
             className={cn(
-              'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[0.7rem] transition-colors',
+              'flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[0.68rem] tracking-wider uppercase transition-colors',
               audioEnabled
-                ? 'border-blue-400/50 bg-blue-500/20 text-blue-200'
-                : 'border-slate-700/80 bg-slate-900/70 text-slate-300 hover:border-slate-500 hover:text-white'
+                ? 'border-white/30 bg-white/10 text-white'
+                : 'border-white/10 text-zinc-400 hover:border-white/25 hover:text-zinc-100'
             )}
           >
             {audioEnabled ? (
-              <Volume2 className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">{audioEnabled ? 'Sound On' : 'Muted'}</span>
+            <span className="hidden sm:inline">{audioEnabled ? 'Audio' : 'Mute'}</span>
           </button>
 
           <button
@@ -152,39 +140,38 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             aria-expanded={menuOpen}
             aria-controls="mobile-world-nav"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/80 text-slate-200 md:hidden"
+            className="flex h-8 w-8 items-center justify-center rounded border border-white/15 text-zinc-200 md:hidden"
           >
             {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile responsive navigation drawer */}
       {menuOpen && (
         <nav
           id="mobile-world-nav"
-          aria-label="Mobile world navigation"
-          className="obsidian-glass pointer-events-auto mx-auto mt-2 flex max-w-7xl flex-col gap-1 rounded-2xl p-3 md:hidden"
+          aria-label="Mobile portfolio navigation"
+          className="pointer-events-auto border-t border-white/10 bg-[#050507] px-4 py-4 md:hidden"
         >
-          {NAV_ITEMS.map((item) => {
-            const isCurrent = activeZone === item.zoneIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavigate(item.id)}
-                className={cn(
-                  'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left font-mono text-xs tracking-wider uppercase transition-colors',
-                  isCurrent
-                    ? 'bg-blue-500/20 text-blue-300'
-                    : 'text-slate-200 hover:bg-white/5'
-                )}
-              >
-                <span>{item.label}</span>
-                <span className="text-[0.65rem] text-slate-400">ZONE 0{item.zoneIndex + 1}</span>
-              </button>
-            );
-          })}
+          <div className="flex flex-col divide-y divide-white/[0.06]">
+            {NAV_ITEMS.map((item) => {
+              const isCurrent = activeZone === item.zoneIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavigate(item.id)}
+                  className={cn(
+                    'flex items-center justify-between py-3 text-left font-mono text-xs tracking-[0.2em] uppercase transition-colors',
+                    isCurrent ? 'text-white' : 'text-zinc-400 hover:text-zinc-100'
+                  )}
+                >
+                  <span>{item.label}</span>
+                  <span className="text-[0.65rem] text-zinc-500">0{item.zoneIndex + 1}</span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
       )}
     </header>

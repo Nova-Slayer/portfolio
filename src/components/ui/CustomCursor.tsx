@@ -5,7 +5,7 @@ interface CustomCursorProps {
 }
 
 /**
- * Refined desktop reticle cursor using direct DOM transforms (zero React re-renders).
+ * Monochrome chrome reticle cursor using direct DOM transforms on desktop pointers.
  */
 export const CustomCursor: React.FC<CustomCursorProps> = ({ enabled }) => {
   const ringRef = useRef<HTMLDivElement>(null);
@@ -26,10 +26,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ enabled }) => {
       curY += (targetY - curY) * 0.22;
 
       if (ringRef.current && dotRef.current) {
-        const scale = hoveringInteractive ? 1.55 : 1;
-        ringRef.current.style.transform = `translate3d(${curX - 16}px, ${curY - 16}px, 0) scale(${scale})`;
+        const scale = hoveringInteractive ? 1.65 : 1;
+        ringRef.current.style.transform = `translate3d(${curX - 14}px, ${curY - 14}px, 0) scale(${scale})`;
         ringRef.current.style.opacity = visible ? '1' : '0';
-        dotRef.current.style.transform = `translate3d(${targetX - 3}px, ${targetY - 3}px, 0)`;
+        dotRef.current.style.transform = `translate3d(${targetX - 2.5}px, ${targetY - 2.5}px, 0)`;
         dotRef.current.style.opacity = visible ? '1' : '0';
       }
 
@@ -75,11 +75,11 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ enabled }) => {
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[90]">
       <div
         ref={ringRef}
-        className="fixed top-0 left-0 h-8 w-8 rounded-full border border-blue-400/55 opacity-0 transition-opacity duration-200"
+        className="fixed top-0 left-0 h-7 w-7 rounded-full border border-zinc-300/50 opacity-0 transition-opacity duration-200"
       />
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 h-1.5 w-1.5 rounded-full bg-blue-300 opacity-0 transition-opacity duration-150"
+        className="fixed top-0 left-0 h-[5px] w-[5px] rounded-full bg-zinc-100 opacity-0 transition-opacity duration-150"
       />
     </div>
   );

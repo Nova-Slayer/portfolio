@@ -1,14 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import {
-  PROJECTS,
-  SERVICES,
-  SKILL_NODES,
-  TECH_NODES,
-  type ProjectItem,
-  type ServiceItem,
-  type SkillNode,
-  type TechNode,
-} from './data/portfolioData';
+import { PROJECTS, type ProjectItem } from './data/portfolioData';
 import { detectDeviceCapabilities, type DeviceCapabilities } from './lib/utils';
 import { worldMotion } from './state/worldStore';
 import { ambientAudio } from './audio/ambientAudio';
@@ -34,11 +25,7 @@ export function App() {
 
   const [activeZone, setActiveZone] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(false);
-
-  const [selectedSkill, setSelectedSkill] = useState<SkillNode>(SKILL_NODES[0]);
-  const [selectedTech, setSelectedTech] = useState<TechNode>(TECH_NODES[0]);
   const [inspectedProject, setInspectedProject] = useState<ProjectItem | null>(null);
-  const [activeService, setActiveService] = useState<ServiceItem>(SERVICES[0]);
 
   useEffect(() => {
     const onResize = () => {
@@ -66,7 +53,7 @@ export function App() {
   }, [preloaderVisible]);
 
   useEffect(() => {
-    const minDelay = capabilities.prefersReducedMotion ? 120 : 1150;
+    const minDelay = capabilities.prefersReducedMotion ? 100 : 1050;
     const fallbackCap = window.setTimeout(() => {
       setPreloaderVisible(false);
     }, 2200);
@@ -97,8 +84,12 @@ export function App() {
     setLite2D((prev) => !prev);
   }, []);
 
+  const handleInspectProject = useCallback((project: ProjectItem) => {
+    setInspectedProject(PROJECTS.find((p) => p.id === project.id) ?? project);
+  }, []);
+
   return (
-    <div className="relative min-h-screen text-slate-100">
+    <div className="relative min-h-screen text-zinc-100">
       <a href="#main-world" className="skip-link">
         Skip to content
       </a>
@@ -123,19 +114,10 @@ export function App() {
         onToggleLite2D={handleToggleLite2D}
       />
 
-      {/* Single continuous 3D world OR clean 2D fallback */}
       {use3D ? (
         <Suspense fallback={<Fallback2DWorld />}>
           <NovaWorldCanvas
             capabilities={capabilities}
-            selectedSkillId={selectedSkill.id}
-            onSelectSkill={setSelectedSkill}
-            selectedTechId={selectedTech.id}
-            onSelectTech={setSelectedTech}
-            activeProjectId={inspectedProject?.id ?? null}
-            onInspectProject={setInspectedProject}
-            activeServiceId={activeService.id}
-            onSelectService={setActiveService}
             onWorldReady={() => setWorldReady(true)}
             onContextLost={() => setContextLost(true)}
           />
@@ -144,21 +126,14 @@ export function App() {
         <Fallback2DWorld />
       )}
 
-      <main id="main-world" className="pointer-events-none relative z-10">
+      <main id="main-world" className="pointer-events-none relative z-10 overflow-x-clip">
         <WorldSections
-          activeZone={activeZone}
           onZoneChange={setActiveZone}
-          selectedSkill={selectedSkill}
-          onSelectSkill={setSelectedSkill}
-          selectedTech={selectedTech}
-          onSelectTech={setSelectedTech}
-          onInspectProject={(proj) =>
-            setInspectedProject(PROJECTS.find((p) => p.id === proj.id) ?? proj)
-          }
-          activeService={activeService}
-          onSelectService={setActiveService}
+          onInspectProject={handleInspectProject}
           heroReady={!preloaderVisible}
           reducedMotion={capabilities.prefersReducedMotion}
+          webglAvailable={use3D}
+          modalOpen={Boolean(inspectedProject)}
         />
       </main>
 

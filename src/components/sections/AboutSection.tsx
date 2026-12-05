@@ -1,0 +1,65 @@
+import React from 'react';
+import { BRAND_PROFILE } from '../../data/portfolioData';
+
+export const AboutSection: React.FC = () => {
+  return (
+    <section
+      id="section-about"
+      data-zone="1"
+      aria-labelledby="about-heading"
+      className="relative px-4 py-24 sm:px-8 sm:py-32 lg:px-14 lg:py-36"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div
+          data-reveal
+          className="pointer-events-auto grid gap-12 border-t border-white/12 pt-10 lg:grid-cols-12 lg:gap-16"
+        >
+          {/* Left Editorial Identity */}
+          <div className="lg:col-span-6">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+              02 / IDENTITY
+            </div>
+            <h2
+              id="about-heading"
+              className="mt-3 font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
+            >
+              Built directly from an{' '}
+              <span className="chrome-shimmer-text">Android workflow.</span>
+            </h2>
+
+            <div className="mt-6 space-y-4 rounded-xl bg-[#030305]/65 py-1 text-sm leading-relaxed text-zinc-300 sm:text-base">
+              {BRAND_PROFILE.aboutParagraphs.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Architectural Specification Table (no template boxes) */}
+          <div className="lg:col-span-6">
+            <div className="bg-[#030305]/55 px-1 sm:px-2">
+              <div className="border-b border-white/12 pb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
+                Developer Specification
+              </div>
+
+              <dl className="divide-y divide-white/10">
+                {BRAND_PROFILE.aboutTraits.map((trait) => (
+                  <div
+                    key={trait.label}
+                    className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-4"
+                  >
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 sm:col-span-5">
+                      {trait.label}
+                    </dt>
+                    <dd className="text-sm font-medium text-zinc-100 sm:col-span-7 sm:text-base">
+                      {trait.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

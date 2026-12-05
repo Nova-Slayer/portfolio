@@ -2,7 +2,6 @@ import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { GitHubMark } from './BrandIcons';
 import type { ProjectItem } from '../../data/portfolioData';
-import { BorderBeam } from '../21st/BorderBeam';
 
 const MiniProjectPreview = lazy(() => import('../../world/MiniProjectPreview'));
 
@@ -14,8 +13,8 @@ interface ProjectInspectorModalProps {
 }
 
 /**
- * Accessible top-layer <dialog closedby="any"> exhibition inspector
- * implementing modern-web-guidance light-dismiss & exit animation fallbacks.
+ * Accessible top-layer <dialog closedby="any"> project inspector showcasing
+ * a Liquid Chrome 3D sculpture preview alongside architecture notes and links.
  */
 export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
   project,
@@ -60,7 +59,7 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
       const anims = dialog.getAnimations({ subtree: true });
       Promise.race([
         Promise.allSettled(anims.map((a) => a.finished)),
-        new Promise((resolve) => setTimeout(resolve, 350)),
+        new Promise((resolve) => setTimeout(resolve, 320)),
       ]).then(() => {
         dialog.removeAttribute('data-closing');
         if (dialog.open) dialog.close();
@@ -117,17 +116,15 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
       className="exhibition-dialog relative shadow-2xl"
     >
       {project && (
-        <div className="relative overflow-hidden rounded-[inherit] bg-[#0b1021] p-5 sm:p-8">
-          <BorderBeam tone="blue" />
-
-          <div className="relative z-10 flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="relative bg-[#09090d] p-6 sm:p-8">
+          <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
             <div>
-              <span className="font-mono text-xs tracking-widest text-blue-400 uppercase">
-                Exhibition {project.index} · {project.category}
+              <span className="font-mono text-[0.7rem] tracking-[0.22em] text-zinc-400 uppercase">
+                {project.index} · {project.category}
               </span>
               <h2
                 id="exhibition-modal-title"
-                className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl"
+                className="mt-1 font-display text-2xl font-semibold text-zinc-100 sm:text-3xl"
               >
                 {project.name}
               </h2>
@@ -137,24 +134,20 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
               type="button"
               onClick={handleCloseButton}
               aria-label="Close project inspector"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/80 text-slate-300 transition-colors hover:border-blue-400 hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:border-white/40 hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="relative z-10 mt-6 grid gap-6 md:grid-cols-[240px_1fr]">
-            {/* Interactive 3D preview box */}
-            <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-[#06070c]">
+          <div className="mt-6 grid gap-6 md:grid-cols-[240px_1fr]">
+            <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#050507]">
               {webglAvailable ? (
                 <Suspense
                   fallback={
-                    <div className="flex flex-col items-center gap-2 p-6 text-center">
-                      <div className="h-12 w-12 rotate-45 rounded-xl border border-blue-400/50 bg-blue-500/15" />
-                      <span className="mt-2 font-mono text-xs text-slate-400">
-                        Loading 3D Showcase
-                      </span>
-                    </div>
+                    <span className="font-mono text-xs text-zinc-500">
+                      Loading Chrome Preview
+                    </span>
                   }
                 >
                   <MiniProjectPreview
@@ -164,40 +157,34 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                   />
                 </Suspense>
               ) : (
-                <div className="flex flex-col items-center gap-2 p-6 text-center">
-                  <div
-                    className="h-16 w-16 rotate-45 rounded-xl border border-blue-400/50 bg-blue-500/15"
-                    aria-hidden="true"
-                  />
-                  <span className="mt-2 font-mono text-xs text-slate-400">
-                    3D Preview
-                  </span>
-                </div>
+                <div
+                  className="h-16 w-16 rounded-full border border-white/25 bg-gradient-to-br from-zinc-200/30 to-zinc-900"
+                  aria-hidden="true"
+                />
               )}
-              <span className="pointer-events-none absolute bottom-2.5 left-3 font-mono text-[0.65rem] tracking-widest text-slate-400 uppercase">
-                Status: {project.status}
+              <span className="pointer-events-none absolute bottom-2.5 left-3 font-mono text-[0.65rem] tracking-widest text-zinc-500 uppercase">
+                {project.status}
               </span>
             </div>
 
-            {/* Project details */}
             <div className="flex flex-col justify-between gap-5">
               <div>
-                <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
+                <p className="text-sm leading-relaxed text-zinc-200 sm:text-base">
                   {project.description}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                   {project.details}
                 </p>
 
                 <div className="mt-5">
-                  <h3 className="font-mono text-[0.7rem] tracking-widest text-slate-400 uppercase">
-                    Technologies Used
+                  <h3 className="font-mono text-[0.68rem] tracking-[0.2em] text-zinc-500 uppercase">
+                    Technology Stack
                   </h3>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     {project.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-lg border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-blue-200"
+                        className="border border-white/12 px-2.5 py-1 font-mono text-xs text-zinc-300"
                       >
                         {tech}
                       </span>
@@ -206,17 +193,17 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-slate-800/90 pt-4">
+              <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
                 {project.githubUrl && (
                   <a
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-blue-400/50 bg-blue-500/20 px-4 py-2.5 font-mono text-xs font-medium text-blue-100 transition-colors hover:bg-blue-500/30"
+                    className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 font-mono text-xs font-semibold text-zinc-950 transition-colors hover:bg-white"
                   >
                     <GitHubMark className="h-4 w-4" />
                     <span>GitHub Repository</span>
-                    <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 )}
 
@@ -225,7 +212,7 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-violet-400/50 bg-violet-500/20 px-4 py-2.5 font-mono text-xs font-medium text-violet-100 transition-colors hover:bg-violet-500/30"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-mono text-xs font-medium text-zinc-100 transition-colors hover:border-white/60 hover:text-white"
                   >
                     <span>Live Demo</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -235,7 +222,7 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCloseButton}
-                  className="ml-auto rounded-xl border border-slate-700 px-4 py-2.5 font-mono text-xs text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
+                  className="ml-auto font-mono text-xs tracking-wider text-zinc-400 uppercase transition-colors hover:text-white"
                 >
                   Close
                 </button>
