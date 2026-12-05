@@ -40,39 +40,44 @@ export const ContactSection: React.FC = () => {
     >
       <div className="mx-auto max-w-6xl">
         <div
-          data-reveal
-          className="pointer-events-auto border-t border-white/14 bg-[#030305]/72 pt-12"
-        >
+          data-rule-draw
+          aria-hidden="true"
+          className="h-px w-full origin-left bg-white/14"
+        />
+
+        <div className="pointer-events-auto bg-[#030305]/72 pt-12">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Left Minimal Contact Call */}
             <div className="lg:col-span-7">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-                06 / CONNECT
+              <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                Contact
               </div>
-              <h2
-                id="contact-heading"
-                className="mt-4 font-display text-4xl font-bold tracking-tight text-zinc-50 sm:text-6xl"
-              >
-                Let’s build something{' '}
-                <span className="chrome-shimmer-text">thoughtful.</span>
-              </h2>
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Open to collaborating on Discord bots, responsive websites,
-                bot dashboards, and experimental web interfaces. Reach out directly
-                via email or connect across any platform.
+              <div className="mt-4 overflow-hidden">
+                <h2
+                  id="contact-heading"
+                  data-line-reveal
+                  className="font-display text-4xl font-bold tracking-tight text-zinc-50 sm:text-6xl"
+                >
+                  Have a project in mind?{' '}
+                  <span className="chrome-shimmer-text">Let’s talk.</span>
+                </h2>
+              </div>
+              <p data-reveal className="mt-5 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+                Open to custom Discord bot development, responsive websites,
+                and collaborative web builds. Send a message anytime.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div data-reveal className="mt-8 flex flex-wrap items-center gap-3">
                 <Magnetic>
                   <a
                     href={`mailto:${BRAND_PROFILE.email}`}
                     onClick={() => ambientAudio.playSelect()}
                     onMouseEnter={() => ambientAudio.playHover()}
-                    className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-zinc-100 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#030305] transition-colors hover:bg-white"
+                    className="fluid-interactive group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-zinc-100 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#030305] hover:bg-white"
                   >
                     <Mail className="h-4 w-4" />
                     <span>Email Chandan</span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </Magnetic>
 
@@ -84,7 +89,7 @@ export const ContactSection: React.FC = () => {
                       rel="noopener noreferrer"
                       onClick={() => ambientAudio.playSelect()}
                       onMouseEnter={() => ambientAudio.playHover()}
-                      className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/75 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-zinc-100 transition-colors hover:border-white/45 hover:bg-white/[0.06]"
+                      className="fluid-interactive inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/75 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-zinc-100 hover:border-white/45 hover:bg-white/[0.06]"
                     >
                       <GitHubMark className="h-4 w-4" />
                       <span>GitHub / Nova-Slayer</span>
@@ -93,8 +98,8 @@ export const ContactSection: React.FC = () => {
                 )}
               </div>
 
-              <p className="mt-5 font-mono text-xs text-zinc-400">
-                Direct inbox:{' '}
+              <p data-reveal className="mt-5 font-mono text-xs text-zinc-400">
+                Email:{' '}
                 <a
                   href={`mailto:${BRAND_PROFILE.email}`}
                   className="text-zinc-200 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white"
@@ -104,25 +109,28 @@ export const ContactSection: React.FC = () => {
               </p>
             </div>
 
-            {/* Right Clean Hairline Channels Directory */}
+            {/* Right Clean Channels Directory */}
             <div className="lg:col-span-5">
-              <div className="border-b border-white/12 pb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
-                Verified Channels
+              <div
+                data-reveal
+                className="border-b border-white/12 pb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500"
+              >
+                Channels
               </div>
-              <ul className="divide-y divide-white/10">
+              <ul data-stagger-group className="divide-y divide-white/10">
                 {SOCIAL_CHANNELS.map((social) => {
                   const isExternal = social.href.startsWith('http');
                   return (
-                    <li key={social.id}>
+                    <li key={social.id} data-stagger-item>
                       <a
                         href={social.href}
                         target={isExternal ? '_blank' : undefined}
                         rel={isExternal ? 'noopener noreferrer' : undefined}
                         onClick={() => ambientAudio.playSelect()}
                         onMouseEnter={() => ambientAudio.playHover()}
-                        className="group flex items-center justify-between py-4 text-zinc-300 transition-colors hover:text-white"
+                        className="group flex items-center justify-between py-4 text-zinc-300 transition-colors duration-200 hover:text-white"
                       >
-                        <div className="flex items-center gap-3.5">
+                        <div className="flex items-center gap-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1">
                           <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 text-zinc-300 transition-colors group-hover:border-white/40 group-hover:text-white">
                             {renderChannelIcon(social.kind)}
                           </span>
@@ -136,7 +144,7 @@ export const ContactSection: React.FC = () => {
                           </div>
                         </div>
 
-                        <ArrowUpRight className="h-4 w-4 text-zinc-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                        <ArrowUpRight className="h-4 w-4 text-zinc-500 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                       </a>
                     </li>
                   );
@@ -145,12 +153,12 @@ export const ContactSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Minimal Colophon */}
+          {/* Grounded Footer */}
           <footer className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500 sm:flex-row sm:items-center">
             <span>
               {BRAND_PROFILE.brand} — {BRAND_PROFILE.name}
             </span>
-            <span>{BRAND_PROFILE.location} · Liquid Chrome 3D Portfolio</span>
+            <span>{BRAND_PROFILE.location}</span>
           </footer>
         </div>
       </div>

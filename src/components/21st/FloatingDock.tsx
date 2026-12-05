@@ -10,8 +10,7 @@ interface FloatingDockProps {
 }
 
 /**
- * Restrained monochrome floating index rail synchronizing user clicks
- * directly to each chapter of the Liquid Chrome scroll trajectory.
+ * Minimal section navigation rail syncing user jumps directly to scroll chapters.
  */
 export const FloatingDock: React.FC<FloatingDockProps> = ({ activeZone }) => {
   return (
@@ -32,21 +31,20 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeZone }) => {
               }}
               onPointerEnter={() => ambientAudio.playHover()}
               aria-current={isActive ? 'location' : undefined}
-              aria-label={`Jump to ${zone.code}: ${zone.title}`}
+              aria-label={`Jump to ${zone.navLabel}`}
               className={cn(
-                'relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[0.68rem] tracking-widest uppercase transition-colors',
+                'fluid-interactive relative flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[0.68rem] tracking-widest uppercase',
                 isActive ? 'text-black font-semibold' : 'text-zinc-400 hover:text-zinc-100'
               )}
             >
               {isActive && (
                 <motion.span
                   layoutId="chrome-rail-pill"
-                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   className="absolute inset-0 rounded-full bg-zinc-100"
                 />
               )}
-              <span className="relative z-10">{zone.code}</span>
-              <span className="relative z-10 hidden sm:inline">{zone.navLabel}</span>
+              <span className="relative z-10">{zone.navLabel}</span>
             </button>
           );
         })}

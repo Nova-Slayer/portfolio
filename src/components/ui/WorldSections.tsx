@@ -38,7 +38,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
     if (!root) return;
 
     const ctx = gsap.context(() => {
-      // Master ScrollTrigger driving continuous Liquid Chrome camera orbit, morphing & fly-through
+      // Master ScrollTrigger driving existing 3D background trajectory & zone tracking
       ScrollTrigger.create({
         trigger: root,
         start: 'top top',
@@ -47,8 +47,8 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           worldMotion.progress = self.progress;
-          const clampedVelocity = Math.max(-2.5, Math.min(2.5, self.getVelocity() / 1600));
-          worldMotion.velocity = clampedVelocity;
+          const targetVel = Math.max(-2.5, Math.min(2.5, self.getVelocity() / 1600));
+          worldMotion.velocity += (targetVel - worldMotion.velocity) * 0.25;
 
           let nextZone = WORLD_ZONES.length - 1;
           for (let i = 0; i < WORLD_ZONES.length; i += 1) {
@@ -68,19 +68,70 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       });
 
       const revealEls = gsap.utils.toArray<HTMLElement>('[data-reveal]', root);
+      const lineEls = gsap.utils.toArray<HTMLElement>('[data-line-reveal]', root);
+      const ruleEls = gsap.utils.toArray<HTMLElement>('[data-rule-draw]', root);
+      const staggerGroups = gsap.utils.toArray<HTMLElement>('[data-stagger-group]', root);
+      const timelineEl = root.querySelector<HTMLElement>('#journey-timeline');
       const timelineSpine = root.querySelector<HTMLElement>('[data-timeline-progress]');
+      const timelineThumb = root.querySelector<HTMLElement>('[data-timeline-thumb]');
 
       if (reducedMotion) {
-        gsap.set(revealEls, { y: 0, opacity: 1 });
+        gsap.set([...revealEls, ...lineEls], { y: 0, opacity: 1 });
+        gsap.set(ruleEls, { scaleX: 1 });
+        staggerGroups.forEach((group) => {
+          const items = group.querySelectorAll<HTMLElement>('[data-stagger-item]');
+          gsap.set(items, { y: 0, opacity: 1 });
+        });
         if (timelineSpine) gsap.set(timelineSpine, { scaleY: 1 });
         return;
       }
 
-      // Smooth compositor-only scroll reveals that reverse naturally on scroll-up
+      // Draw hairline architectural dividers along X axis on enter
+      ruleEls.forEach((rule) => {
+        gsap.fromTo(
+          rule,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.78,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: rule,
+              start: 'top 92%',
+              toggleActions: 'play none none reverse',
+              fastScrollEnd: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
+      // Masked split-line display headings
+      lineEls.forEach((heading) => {
+        gsap.fromTo(
+          heading,
+          { y: 42, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'expo.out',
+            scrollTrigger: {
+              trigger: heading,
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
+              fastScrollEnd: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
+      // Single compositor reveal elements
       revealEls.forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 26, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
@@ -97,8 +148,32 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
         );
       });
 
-      // Vertical Journey spine scrubs proportionally with vertical scroll
-      if (timelineSpine) {
+      // Sequenced staggered rows / cards
+      staggerGroups.forEach((group) => {
+        const items = gsap.utils.toArray<HTMLElement>('[data-stagger-item]', group);
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.065,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: group,
+              start: 'top 88%',
+              toggleActions: 'play none none reverse',
+              fastScrollEnd: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
+      // Journey vertical timeline scrub (beam scaleY + traveling indicator transform)
+      if (timelineEl && timelineSpine) {
         gsap.fromTo(
           timelineSpine,
           { scaleY: 0 },
@@ -106,10 +181,28 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
             scaleY: 1,
             ease: 'none',
             scrollTrigger: {
-              trigger: '#journey-timeline',
+              trigger: timelineEl,
               start: 'top 76%',
               end: 'bottom 68%',
-              scrub: 0.25,
+              scrub: 0.2,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      if (timelineEl && timelineThumb) {
+        gsap.fromTo(
+          timelineThumb,
+          { y: 0 },
+          {
+            y: () => Math.max(0, timelineEl.clientHeight - 20),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: timelineEl,
+              start: 'top 76%',
+              end: 'bottom 68%',
+              scrub: 0.2,
               invalidateOnRefresh: true,
             },
           }
@@ -118,13 +211,18 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
-    const timer = window.setTimeout(refresh, 150);
+    const timer = window.setTimeout(refresh, 160);
     if (document.fonts?.ready) {
       document.fonts.ready.then(refresh).catch(() => {});
     }
+    const onVisibility = () => {
+      if (!document.hidden) refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
       ctx.revert();
     };
   }, [onZoneChange, reducedMotion]);

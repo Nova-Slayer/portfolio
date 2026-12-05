@@ -10,20 +10,29 @@ export const JourneySection: React.FC = () => {
       className="relative px-4 py-24 sm:px-8 sm:py-32 lg:px-14 lg:py-36"
     >
       <div className="mx-auto max-w-5xl">
-        <div data-reveal className="pointer-events-auto border-t border-white/12 pt-10">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-            05 / EXPERIENCE &amp; JOURNEY
+        <div
+          data-rule-draw
+          aria-hidden="true"
+          className="h-px w-full origin-left bg-white/12"
+        />
+
+        <div className="pointer-events-auto pt-10">
+          <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+            Journey
           </div>
-          <h2
-            id="journey-heading"
-            className="mt-3 font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
-          >
-            Cinematic Timeline of{' '}
-            <span className="chrome-shimmer-text">Continuous Iteration</span>
-          </h2>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400">
-            Every chapter built independently — moving from mobile curiosity in
-            New Delhi to full-stack Discord automation and interactive 3D web craft.
+          <div className="mt-3 overflow-hidden">
+            <h2
+              id="journey-heading"
+              data-line-reveal
+              className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
+            >
+              Step by step,{' '}
+              <span className="chrome-shimmer-text">shipped in public</span>
+            </h2>
+          </div>
+          <p data-reveal className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400">
+            Growing from mobile curiosity in New Delhi into Discord automation,
+            backend experiments, and interactive web builds.
           </p>
         </div>
 
@@ -38,31 +47,37 @@ export const JourneySection: React.FC = () => {
             className="absolute top-2 bottom-2 left-2.5 w-px bg-white/12 sm:left-4"
           />
 
-          {/* Scroll-driven chrome progress beam */}
+          {/* Scroll-scrubbed progress beam */}
           <div
             data-timeline-progress
             aria-hidden="true"
             className="absolute top-2 bottom-2 left-2.5 w-px origin-top bg-gradient-to-b from-white via-[#9bb4ff] to-white/75 sm:left-4"
           />
 
-          <ol className="space-y-12 sm:space-y-16">
+          {/* Scroll-driven traveling indicator */}
+          <div
+            data-timeline-thumb
+            aria-hidden="true"
+            className="absolute top-2 left-[0.42rem] h-2 w-2 rounded-full bg-zinc-100 shadow-[0_0_12px_rgba(255,255,255,0.65)] sm:left-[0.8rem]"
+          />
+
+          <ol data-stagger-group className="space-y-12 sm:space-y-16">
             {JOURNEY_STEPS.map((step, idx) => (
               <li
                 key={step.id}
-                data-reveal
-                className="relative rounded-xl border-b border-white/8 bg-[#030305]/55 pb-8 pr-2 sm:pb-10"
+                data-stagger-item
+                className="relative rounded-xl border-b border-white/8 bg-[#030305]/55 pb-8 pr-2 transition-colors duration-200 hover:border-white/15 sm:pb-10"
               >
-                {/* Node Marker */}
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 -left-[1.68rem] flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white/65 bg-[#030305] sm:-left-[2.95rem]"
+                  className="absolute top-1.5 -left-[1.68rem] flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white/55 bg-[#030305] sm:-left-[2.95rem]"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-100" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-200" />
                 </span>
 
                 <div className="grid gap-3 sm:grid-cols-12 sm:items-baseline sm:gap-6">
                   <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
                       {step.phase}
                     </span>
                     {step.highlight && (

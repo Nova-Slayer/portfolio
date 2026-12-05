@@ -17,6 +17,17 @@
   :root {
     color-scheme: dark;
     --in-oklab: ;
+    --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root {
+      --ease-spring: linear(
+        0, 0.009, 0.035 2.1%, 0.141, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.102 22.8%,
+        1.106 24.4%, 1.093 26.2%, 1.002 36.1%, 0.985 40.4%, 0.988 45.6%, 1.003 58.6%, 1
+      );
+    }
   }
 
   @supports (background: linear-gradient(in oklab, white, black)) {
@@ -88,6 +99,119 @@
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
+}
+
+/* Fluid Swiss UI interactive transitions (compositor properties only) */
+.fluid-interactive {
+  transition:
+    transform 0.45s var(--ease-spring),
+    background-color 0.24s ease-out,
+    border-color 0.24s ease-out,
+    color 0.24s ease-out,
+    opacity 0.24s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluid-interactive {
+    transition:
+      background-color 0.16s ease-out,
+      border-color 0.16s ease-out,
+      color 0.16s ease-out,
+      opacity 0.16s ease-out;
+  }
+}
+
+.fluid-interactive:active {
+  transform: scale(0.97);
+}
+
+/* Compositor-thread Swiss editorial entrance animations */
+@keyframes swissPanelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes swissMaskRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes swissFadeSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes swissLineGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.swiss-panel-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swissPanelEnter 240ms var(--ease-fluid) both;
+  }
+}
+
+.hero-mask-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+}
+
+[data-hero-ready="true"] .hero-mask-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swissMaskRise 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+  }
+}
+
+.hero-fade-slide {
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+[data-hero-ready="true"] .hero-fade-slide {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swissFadeSlide 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+  }
+}
+
+.preloader-line {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swissLineGrow 560ms var(--ease-fluid) both;
+  }
+}
+
+.preloader-curtain {
+  transition: transform 720ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.preloader-core {
+  transition: opacity 220ms ease-out, transform 240ms ease-out;
 }
 
 /* Monochrome architectural surface strictly for modals, drawers & focused overlays */

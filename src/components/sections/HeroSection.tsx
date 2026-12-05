@@ -4,7 +4,6 @@ import { BRAND_PROFILE, SOCIAL_CHANNELS } from '../../data/portfolioData';
 import { scrollToZone } from '../../state/worldStore';
 import { ambientAudio } from '../../audio/ambientAudio';
 import { Magnetic } from '../21st/Magnetic';
-import { TextScramble } from '../21st/TextScramble';
 import {
   DiscordMark,
   FacebookMark,
@@ -36,14 +35,17 @@ const renderSocialMark = (kind: string) => {
 };
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMotion }) => {
+  const ready = heroReady || reducedMotion;
+
   return (
     <section
       id="section-arrival"
       data-zone="0"
-      aria-label="Hero — Liquid Chrome Introduction"
+      data-hero-ready={ready ? 'true' : 'false'}
+      aria-label="Introduction"
       className="relative flex min-h-svh flex-col justify-end px-4 pt-28 pb-8 sm:justify-center sm:px-8 sm:py-28 lg:px-14"
     >
-      {/* Gentle bottom scrim only over mobile lower copy so upper viewport shows the 3D chrome */}
+      {/* Gentle bottom scrim only on mobile lower copy so upper viewport shows 3D */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#030305] via-[#030305]/65 to-transparent sm:hidden"
@@ -55,32 +57,47 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
 
       <div className="relative z-10 mx-auto w-full max-w-6xl">
         <div className="pointer-events-auto max-w-2xl">
-          {/* Minimal architectural index line */}
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-zinc-200" />
-            <span>01 / LIQUID CHROME</span>
-            <span className="text-zinc-600">—</span>
-            <TextScramble trigger={heroReady} durationMs={reducedMotion ? 0 : 620}>
-              {BRAND_PROFILE.availability}
-            </TextScramble>
+          {/* Quiet location & name eyebrow */}
+          <div className="overflow-hidden">
+            <p
+              style={{ '--delay': '0ms' } as React.CSSProperties}
+              className="hero-fade-slide font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400"
+            >
+              {BRAND_PROFILE.name} — {BRAND_PROFILE.location}
+            </p>
           </div>
 
-          <h1 className="mt-5 font-display text-5xl font-bold tracking-[-0.03em] text-zinc-50 sm:text-7xl lg:text-8xl">
-            <span className="chrome-shimmer-text">{BRAND_PROFILE.brand}</span>
-          </h1>
+          {/* Kinetic masked headline */}
+          <div className="mt-4 overflow-hidden">
+            <h1
+              style={{ '--delay': '70ms' } as React.CSSProperties}
+              className="hero-mask-rise font-display text-5xl font-bold tracking-[-0.035em] text-zinc-50 sm:text-7xl lg:text-8xl"
+            >
+              NOVA <span className="chrome-shimmer-text">SLAYER</span>
+            </h1>
+          </div>
 
-          <p className="mt-4 font-display text-lg font-medium tracking-tight text-zinc-200 sm:text-2xl">
-            {BRAND_PROFILE.name}{' '}
-            <span className="text-zinc-500">—</span>{' '}
-            <span className="text-zinc-300">{BRAND_PROFILE.title}</span>
-          </p>
+          <div className="mt-4 overflow-hidden">
+            <p
+              style={{ '--delay': '140ms' } as React.CSSProperties}
+              className="hero-fade-slide font-display text-lg font-medium tracking-tight text-zinc-200 sm:text-2xl"
+            >
+              {BRAND_PROFILE.title}
+            </p>
+          </div>
 
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            “{BRAND_PROFILE.tagline}”
+          <p
+            style={{ '--delay': '210ms' } as React.CSSProperties}
+            className="hero-fade-slide mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base"
+          >
+            {BRAND_PROFILE.tagline}
           </p>
 
           {/* Primary CTAs */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div
+            style={{ '--delay': '280ms' } as React.CSSProperties}
+            className="hero-fade-slide mt-8 flex flex-wrap items-center gap-3"
+          >
             <Magnetic>
               <button
                 type="button"
@@ -89,10 +106,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
                   scrollToZone('projects');
                 }}
                 onMouseEnter={() => ambientAudio.playHover()}
-                className="group inline-flex min-h-11 items-center gap-2.5 rounded-full bg-zinc-100 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030305] transition-colors hover:bg-white"
+                className="fluid-interactive group inline-flex min-h-11 items-center gap-2.5 rounded-full bg-zinc-100 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030305] hover:bg-white"
               >
                 <span>View Projects</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </Magnetic>
 
@@ -104,18 +121,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
                   scrollToZone('contact');
                 }}
                 onMouseEnter={() => ambientAudio.playHover()}
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/65 px-6 py-3 font-mono text-xs uppercase tracking-[0.16em] text-zinc-100 transition-colors hover:border-white/45 hover:bg-white/[0.06]"
+                className="fluid-interactive inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/65 px-6 py-3 font-mono text-xs uppercase tracking-[0.16em] text-zinc-100 hover:border-white/45 hover:bg-white/[0.06]"
               >
                 <span>Contact Me</span>
               </button>
             </Magnetic>
           </div>
 
-          {/* Minimal social links strip */}
-          <div className="mt-6 border-t border-white/10 pt-4 sm:mt-8 sm:pt-5">
+          {/* Minimal social links */}
+          <div
+            style={{ '--delay': '340ms' } as React.CSSProperties}
+            className="hero-fade-slide mt-6 border-t border-white/10 pt-4 sm:mt-8 sm:pt-5"
+          >
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
               <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 sm:mr-2">
-                Channels
+                Socials
               </span>
               {SOCIAL_CHANNELS.map((social) => {
                 const isExternal = social.href.startsWith('http');
@@ -129,29 +149,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
                     title={`${social.label} — ${social.handle}`}
                     onClick={() => ambientAudio.playSelect()}
                     onMouseEnter={() => ambientAudio.playHover()}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#030305]/50 text-zinc-400 transition-colors hover:border-white/35 hover:text-white sm:h-9 sm:w-9"
+                    className="fluid-interactive inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#030305]/50 text-zinc-400 hover:-translate-y-0.5 hover:border-white/35 hover:text-white sm:h-9 sm:w-9"
                   >
                     {renderSocialMark(social.kind)}
                   </a>
                 );
               })}
-              <span className="ml-auto hidden font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 sm:inline">
-                {BRAND_PROFILE.location}
-              </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Scroll invitation */}
+      {/* Scroll cue */}
       <button
         type="button"
         onClick={() => scrollToZone('about')}
         aria-label="Scroll down to About section"
-        className="pointer-events-auto mt-8 inline-flex items-center gap-2 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 transition-colors hover:text-zinc-200 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
+        className="fluid-interactive pointer-events-auto mt-8 inline-flex items-center gap-2 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 hover:text-zinc-200 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
       >
         <ArrowDown className="h-3.5 w-3.5 motion-safe:animate-bounce" />
-        <span>Scroll to orbit &amp; enter</span>
+        <span>Scroll</span>
       </button>
     </section>
   );

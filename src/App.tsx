@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { PROJECTS, type ProjectItem } from './data/portfolioData';
 import { detectDeviceCapabilities, type DeviceCapabilities } from './lib/utils';
 import { worldMotion } from './state/worldStore';
@@ -53,7 +54,7 @@ export function App() {
   }, [preloaderVisible]);
 
   useEffect(() => {
-    const minDelay = capabilities.prefersReducedMotion ? 100 : 1050;
+    const minDelay = capabilities.prefersReducedMotion ? 100 : 880;
     const fallbackCap = window.setTimeout(() => {
       setPreloaderVisible(false);
     }, 2200);
@@ -89,7 +90,8 @@ export function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen text-zinc-100">
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen text-zinc-100">
       <a href="#main-world" className="skip-link">
         Skip to content
       </a>
@@ -139,13 +141,14 @@ export function App() {
 
       <FloatingDock activeZone={activeZone} />
 
-      <ProjectInspectorModal
-        project={inspectedProject}
-        onClose={() => setInspectedProject(null)}
-        webglAvailable={use3D}
-        reducedMotion={capabilities.prefersReducedMotion}
-      />
-    </div>
+        <ProjectInspectorModal
+          project={inspectedProject}
+          onClose={() => setInspectedProject(null)}
+          webglAvailable={use3D}
+          reducedMotion={capabilities.prefersReducedMotion}
+        />
+      </div>
+    </MotionConfig>
   );
 }
 

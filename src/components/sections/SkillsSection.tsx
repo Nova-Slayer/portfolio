@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   SERVICES,
   SKILL_NODES,
@@ -14,7 +15,6 @@ import { setCameraFocusOffset, worldMotion } from '../../state/worldStore';
 const RING_R = 54;
 const RING_C = 2 * Math.PI * RING_R;
 
-// 5 outer coordinates arranged cleanly on a 180x180 SVG compass around the chrome gauge
 const NODE_COORDS: Record<string, { x: number; y: number }> = {
   python: { x: 90, y: 18 },
   html: { x: 158, y: 68 },
@@ -67,35 +67,50 @@ export const SkillsSection: React.FC = () => {
     >
       <div className="mx-auto max-w-6xl space-y-20">
         {/* Core Capabilities Header */}
-        <div data-reveal className="pointer-events-auto border-t border-white/12 pt-10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <div
+            data-rule-draw
+            aria-hidden="true"
+            className="h-px w-full origin-left bg-white/12"
+          />
+
+          <div className="pointer-events-auto flex flex-col justify-between gap-4 pt-10 sm:flex-row sm:items-end">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-                03 / CAPABILITIES &amp; TELEMETRY
+              <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                Skills &amp; Stack
               </div>
-              <h2
-                id="skills-heading"
-                className="mt-3 font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
-              >
-                Interactive <span className="chrome-shimmer-text">Skills Matrix</span>
-              </h2>
+              <div className="mt-3 overflow-hidden">
+                <h2
+                  id="skills-heading"
+                  data-line-reveal
+                  className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
+                >
+                  Languages &amp; <span className="chrome-shimmer-text">Core Stack</span>
+                </h2>
+              </div>
             </div>
-            <p className="max-w-md text-xs leading-relaxed text-zinc-400 sm:text-sm">
-              Select any skill or runtime node below to inspect its telemetry arc,
-              dependency links, and camera reflection perspective.
+            <p data-reveal className="max-w-md text-xs leading-relaxed text-zinc-400 sm:text-sm">
+              Select any technology below to inspect its learning focus, everyday use case,
+              and related skills.
             </p>
           </div>
 
-          {/* Interactive Spatial Dial + Index Selector (No Ordinary Progress Bars) */}
-          <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          {/* Interactive Dial + Index Selector */}
+          <div className="pointer-events-auto mt-12 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left Index List */}
-            <div className="space-y-1 lg:col-span-5" role="tablist" aria-label="Core skill nodes">
+            <div
+              data-stagger-group
+              className="space-y-1 lg:col-span-5"
+              role="tablist"
+              aria-label="Core skill nodes"
+            >
               {SKILL_NODES.map((skill, idx) => {
                 const isSelected = selectedSkill.id === skill.id;
                 const isConnected = selectedSkill.connections.includes(skill.id);
                 return (
                   <button
                     key={skill.id}
+                    data-stagger-item
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
@@ -108,8 +123,8 @@ export const SkillsSection: React.FC = () => {
                       worldMotion.hoveredSkillId = null;
                     }}
                     className={cn(
-                      'group flex w-full items-center justify-between border-b border-white/10 py-4 text-left transition-colors',
-                      isSelected ? 'text-white' : 'text-zinc-400 hover:text-zinc-100'
+                      'fluid-interactive group flex w-full items-center justify-between border-b border-white/10 py-4 text-left',
+                      isSelected ? 'text-white' : 'text-zinc-400 hover:translate-x-1 hover:text-zinc-100'
                     )}
                   >
                     <div className="flex items-center gap-4">
@@ -148,7 +163,7 @@ export const SkillsSection: React.FC = () => {
                       {skill.progress !== undefined
                         ? `${skill.progress}%`
                         : isConnected
-                          ? 'Linked'
+                          ? 'Related'
                           : 'Active'}
                     </span>
                   </button>
@@ -156,8 +171,9 @@ export const SkillsSection: React.FC = () => {
               })}
             </div>
 
-            {/* Right Interactive Chrome Constellation & Radial Gauge */}
+            {/* Right Interactive Constellation & Radial Gauge */}
             <div
+              data-reveal
               role="tabpanel"
               aria-label={`${selectedSkill.name} details`}
               className="grid gap-8 rounded-xl border border-white/10 bg-[#07070b]/82 p-6 sm:grid-cols-12 sm:items-center sm:p-8 lg:col-span-7"
@@ -177,7 +193,6 @@ export const SkillsSection: React.FC = () => {
                     </linearGradient>
                   </defs>
 
-                  {/* Hairline concentric telemetry orbits */}
                   <circle
                     cx="90"
                     cy="90"
@@ -195,7 +210,6 @@ export const SkillsSection: React.FC = () => {
                     strokeWidth="2.5"
                   />
 
-                  {/* Dynamic radial progress arc when a numeric metric applies (Python 56%) */}
                   {selectedSkill.progress !== undefined && (
                     <circle
                       cx="90"
@@ -212,7 +226,6 @@ export const SkillsSection: React.FC = () => {
                     />
                   )}
 
-                  {/* Constellation dependency edges */}
                   {SKILL_NODES.map((node) => {
                     const from = NODE_COORDS[selectedSkill.id];
                     const to = NODE_COORDS[node.id];
@@ -227,11 +240,11 @@ export const SkillsSection: React.FC = () => {
                         y2={to.y}
                         stroke={isLinked ? 'rgba(155, 180, 255, 0.55)' : 'rgba(255, 255, 255, 0.06)'}
                         strokeWidth={isLinked ? 1.25 : 0.75}
+                        className="transition-colors duration-300"
                       />
                     );
                   })}
 
-                  {/* Interactive peripheral node vertices */}
                   {SKILL_NODES.map((node) => {
                     const pos = NODE_COORDS[node.id];
                     if (!pos) return null;
@@ -255,7 +268,6 @@ export const SkillsSection: React.FC = () => {
                     );
                   })}
 
-                  {/* Center telemetry readout */}
                   <text
                     x="90"
                     y="87"
@@ -272,7 +284,7 @@ export const SkillsSection: React.FC = () => {
                     textAnchor="middle"
                     className="fill-zinc-400 font-mono text-[8px] uppercase tracking-[0.2em]"
                   >
-                    {selectedSkill.progress !== undefined ? 'PROGRESS' : 'ACTIVE NODE'}
+                    {selectedSkill.progress !== undefined ? 'PROGRESS' : 'SELECTED'}
                   </text>
                 </svg>
 
@@ -290,139 +302,178 @@ export const SkillsSection: React.FC = () => {
                 )}
               </div>
 
-              {/* Skill Inspector Details */}
-              <div className="space-y-4 sm:col-span-7">
-                <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9bb4ff]">
-                    {selectedSkill.levelLabel}
-                  </div>
-                  <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                    {selectedSkill.name}
-                  </h3>
-                </div>
-
-                <p className="text-sm leading-relaxed text-zinc-300">
-                  {selectedSkill.description}
-                </p>
-
-                <div className="border-t border-white/10 pt-3">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-                    Primary Application
-                  </div>
-                  <p className="mt-1 text-xs text-zinc-300">{selectedSkill.usage}</p>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {selectedSkill.connections.map((connId) => {
-                    const target = SKILL_NODES.find((s) => s.id === connId);
-                    if (!target) return null;
-                    return (
-                      <button
-                        key={connId}
-                        type="button"
-                        onClick={() => handleSelectSkill(target)}
-                        className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300 transition-colors hover:border-white/40 hover:text-white"
-                      >
-                        ↔ {target.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Platform & Runtime Tooling Row */}
-        <div data-reveal className="pointer-events-auto border-t border-white/10 pt-10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
-                RUNTIME &amp; TOOLING STACK
-              </div>
-              <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-                Tools behind the workflow
-              </h3>
-            </div>
-            <div className="font-mono text-xs text-zinc-400">
-              {selectedTech.name} — <span className="text-zinc-500">{selectedTech.role}</span>
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {TECH_NODES.map((tech) => {
-              const active = selectedTech.id === tech.id;
-              return (
-                <button
-                  key={tech.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleSelectTech(tech)}
-                  onMouseEnter={() => ambientAudio.playHover()}
-                  className={cn(
-                    'min-h-10 rounded-full border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors',
-                    active
-                      ? 'border-zinc-200 bg-zinc-100 font-semibold text-[#030305]'
-                      : 'border-white/12 bg-[#07070b]/75 text-zinc-300 hover:border-white/35 hover:text-white'
-                  )}
-                >
-                  {tech.name}
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
-            {selectedTech.description}
-          </p>
-        </div>
-
-        {/* Focused Engineering Services (Preserved cleanly without boxy cards) */}
-        <div data-reveal className="pointer-events-auto border-t border-white/10 pt-10">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
-            WHAT I BUILD
-          </div>
-          <div className="mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
-            {SERVICES.map((service) => {
-              const isSelected = activeService.id === service.id;
-              return (
-                <button
-                  key={service.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveService(service);
-                    ambientAudio.playSelect();
-                  }}
-                  onMouseEnter={() => ambientAudio.playHover()}
-                  className={cn(
-                    'flex flex-col justify-between border-t pt-5 text-left transition-colors',
-                    isSelected ? 'border-white/75 text-white' : 'border-white/12 text-zinc-400 hover:border-white/35 hover:text-zinc-200'
-                  )}
-                >
+              {/* Animated Skill Details (zero input blocking on compositor) */}
+              <div className="min-h-[210px] sm:col-span-7">
+                <div key={selectedSkill.id} className="swiss-panel-enter space-y-4">
                   <div>
-                    <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
-                      <span>{service.index}</span>
-                      <span>{service.stackNote}</span>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9bb4ff]">
+                      {selectedSkill.levelLabel}
                     </div>
-                    <h4 className="mt-3 font-display text-xl font-semibold text-zinc-100">
-                      {service.title}
-                    </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                      {service.summary}
-                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-bold text-white">
+                      {selectedSkill.name}
+                    </h3>
                   </div>
 
-                  <ul className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-xs text-zinc-300">
-                    {service.deliverables.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </button>
-              );
-            })}
+                  <p className="text-sm leading-relaxed text-zinc-300">
+                    {selectedSkill.description}
+                  </p>
+
+                  <div className="border-t border-white/10 pt-3">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                      Everyday Usage
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-300">{selectedSkill.usage}</p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {selectedSkill.connections.map((connId) => {
+                      const target = SKILL_NODES.find((s) => s.id === connId);
+                      if (!target) return null;
+                      return (
+                        <button
+                          key={connId}
+                          type="button"
+                          onClick={() => handleSelectSkill(target)}
+                          className="fluid-interactive rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300 hover:border-white/40 hover:text-white"
+                        >
+                          ↔ {target.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tooling & Hosting */}
+        <div>
+          <div
+            data-rule-draw
+            aria-hidden="true"
+            className="h-px w-full origin-left bg-white/10"
+          />
+
+          <div data-reveal className="pointer-events-auto pt-10">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
+                  Tools &amp; Platforms
+                </div>
+                <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
+                  Workflow essentials
+                </h3>
+              </div>
+              <div className="font-mono text-xs text-zinc-400">
+                {selectedTech.name} — <span className="text-zinc-500">{selectedTech.role}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {TECH_NODES.map((tech) => {
+                const active = selectedTech.id === tech.id;
+                return (
+                  <button
+                    key={tech.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectTech(tech)}
+                    onMouseEnter={() => ambientAudio.playHover()}
+                    className={cn(
+                      'fluid-interactive relative min-h-10 rounded-full border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em]',
+                      active
+                        ? 'border-transparent font-semibold text-[#030305]'
+                        : 'border-white/12 bg-[#07070b]/75 text-zinc-300 hover:border-white/35 hover:text-white'
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="tech-pill-active"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-zinc-100"
+                      />
+                    )}
+                    <span className="relative z-10">{tech.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p
+              key={selectedTech.id}
+              className="swiss-panel-enter mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400"
+            >
+              {selectedTech.description}
+            </p>
+          </div>
+        </div>
+
+        {/* What I Build */}
+        <div>
+          <div
+            data-rule-draw
+            aria-hidden="true"
+            className="h-px w-full origin-left bg-white/10"
+          />
+
+          <div className="pointer-events-auto pt-10">
+            <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
+              What I Build
+            </div>
+            <div data-stagger-group className="mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
+              {SERVICES.map((service) => {
+                const isSelected = activeService.id === service.id;
+                return (
+                  <button
+                    key={service.id}
+                    data-stagger-item
+                    type="button"
+                    onClick={() => {
+                      setActiveService(service);
+                      ambientAudio.playSelect();
+                    }}
+                    onMouseEnter={() => ambientAudio.playHover()}
+                    className={cn(
+                      'fluid-interactive relative flex flex-col justify-between border-t pt-5 text-left',
+                      isSelected
+                        ? 'border-transparent text-white'
+                        : 'border-white/12 text-zinc-400 hover:-translate-y-0.5 hover:border-white/35 hover:text-zinc-200'
+                    )}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="service-active-line"
+                        transition={{ type: 'spring', stiffness: 340, damping: 30 }}
+                        aria-hidden="true"
+                        className="absolute top-0 right-0 left-0 h-0.5 bg-zinc-100"
+                      />
+                    )}
+                    <div>
+                      <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
+                        <span>{service.index}</span>
+                        <span>{service.stackNote}</span>
+                      </div>
+                      <h4 className="mt-3 font-display text-xl font-semibold text-zinc-100">
+                        {service.title}
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                        {service.summary}
+                      </p>
+                    </div>
+
+                    <ul className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-xs text-zinc-300">
+                      {service.deliverables.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

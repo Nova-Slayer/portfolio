@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Volume2, VolumeX, Menu, X } from 'lucide-react';
 import { scrollToZone } from '../../state/worldStore';
 import { ambientAudio } from '../../audio/ambientAudio';
@@ -89,9 +90,11 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               >
                 {item.label}
                 {isCurrent && (
-                  <span
+                  <motion.span
+                    layoutId="top-nav-underline"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-0.5 h-px bg-zinc-200"
+                    className="absolute inset-x-0 -bottom-0.5 h-px bg-zinc-100"
                   />
                 )}
               </button>
@@ -147,33 +150,39 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
         </div>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="mobile-world-nav"
-          aria-label="Mobile portfolio navigation"
-          className="pointer-events-auto border-t border-white/10 bg-[#050507] px-4 py-4 md:hidden"
-        >
-          <div className="flex flex-col divide-y divide-white/[0.06]">
-            {NAV_ITEMS.map((item) => {
-              const isCurrent = activeZone === item.zoneIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavigate(item.id)}
-                  className={cn(
-                    'flex items-center justify-between py-3 text-left font-mono text-xs tracking-[0.2em] uppercase transition-colors',
-                    isCurrent ? 'text-white' : 'text-zinc-400 hover:text-zinc-100'
-                  )}
-                >
-                  <span>{item.label}</span>
-                  <span className="text-[0.65rem] text-zinc-500">0{item.zoneIndex + 1}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            id="mobile-world-nav"
+            aria-label="Mobile portfolio navigation"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto border-t border-white/10 bg-[#050507]/95 px-4 py-4 md:hidden"
+          >
+            <div className="flex flex-col divide-y divide-white/[0.06]">
+              {NAV_ITEMS.map((item) => {
+                const isCurrent = activeZone === item.zoneIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavigate(item.id)}
+                    className={cn(
+                      'fluid-interactive flex items-center justify-between py-3 text-left font-mono text-xs tracking-[0.2em] uppercase',
+                      isCurrent ? 'text-white' : 'text-zinc-400 hover:text-zinc-100'
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-[0.65rem] text-zinc-500">0{item.zoneIndex + 1}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
