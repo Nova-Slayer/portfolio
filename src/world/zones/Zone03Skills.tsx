@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { SKILL_NODES, type SkillNode } from '../../data/portfolioData';
 import { ambientAudio } from '../../audio/ambientAudio';
+import { worldMotion } from '../../state/worldStore';
 
 interface Zone03SkillsProps {
   selectedSkillId: string;
@@ -12,32 +13,62 @@ interface Zone03SkillsProps {
 
 const SkillArtifact: React.FC<{
   skill: SkillNode;
+  index: number;
   isSelected: boolean;
   isConnected: boolean;
   onSelect: (skill: SkillNode) => void;
   reducedMotion: boolean;
-}> = ({ skill, isSelected, isConnected, onSelect, reducedMotion }) => {
+}> = ({ skill, index, isSelected, isConnected, onSelect, reducedMotion }) => {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
+  const matRef = useRef<THREE.MeshLambertMaterial>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const targetScale = isSelected ? 1.24 : hovered ? 1.15 : isConnected ? 1.05 : 0.95;
+    const isDomHovered = worldMotion.hoveredSkillId === skill.id;
+    const isHot = isSelected || hovered || isDomHovered;
+
+    let emerge = 1;
+    if (!reducedMotion) {
+      const stagger = index * 0.09;
+      const tRaw = THREE.MathUtils.clamp((worldMotion.zoneCursor - (1.1 + stagger)) / 0.65, 0, 1);
+      emerge = tRaw * tRaw * (3 - 2 * tRaw);
+    }
+
+    const baseScale = isHot ? 1.25 : isConnected ? 1.05 : 0.95;
+    const targetScale = baseScale * (0.35 + 0.65 * emerge);
 
     if (groupRef.current) {
       groupRef.current.scale.x = THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 7, dt);
       groupRef.current.scale.y = THREE.MathUtils.damp(groupRef.current.scale.y, targetScale, 7, dt);
       groupRef.current.scale.z = THREE.MathUtils.damp(groupRef.current.scale.z, targetScale, 7, dt);
       if (!reducedMotion) {
-        groupRef.current.position.y =
-          skill.position[1] + Math.sin(t * 1.1 + skill.position[0]) * 0.14;
+        const tx = THREE.MathUtils.lerp(0, skill.position[0], emerge);
+        const tz = THREE.MathUtils.lerp(-58.5, skill.position[2], emerge);
+        const ty =
+          THREE.MathUtils.lerp(1.4, skill.position[1], emerge) +
+          Math.sin(t * 1.1 + skill.position[0]) * 0.14 * emerge +
+          (isDomHovered ? 0.16 : 0);
+        groupRef.current.position.x = THREE.MathUtils.damp(groupRef.current.position.x, tx, 7, dt);
+        groupRef.current.position.y = THREE.MathUtils.damp(groupRef.current.position.y, ty, 7, dt);
+        groupRef.current.position.z = THREE.MathUtils.damp(groupRef.current.position.z, tz, 7, dt);
       }
     }
 
+    if (matRef.current) {
+      const targetEmissive = isHot ? 1.35 : isConnected ? 0.8 : 0.5;
+      matRef.current.emissiveIntensity = THREE.MathUtils.damp(
+        matRef.current.emissiveIntensity,
+        targetEmissive,
+        8,
+        dt
+      );
+    }
+
     if (meshRef.current && !reducedMotion) {
-      meshRef.current.rotation.y += dt * (hovered || isSelected ? 0.95 : 0.35);
+      meshRef.current.rotation.y += dt * (isHot ? 1.05 : 0.35);
       meshRef.current.rotation.x = Math.sin(t * 0.7 + skill.position[2]) * 0.16;
     }
   });
@@ -51,11 +82,15 @@ const SkillArtifact: React.FC<{
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
+        worldMotion.hoveredSkillId = skill.id;
         document.body.style.cursor = 'pointer';
         ambientAudio.playHover();
       }}
       onPointerOut={() => {
         setHovered(false);
+        if (worldMotion.hoveredSkillId === skill.id) {
+          worldMotion.hoveredSkillId = null;
+        }
         document.body.style.cursor = '';
       }}
       onClick={(e) => {
@@ -71,6 +106,7 @@ const SkillArtifact: React.FC<{
         {skill.shape === 'gyro' && <icosahedronGeometry args={[0.66, 0]} />}
         {skill.shape === 'hex' && <cylinderGeometry args={[0.68, 0.68, 0.65, 6]} />}
         <meshLambertMaterial
+          ref={matRef}
           color={skill.color}
           emissive={skill.color}
           emissiveIntensity={emissiveBoost}
@@ -213,10 +249,11 @@ export const Zone03Skills: React.FC<Zone03SkillsProps> = ({
         <meshBasicMaterial color="#93c5fd" />
       </instancedMesh>
 
-      {SKILL_NODES.map((skill) => (
+      {SKILL_NODES.map((skill, index) => (
         <SkillArtifact
           key={skill.id}
           skill={skill}
+          index={index}
           isSelected={skill.id === selectedSkill.id}
           isConnected={selectedSkill.connections.includes(skill.id)}
           onSelect={onSelectSkill}

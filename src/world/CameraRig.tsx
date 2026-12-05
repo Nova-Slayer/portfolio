@@ -15,13 +15,15 @@ interface CameraRigProps {
 
 /**
  * Smoothly drives the single world camera along the continuous Catmull-Rom spine
- * synchronized 1:1 with `worldMotion.zoneCursor` (0..8) from GSAP ScrollTrigger.
+ * synchronized 1:1 with `worldMotion.zoneCursor` (0..8), plus damped focus offsets.
  */
 export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion }) => {
   const { camera } = useThree();
   const desiredPos = useRef(new THREE.Vector3(0, 2.6, 14.5));
   const desiredLook = useRef(new THREE.Vector3(0, 1.8, -2));
   const currentLook = useRef(new THREE.Vector3(0, 1.8, -2));
+  const smoothedFocus = useRef(new THREE.Vector3(0, 0, 0));
+  const smoothedTargetFocus = useRef(new THREE.Vector3(0, 0, 0));
   const smoothedCursor = useRef(0);
 
   useEffect(() => {
@@ -60,10 +62,14 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
       desiredPos.current.y += worldMotion.pointerY * (parallaxScale * 0.45);
     }
 
-    if (worldMotion.focusActive) {
-      desiredPos.current.add(worldMotion.focusOffset);
-      desiredLook.current.add(worldMotion.focusTargetOffset);
-    }
+    // Smoothly blend inspection/hover camera offsets
+    const fTarget = worldMotion.focusActive ? worldMotion.focusOffset : ZERO_VEC;
+    const tTarget = worldMotion.focusActive ? worldMotion.focusTargetOffset : ZERO_VEC;
+    smoothedFocus.current.lerp(fTarget, reducedMotion ? 1 : Math.min(1, dt * 6));
+    smoothedTargetFocus.current.lerp(tTarget, reducedMotion ? 1 : Math.min(1, dt * 6));
+
+    desiredPos.current.add(smoothedFocus.current);
+    desiredLook.current.add(smoothedTargetFocus.current);
 
     if (reducedMotion) {
       camera.position.copy(desiredPos.current);
@@ -83,3 +89,5 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
 
   return null;
 };
+
+const ZERO_VEC = new THREE.Vector3(0, 0, 0);

@@ -89,6 +89,21 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const lastZoneRef = useRef<number>(0);
+  const pythonBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (reducedMotion || selectedSkill.id !== 'python') return;
+    const bar = pythonBarRef.current;
+    if (!bar) return;
+    const tween = gsap.fromTo(
+      bar,
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.75, ease: 'power3.out', transformOrigin: 'left center' }
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [activeZone, reducedMotion, selectedSkill.id]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -144,23 +159,161 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       });
 
       if (!reducedMotion) {
-        gsap.utils.toArray<HTMLElement>('[data-zone-reveal]').forEach((node) => {
+        const xOffset = window.innerWidth < 768 ? 32 : 68;
+
+        // Hero arrival stagger + depth departure synced with Zone 01 3D pillars parting
+        const heroItems = gsap.utils.toArray<HTMLElement>('[data-hero-item]');
+        if (heroItems.length) {
+          gsap.from(heroItems, {
+            y: 24,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          });
+        }
+
+        const heroSection = document.getElementById('zone-arrival');
+        const heroLeft = el.querySelector<HTMLElement>('[data-hero-left]');
+        const heroRight = el.querySelector<HTMLElement>('[data-hero-right]');
+        if (heroSection && heroLeft) {
+          gsap.to(heroLeft, {
+            x: -xOffset * 0.7,
+            y: -36,
+            scale: 0.94,
+            opacity: 0.12,
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          });
+        }
+        if (heroSection && heroRight) {
+          gsap.to(heroRight, {
+            x: xOffset * 0.7,
+            y: -28,
+            scale: 0.92,
+            opacity: 0.12,
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          });
+        }
+
+        // Directional 3D perspective reveals for zones & split panels
+        gsap.utils.toArray<HTMLElement>('[data-anim]').forEach((node) => {
+          const kind = node.dataset.anim;
+          const fromVars: gsap.TweenVars = { opacity: 0.08 };
+          if (kind === 'slide-left') {
+            fromVars.x = -xOffset;
+            fromVars.rotateY = 9;
+            fromVars.scale = 0.95;
+          } else if (kind === 'slide-right') {
+            fromVars.x = xOffset;
+            fromVars.rotateY = -9;
+            fromVars.scale = 0.95;
+          } else if (kind === 'tilt-left') {
+            fromVars.x = -xOffset * 0.85;
+            fromVars.y = 26;
+            fromVars.rotateY = 10;
+            fromVars.scale = 0.94;
+          } else {
+            fromVars.y = 36;
+            fromVars.rotateX = -7;
+            fromVars.scale = 0.96;
+          }
+
+          gsap.fromTo(node, fromVars, {
+            x: 0,
+            y: 0,
+            rotateX: 0,
+            rotateY: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: node,
+              start: 'top 92%',
+              end: 'top 50%',
+              scrub: 0.45,
+            },
+          });
+        });
+
+        // Staggered card clusters (Traits, Tech terminals, Journey milestones, Social relays)
+        gsap.utils.toArray<HTMLElement>('[data-stagger-group]').forEach((group) => {
+          const cards = group.querySelectorAll<HTMLElement>('[data-stagger-card]');
+          if (!cards.length) return;
           gsap.fromTo(
-            node,
-            { y: 26, opacity: 0.12 },
+            cards,
+            { y: 28, scale: 0.92, rotateX: -6, opacity: 0.1 },
             {
               y: 0,
+              scale: 1,
+              rotateX: 0,
               opacity: 1,
-              duration: 0.7,
+              stagger: 0.1,
               ease: 'power3.out',
               scrollTrigger: {
-                trigger: node,
-                start: 'top 84%',
-                end: 'top 48%',
-                scrub: 0.5,
+                trigger: group,
+                start: 'top 92%',
+                end: 'top 54%',
+                scrub: 0.45,
               },
             }
           );
+        });
+
+        // Alternating left / right slides for Zone 05 Project directory rows
+        gsap.utils.toArray<HTMLElement>('[data-project-row]').forEach((row, idx) => {
+          const fromLeft = idx % 2 === 0;
+          gsap.fromTo(
+            row,
+            {
+              x: fromLeft ? -xOffset * 0.72 : xOffset * 0.72,
+              rotateY: fromLeft ? 6 : -6,
+              opacity: 0.12,
+            },
+            {
+              x: 0,
+              rotateY: 0,
+              opacity: 1,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 95%',
+                end: 'top 72%',
+                scrub: 0.4,
+              },
+            }
+          );
+        });
+
+        // Subtle depth recede as each zone exits upward toward the next 3D landmark
+        gsap.utils.toArray<HTMLElement>('[data-depth-frame]').forEach((frame) => {
+          const parentSection = frame.closest('section, footer');
+          if (!parentSection) return;
+          gsap.to(frame, {
+            scale: 0.94,
+            y: -30,
+            rotateX: 5,
+            opacity: 0.25,
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: parentSection,
+              start: 'bottom 34%',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          });
         });
       }
     }, rootRef);
@@ -179,9 +332,9 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <section
         id="zone-arrival"
         aria-labelledby="hero-heading"
-        className="mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-between px-4 pt-24 pb-24 sm:px-8 sm:pt-28"
+        className="perspective-zone mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-between px-4 pt-24 pb-24 sm:px-8 sm:pt-28"
       >
-        <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 font-mono text-[0.7rem] tracking-widest text-slate-300 uppercase">
+        <div data-hero-item className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 font-mono text-[0.7rem] tracking-widest text-slate-300 uppercase">
           <span className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-blue-300">
             <span className="h-1.5 w-1.5 rounded-full bg-blue-400" aria-hidden="true" />
             {BRAND_PROFILE.availability}
@@ -193,26 +346,27 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
         </div>
 
         <div className="mt-auto mb-6 grid items-end gap-8 pt-24 pb-4 lg:my-auto lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="pointer-events-auto">
-            <p className="font-mono text-xs tracking-[0.22em] text-blue-400 uppercase">
+          <div data-hero-left className="pointer-events-auto">
+            <p data-hero-item className="font-mono text-xs tracking-[0.22em] text-blue-400 uppercase">
               Zone 01 // Spatial Entry Threshold
             </p>
             <h1
               id="hero-heading"
+              data-hero-item
               className="mt-3 font-display text-[clamp(2.75rem,8vw,6.25rem)] leading-[0.94] font-bold tracking-tight text-white"
             >
               <TextScramble trigger={activeZone === 0} durationMs={650}>
                 NOVA SLAYER
               </TextScramble>
             </h1>
-            <p className="mt-4 font-display text-lg font-medium text-blue-200 sm:text-2xl">
+            <p data-hero-item className="mt-4 font-display text-lg font-medium text-blue-200 sm:text-2xl">
               {BRAND_PROFILE.title}
             </p>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p data-hero-item className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
               “{BRAND_PROFILE.tagline}”
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div data-hero-item className="mt-8 flex flex-wrap items-center gap-3">
               <Magnetic>
                 <button
                   type="button"
@@ -245,7 +399,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
             </div>
           </div>
 
-          <div className="hidden justify-end lg:flex">
+          <div data-hero-right data-hero-item className="hidden justify-end lg:flex">
             <div className="obsidian-glass max-w-xs rounded-2xl p-4 font-mono text-xs text-slate-300">
               <p className="text-[0.68rem] tracking-widest text-blue-400 uppercase">
                 World Telemetry
@@ -261,7 +415,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-800/70 pt-4 font-mono text-[0.68rem] tracking-widest text-slate-400 uppercase">
+        <div data-hero-item className="flex items-center justify-between border-t border-slate-800/70 pt-4 font-mono text-[0.68rem] tracking-widest text-slate-400 uppercase">
           <span>Scroll to enter the corridor</span>
           <span>01 / 08</span>
         </div>
@@ -273,46 +427,49 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <section
         id="zone-about"
         aria-labelledby="about-heading"
-        className="mx-auto flex min-h-[100svh] max-w-7xl items-center px-4 py-24 sm:px-8"
+        className="perspective-zone mx-auto flex min-h-[100svh] max-w-7xl items-center px-4 py-24 sm:px-8"
       >
         <div
-          data-zone-reveal
+          data-depth-frame
           className="grid w-full items-start gap-8 lg:grid-cols-[1.05fr_0.95fr]"
         >
-          <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8" withBeam>
-            <p className="font-mono text-xs tracking-[0.2em] text-blue-400 uppercase">
-              Zone 02 // Identity Pavilion
-            </p>
-            <h2
-              id="about-heading"
-              className="mt-2 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-tight font-semibold text-white"
-            >
-              Built with curiosity on the device in my hand.
-            </h2>
+          <div data-anim="slide-left">
+            <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8" withBeam>
+              <p className="font-mono text-xs tracking-[0.2em] text-blue-400 uppercase">
+                Zone 02 // Identity Pavilion
+              </p>
+              <h2
+                id="about-heading"
+                className="mt-2 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-tight font-semibold text-white"
+              >
+                Built with curiosity on the device in my hand.
+              </h2>
 
-            <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-              {BRAND_PROFILE.aboutParagraphs.map((para, idx) => (
-                <p key={idx}>{para}</p>
-              ))}
-            </div>
+              <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+                {BRAND_PROFILE.aboutParagraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-blue-400/25 bg-blue-500/10 px-3.5 py-2 text-xs text-blue-200">
-                <Smartphone className="h-4 w-4 text-blue-400" aria-hidden="true" />
-                <span>Android-First Development</span>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-blue-400/25 bg-blue-500/10 px-3.5 py-2 text-xs text-blue-200">
+                  <Smartphone className="h-4 w-4 text-blue-400" aria-hidden="true" />
+                  <span>Android-First Development</span>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-xl border border-violet-400/25 bg-violet-500/10 px-3.5 py-2 text-xs text-violet-200">
+                  <Gamepad2 className="h-4 w-4 text-violet-400" aria-hidden="true" />
+                  <span>Gaming Enthusiast</span>
+                </div>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-xl border border-violet-400/25 bg-violet-500/10 px-3.5 py-2 text-xs text-violet-200">
-                <Gamepad2 className="h-4 w-4 text-violet-400" aria-hidden="true" />
-                <span>Gaming Enthusiast</span>
-              </div>
-            </div>
-          </InteractiveGlassPanel>
+            </InteractiveGlassPanel>
+          </div>
 
           {/* Architectural spec grid kept open to let the 3D Android monolith breathe */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:mt-16">
+          <div data-stagger-group className="grid gap-3 sm:grid-cols-2 lg:mt-16">
             {BRAND_PROFILE.aboutTraits.map((trait) => (
               <div
                 key={trait.label}
+                data-stagger-card
                 className="obsidian-glass rounded-xl p-4"
               >
                 <span className="font-mono text-[0.68rem] tracking-widest text-slate-400 uppercase">
@@ -333,129 +490,162 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <section
         id="zone-skills"
         aria-labelledby="skills-heading"
-        className="mx-auto flex min-h-[105svh] max-w-7xl items-center px-4 py-24 sm:px-8"
+        className="perspective-zone mx-auto flex min-h-[105svh] max-w-7xl items-center px-4 py-24 sm:px-8"
       >
         <div
-          data-zone-reveal
+          data-depth-frame
           className="grid w-full items-center gap-8 lg:grid-cols-[0.95fr_1.05fr]"
         >
           {/* Left column leaves center-right clear for 3D Constellation nodes */}
-          <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8" tone="violet" withBeam>
-            <p className="font-mono text-xs tracking-[0.2em] text-violet-400 uppercase">
-              Zone 03 // Skill Constellation
-            </p>
-            <h2
-              id="skills-heading"
-              className="mt-2 font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-tight font-semibold text-white"
-            >
-              Connected technologies in orbit.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Select any 3D artifact in the observatory—or choose a node below—to inspect its role and energy connections across the stack.
-            </p>
-
-            {/* Skill node selector */}
-            <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Skills in constellation">
-              {SKILL_NODES.map((skill) => {
-                const active = skill.id === selectedSkill.id;
-                return (
-                  <button
-                    key={skill.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      ambientAudio.playSelect();
-                      onSelectSkill(skill);
-                      setCameraFocusOffset(
-                        [skill.position[0] * 0.25, 0.3, 1.5],
-                        [skill.position[0] * 0.35, 0.2, 0]
-                      );
-                      window.setTimeout(() => setCameraFocusOffset(null), 1600);
-                    }}
-                    onPointerEnter={() => ambientAudio.playHover()}
-                    className={cn(
-                      'rounded-xl border px-3 py-2 font-mono text-xs transition-colors',
-                      active
-                        ? 'border-blue-400/70 bg-blue-500/25 text-white'
-                        : 'border-slate-700/80 bg-slate-900/60 text-slate-300 hover:border-slate-500 hover:text-white'
-                    )}
-                  >
-                    {skill.name}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active skill detail panel */}
-            <div className="mt-6 rounded-xl border border-slate-800 bg-[#06070c]/85 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="font-mono text-[0.68rem] tracking-widest text-blue-400 uppercase">
-                    {selectedSkill.category}
-                  </span>
-                  <h3 className="mt-0.5 font-display text-xl font-semibold text-white">
-                    {selectedSkill.name}
-                  </h3>
-                </div>
-                <span className="rounded-lg border border-violet-400/35 bg-violet-500/15 px-2.5 py-1 font-mono text-[0.7rem] text-violet-200">
-                  {selectedSkill.levelLabel}
-                </span>
-              </div>
-
-              {typeof selectedSkill.progress === 'number' && (
-                <div className="mt-4">
-                  <div className="flex items-center justify-between font-mono text-xs text-slate-300">
-                    <span>Python learning progress</span>
-                    <span className="text-blue-300">{selectedSkill.progress}%</span>
-                  </div>
-                  <div
-                    role="meter"
-                    aria-label="Python learning progress"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={selectedSkill.progress}
-                    className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800"
-                  >
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-400"
-                      style={{ width: `${selectedSkill.progress}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
+          <div data-anim="tilt-left">
+            <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8" tone="violet" withBeam>
+              <p className="font-mono text-xs tracking-[0.2em] text-violet-400 uppercase">
+                Zone 03 // Skill Constellation
+              </p>
+              <h2
+                id="skills-heading"
+                className="mt-2 font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-tight font-semibold text-white"
+              >
+                Connected technologies in orbit.
+              </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                {selectedSkill.description}
-              </p>
-              <p className="mt-2 text-xs text-slate-400">
-                <strong className="font-medium text-slate-200">How it connects:</strong>{' '}
-                {selectedSkill.usage}
+                Select any 3D artifact in the observatory—or choose a node below—to inspect its role and energy connections across the stack.
               </p>
 
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-800/80 pt-3">
-                <span className="mr-1 font-mono text-[0.68rem] text-slate-400 uppercase">
-                  Linked nodes:
-                </span>
-                {selectedSkill.connections.map((connId) => {
-                  const target = SKILL_NODES.find((s) => s.id === connId);
-                  if (!target) return null;
+              {/* Skill node selector */}
+              <div
+                data-stagger-group
+                className="mt-5 flex flex-wrap gap-2"
+                role="tablist"
+                aria-label="Skills in constellation"
+              >
+                {SKILL_NODES.map((skill) => {
+                  const active = skill.id === selectedSkill.id;
                   return (
                     <button
-                      key={connId}
+                      key={skill.id}
                       type="button"
-                      onClick={() => onSelectSkill(target)}
-                      className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[0.68rem] text-blue-300 hover:border-blue-400"
+                      role="tab"
+                      data-stagger-card
+                      aria-selected={active}
+                      onClick={() => {
+                        ambientAudio.playSelect();
+                        onSelectSkill(skill);
+                        setCameraFocusOffset(
+                          [skill.position[0] * 0.25, 0.3, 1.5],
+                          [skill.position[0] * 0.35, 0.2, 0]
+                        );
+                        window.setTimeout(() => setCameraFocusOffset(null), 1600);
+                      }}
+                      onPointerEnter={() => {
+                        ambientAudio.playHover();
+                        worldMotion.hoveredSkillId = skill.id;
+                      }}
+                      onPointerLeave={() => {
+                        if (worldMotion.hoveredSkillId === skill.id) {
+                          worldMotion.hoveredSkillId = null;
+                        }
+                      }}
+                      onFocus={() => {
+                        worldMotion.hoveredSkillId = skill.id;
+                      }}
+                      onBlur={() => {
+                        if (worldMotion.hoveredSkillId === skill.id) {
+                          worldMotion.hoveredSkillId = null;
+                        }
+                      }}
+                      className={cn(
+                        'rounded-xl border px-3 py-2 font-mono text-xs transition-colors',
+                        active
+                          ? 'border-blue-400/70 bg-blue-500/25 text-white'
+                          : 'border-slate-700/80 bg-slate-900/60 text-slate-300 hover:border-slate-500 hover:text-white'
+                      )}
                     >
-                      {target.name}
+                      {skill.name}
                     </button>
                   );
                 })}
               </div>
-            </div>
-          </InteractiveGlassPanel>
 
-          <div className="hidden lg:flex lg:justify-end">
+              {/* Active skill detail panel */}
+              <div className="mt-6 rounded-xl border border-slate-800 bg-[#06070c]/85 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-[0.68rem] tracking-widest text-blue-400 uppercase">
+                      {selectedSkill.category}
+                    </span>
+                    <h3 className="mt-0.5 font-display text-xl font-semibold text-white">
+                      {selectedSkill.name}
+                    </h3>
+                  </div>
+                  <span className="rounded-lg border border-violet-400/35 bg-violet-500/15 px-2.5 py-1 font-mono text-[0.7rem] text-violet-200">
+                    {selectedSkill.levelLabel}
+                  </span>
+                </div>
+
+                {typeof selectedSkill.progress === 'number' && (
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between font-mono text-xs text-slate-300">
+                      <span>Python learning progress</span>
+                      <span className="text-blue-300">{selectedSkill.progress}%</span>
+                    </div>
+                    <div
+                      role="meter"
+                      aria-label="Python learning progress"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={selectedSkill.progress}
+                      className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800"
+                    >
+                      <div
+                        ref={pythonBarRef}
+                        className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-400"
+                        style={{ width: `${selectedSkill.progress}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                  {selectedSkill.description}
+                </p>
+                <p className="mt-2 text-xs text-slate-400">
+                  <strong className="font-medium text-slate-200">How it connects:</strong>{' '}
+                  {selectedSkill.usage}
+                </p>
+
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-800/80 pt-3">
+                  <span className="mr-1 font-mono text-[0.68rem] text-slate-400 uppercase">
+                    Linked nodes:
+                  </span>
+                  {selectedSkill.connections.map((connId) => {
+                    const target = SKILL_NODES.find((s) => s.id === connId);
+                    if (!target) return null;
+                    return (
+                      <button
+                        key={connId}
+                        type="button"
+                        onClick={() => onSelectSkill(target)}
+                        onPointerEnter={() => {
+                          worldMotion.hoveredSkillId = target.id;
+                        }}
+                        onPointerLeave={() => {
+                          if (worldMotion.hoveredSkillId === target.id) {
+                            worldMotion.hoveredSkillId = null;
+                          }
+                        }}
+                        className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[0.68rem] text-blue-300 hover:border-blue-400"
+                      >
+                        {target.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </InteractiveGlassPanel>
+          </div>
+
+          <div data-anim="slide-right" className="hidden lg:flex lg:justify-end">
             <div className="obsidian-glass rounded-xl px-4 py-3 font-mono text-xs text-slate-300">
               Tip: Click any glowing 3D orb in the constellation to focus its energy lines.
             </div>
@@ -469,70 +659,94 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <section
         id="zone-tech"
         aria-labelledby="tech-heading"
-        className="mx-auto flex min-h-[100svh] max-w-7xl items-center px-4 py-24 sm:px-8"
+        className="perspective-zone mx-auto flex min-h-[100svh] max-w-7xl items-center px-4 py-24 sm:px-8"
       >
         <div
-          data-zone-reveal
+          data-depth-frame
           className="grid w-full items-center gap-8 lg:grid-cols-[0.85fr_1.15fr]"
         >
           <div className="hidden lg:block" />
 
-          <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8">
-            <p className="font-mono text-xs tracking-[0.2em] text-sky-400 uppercase">
-              Zone 04 // Technology Laboratory
-            </p>
-            <h2
-              id="tech-heading"
-              className="mt-2 font-display text-[clamp(2rem,4.2vw,3.2rem)] leading-tight font-semibold text-white"
-            >
-              Platforms &amp; runtime tooling.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Inspect the holographic lab terminals to view each tool powering Chandan’s workflow.
-            </p>
-
-            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              {TECH_NODES.map((tech) => {
-                const active = tech.id === selectedTech.id;
-                return (
-                  <button
-                    key={tech.id}
-                    type="button"
-                    onClick={() => {
-                      ambientAudio.playSelect();
-                      onSelectTech(tech);
-                    }}
-                    onPointerEnter={() => ambientAudio.playHover()}
-                    className={cn(
-                      'flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors',
-                      active
-                        ? 'border-sky-400/70 bg-sky-500/15 text-white'
-                        : 'border-slate-800 bg-[#06070c]/70 text-slate-300 hover:border-slate-600 hover:text-white'
-                    )}
-                  >
-                    <span className="font-mono text-[0.65rem] text-sky-400 uppercase">
-                      Terminal
-                    </span>
-                    <span className="mt-1 font-display text-sm font-semibold">
-                      {tech.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 rounded-xl border border-slate-800 bg-[#06070c]/85 p-4">
-              <div className="flex items-center gap-2 font-mono text-xs text-sky-300">
-                <Terminal className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {selectedTech.name} — {selectedTech.role}
-                </span>
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                {selectedTech.description}
+          <div data-anim="slide-right">
+            <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8">
+              <p className="font-mono text-xs tracking-[0.2em] text-sky-400 uppercase">
+                Zone 04 // Technology Laboratory
               </p>
-            </div>
-          </InteractiveGlassPanel>
+              <h2
+                id="tech-heading"
+                className="mt-2 font-display text-[clamp(2rem,4.2vw,3.2rem)] leading-tight font-semibold text-white"
+              >
+                Platforms &amp; runtime tooling.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                Inspect the holographic lab terminals to view each tool powering Chandan’s workflow.
+              </p>
+
+              <div data-stagger-group className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {TECH_NODES.map((tech) => {
+                  const active = tech.id === selectedTech.id;
+                  return (
+                    <button
+                      key={tech.id}
+                      type="button"
+                      data-stagger-card
+                      onClick={() => {
+                        ambientAudio.playSelect();
+                        onSelectTech(tech);
+                        setCameraFocusOffset(
+                          [tech.position[0] * 0.2, 0.2, 0.85],
+                          [tech.position[0] * 0.35, 0.15, 0]
+                        );
+                        window.setTimeout(() => setCameraFocusOffset(null), 1500);
+                      }}
+                      onPointerEnter={() => {
+                        ambientAudio.playHover();
+                        worldMotion.hoveredTechId = tech.id;
+                      }}
+                      onPointerLeave={() => {
+                        if (worldMotion.hoveredTechId === tech.id) {
+                          worldMotion.hoveredTechId = null;
+                        }
+                      }}
+                      onFocus={() => {
+                        worldMotion.hoveredTechId = tech.id;
+                      }}
+                      onBlur={() => {
+                        if (worldMotion.hoveredTechId === tech.id) {
+                          worldMotion.hoveredTechId = null;
+                        }
+                      }}
+                      className={cn(
+                        'flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors',
+                        active
+                          ? 'border-sky-400/70 bg-sky-500/15 text-white'
+                          : 'border-slate-800 bg-[#06070c]/70 text-slate-300 hover:border-slate-600 hover:text-white'
+                      )}
+                    >
+                      <span className="font-mono text-[0.65rem] text-sky-400 uppercase">
+                        Terminal
+                      </span>
+                      <span className="mt-1 font-display text-sm font-semibold">
+                        {tech.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 rounded-xl border border-slate-800 bg-[#06070c]/85 p-4">
+                <div className="flex items-center gap-2 font-mono text-xs text-sky-300">
+                  <Terminal className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {selectedTech.name} — {selectedTech.role}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  {selectedTech.description}
+                </p>
+              </div>
+            </InteractiveGlassPanel>
+          </div>
         </div>
       </section>
 
@@ -542,118 +756,146 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <section
         id="zone-projects"
         aria-labelledby="projects-heading"
-        className="mx-auto flex min-h-[125svh] max-w-7xl flex-col justify-center px-4 py-24 sm:px-8"
+        className="perspective-zone mx-auto flex min-h-[125svh] max-w-7xl flex-col justify-center px-4 py-24 sm:px-8"
       >
-        <div data-zone-reveal className="pointer-events-auto flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-blue-400 uppercase">
-              Zone 05 // 3D Project Exhibition
-            </p>
-            <h2
-              id="projects-heading"
-              className="mt-2 font-display text-[clamp(2.1rem,4.8vw,3.6rem)] leading-tight font-semibold text-white"
-            >
-              Interactive 3D exhibition hall.
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
-              Explore the suspended 3D sculptures floating along the atrium—tap any installation in 3D or from the exhibition directory to inspect its build details.
-            </p>
-          </div>
-
-          <a
-            href="https://github.com/Nova-Slayer?tab=repositories"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="obsidian-glass inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-xs text-blue-300 transition-colors hover:border-blue-400/60 hover:text-white"
-          >
-            <span>All Public Repositories</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
-
-        {/* Open exhibition directory leaving center-right viewport unobstructed for the 3D gallery */}
-        <div
-          data-zone-reveal
-          className="mt-10 grid items-start gap-4 lg:grid-cols-[minmax(0,30rem)_1fr]"
-        >
-          <div className="pointer-events-auto divide-y divide-slate-800/80 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#080b16]/80 backdrop-blur-xl">
-            {PROJECTS.map((project) => (
-              <div
-                key={project.id}
-                className="group flex flex-col gap-3 p-4 transition-colors hover:bg-blue-500/[0.06] sm:flex-row sm:items-center sm:justify-between sm:px-5"
+        <div data-depth-frame className="w-full">
+          <div data-anim="depth-rise" className="pointer-events-auto flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs tracking-[0.2em] text-blue-400 uppercase">
+                Zone 05 // 3D Project Exhibition
+              </p>
+              <h2
+                id="projects-heading"
+                className="mt-2 font-display text-[clamp(2.1rem,4.8vw,3.6rem)] leading-tight font-semibold text-white"
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-blue-400">
-                      {project.index}
-                    </span>
-                    <h3 className="font-display text-base font-semibold text-white">
-                      {project.name}
-                    </h3>
-                    <span className="font-mono text-[0.65rem] text-slate-400 uppercase">
-                      · {project.status}
-                    </span>
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-300">
-                    {project.description}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[0.65rem] text-blue-200"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                Interactive 3D exhibition hall.
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
+                Explore the suspended 3D sculptures floating along the atrium—tap any installation in 3D or from the exhibition directory to inspect its build details.
+              </p>
+            </div>
 
-                <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      ambientAudio.playSelect();
-                      onInspectProject(project);
-                    }}
-                    onPointerEnter={() => ambientAudio.playHover()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-400/45 bg-blue-500/20 px-3 py-2 font-mono text-[0.7rem] font-medium text-blue-100 transition-colors hover:bg-blue-500/35"
-                  >
-                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Inspect</span>
-                  </button>
-
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${project.name} on GitHub`}
-                      className="reveal-on-interest inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/80 text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
-                    >
-                      <GitHubMark className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${project.name} live demo`}
-                      className="reveal-on-interest inline-flex h-8 w-8 items-center justify-center rounded-lg border border-violet-400/50 bg-violet-500/20 text-violet-100 transition-colors hover:bg-violet-500/35"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
+            <a
+              href="https://github.com/Nova-Slayer?tab=repositories"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="obsidian-glass inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-xs text-blue-300 transition-colors hover:border-blue-400/60 hover:text-white"
+            >
+              <span>All Public Repositories</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
 
-          <div className="hidden justify-end lg:flex">
-            <div className="obsidian-glass rounded-xl px-4 py-3 font-mono text-xs text-slate-300">
-              Click any 3D vitrine sculpture in the atrium to inspect its architecture.
+          {/* Open exhibition directory leaving center-right viewport unobstructed for the 3D gallery */}
+          <div className="mt-10 grid items-start gap-4 lg:grid-cols-[minmax(0,30rem)_1fr]">
+            <div className="pointer-events-auto divide-y divide-slate-800/80 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#080b16]/80 backdrop-blur-xl">
+              {PROJECTS.map((project) => (
+                <div
+                  key={project.id}
+                  data-project-row
+                  onPointerEnter={() => {
+                    ambientAudio.playHover();
+                    worldMotion.hoveredProjectId = project.id;
+                    setCameraFocusOffset(
+                      [project.position[0] * 0.18, 0.22, 0.9],
+                      [project.position[0] * 0.38, 0.12, 0]
+                    );
+                  }}
+                  onPointerLeave={() => {
+                    if (worldMotion.hoveredProjectId === project.id) {
+                      worldMotion.hoveredProjectId = null;
+                    }
+                    setCameraFocusOffset(null);
+                  }}
+                  onFocus={() => {
+                    worldMotion.hoveredProjectId = project.id;
+                    setCameraFocusOffset(
+                      [project.position[0] * 0.18, 0.22, 0.9],
+                      [project.position[0] * 0.38, 0.12, 0]
+                    );
+                  }}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      if (worldMotion.hoveredProjectId === project.id) {
+                        worldMotion.hoveredProjectId = null;
+                      }
+                      setCameraFocusOffset(null);
+                    }
+                  }}
+                  className="group flex flex-col gap-3 p-4 transition-colors hover:bg-blue-500/[0.06] sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-blue-400">
+                        {project.index}
+                      </span>
+                      <h3 className="font-display text-base font-semibold text-white">
+                        {project.name}
+                      </h3>
+                      <span className="font-mono text-[0.65rem] text-slate-400 uppercase">
+                        · {project.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-300">
+                      {project.description}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {project.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[0.65rem] text-blue-200"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        ambientAudio.playSelect();
+                        onInspectProject(project);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-blue-400/45 bg-blue-500/20 px-3 py-2 font-mono text-[0.7rem] font-medium text-blue-100 transition-colors hover:bg-blue-500/35"
+                    >
+                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Inspect</span>
+                    </button>
+
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${project.name} on GitHub`}
+                        className="reveal-on-interest inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/80 text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
+                      >
+                        <GitHubMark className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${project.name} live demo`}
+                        className="reveal-on-interest inline-flex h-8 w-8 items-center justify-center rounded-lg border border-violet-400/50 bg-violet-500/20 text-violet-100 transition-colors hover:bg-violet-500/35"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div data-anim="slide-right" className="hidden justify-end lg:flex">
+              <div className="obsidian-glass rounded-xl px-4 py-3 font-mono text-xs text-slate-300">
+                Hover or click any 3D vitrine sculpture in the atrium to inspect its architecture.
+              </div>
             </div>
           </div>
         </div>
@@ -665,13 +907,13 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <section
         id="zone-services"
         aria-labelledby="services-heading"
-        className="mx-auto flex min-h-[100svh] max-w-7xl items-center px-4 py-24 sm:px-8"
+        className="perspective-zone mx-auto flex min-h-[100svh] max-w-7xl items-center px-4 py-24 sm:px-8"
       >
         <div
-          data-zone-reveal
+          data-depth-frame
           className="grid w-full items-start gap-8 lg:grid-cols-[0.85fr_1.15fr]"
         >
-          <div className="pointer-events-auto">
+          <div data-anim="slide-left" className="pointer-events-auto">
             <p className="font-mono text-xs tracking-[0.2em] text-violet-400 uppercase">
               Zone 06 // Creative Workshop
             </p>
@@ -685,18 +927,40 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
               Select a workshop installation in the 3D space or here to inspect how each service is crafted.
             </p>
 
-            <div className="mt-6 space-y-2.5">
+            <div data-stagger-group className="mt-6 space-y-2.5">
               {SERVICES.map((service) => {
                 const isActive = service.id === activeService.id;
                 return (
                   <button
                     key={service.id}
                     type="button"
+                    data-stagger-card
                     onClick={() => {
                       ambientAudio.playSelect();
                       onSelectService(service);
+                      setCameraFocusOffset(
+                        [service.position[0] * 0.2, 0.25, 0.9],
+                        [service.position[0] * 0.35, 0.15, 0]
+                      );
+                      window.setTimeout(() => setCameraFocusOffset(null), 1500);
                     }}
-                    onPointerEnter={() => ambientAudio.playHover()}
+                    onPointerEnter={() => {
+                      ambientAudio.playHover();
+                      worldMotion.hoveredServiceId = service.id;
+                    }}
+                    onPointerLeave={() => {
+                      if (worldMotion.hoveredServiceId === service.id) {
+                        worldMotion.hoveredServiceId = null;
+                      }
+                    }}
+                    onFocus={() => {
+                      worldMotion.hoveredServiceId = service.id;
+                    }}
+                    onBlur={() => {
+                      if (worldMotion.hoveredServiceId === service.id) {
+                        worldMotion.hoveredServiceId = null;
+                      }
+                    }}
                     className={cn(
                       'w-full rounded-xl border p-4 text-left transition-colors',
                       isActive
@@ -721,50 +985,52 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
             </div>
           </div>
 
-          <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8 lg:mt-14" tone="violet" withBeam>
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/40 bg-violet-500/15 text-violet-300">
-                {activeService.id === 'discord-bots' && <Bot className="h-5 w-5" aria-hidden="true" />}
-                {activeService.id === 'websites' && <Code2 className="h-5 w-5" aria-hidden="true" />}
-                {activeService.id === 'dashboards' && <Database className="h-5 w-5" aria-hidden="true" />}
-              </span>
-              <div>
-                <span className="font-mono text-xs tracking-widest text-violet-300 uppercase">
-                  Installation {activeService.index}
+          <div data-anim="slide-right">
+            <InteractiveGlassPanel className="pointer-events-auto p-6 sm:p-8 lg:mt-14" tone="violet" withBeam>
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/40 bg-violet-500/15 text-violet-300">
+                  {activeService.id === 'discord-bots' && <Bot className="h-5 w-5" aria-hidden="true" />}
+                  {activeService.id === 'websites' && <Code2 className="h-5 w-5" aria-hidden="true" />}
+                  {activeService.id === 'dashboards' && <Database className="h-5 w-5" aria-hidden="true" />}
                 </span>
-                <h3 className="font-display text-2xl font-semibold text-white">
-                  {activeService.title}
-                </h3>
+                <div>
+                  <span className="font-mono text-xs tracking-widest text-violet-300 uppercase">
+                    Installation {activeService.index}
+                  </span>
+                  <h3 className="font-display text-2xl font-semibold text-white">
+                    {activeService.title}
+                  </h3>
+                </div>
               </div>
-            </div>
 
-            <p className="mt-4 text-base leading-relaxed text-slate-200">
-              {activeService.summary}
-            </p>
+              <p className="mt-4 text-base leading-relaxed text-slate-200">
+                {activeService.summary}
+              </p>
 
-            <ul className="mt-5 space-y-2.5 border-t border-slate-800/80 pt-5">
-              {activeService.deliverables.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-slate-300"
+              <ul className="mt-5 space-y-2.5 border-t border-slate-800/80 pt-5">
+                {activeService.deliverables.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm text-slate-300"
+                  >
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex items-center justify-between border-t border-slate-800/80 pt-4 font-mono text-xs text-slate-400">
+                <span>Core Stack: {activeService.stackNote}</span>
+                <button
+                  type="button"
+                  onClick={() => scrollToZone('contact')}
+                  className="text-blue-300 hover:text-white"
                 >
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-6 flex items-center justify-between border-t border-slate-800/80 pt-4 font-mono text-xs text-slate-400">
-              <span>Core Stack: {activeService.stackNote}</span>
-              <button
-                type="button"
-                onClick={() => scrollToZone('contact')}
-                className="text-blue-300 hover:text-white"
-              >
-                Discuss an idea →
-              </button>
-            </div>
-          </InteractiveGlassPanel>
+                  Discuss an idea →
+                </button>
+              </div>
+            </InteractiveGlassPanel>
+          </div>
         </div>
       </section>
 
@@ -774,10 +1040,10 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <section
         id="zone-journey"
         aria-labelledby="journey-heading"
-        className="mx-auto flex min-h-[110svh] max-w-7xl items-center px-4 py-24 sm:px-8"
+        className="perspective-zone mx-auto flex min-h-[110svh] max-w-7xl items-center px-4 py-24 sm:px-8"
       >
-        <div data-zone-reveal className="pointer-events-auto w-full">
-          <div className="max-w-2xl">
+        <div data-depth-frame className="pointer-events-auto w-full">
+          <div data-anim="depth-rise" className="max-w-2xl">
             <p className="font-mono text-xs tracking-[0.2em] text-blue-400 uppercase">
               Zone 07 // Progression Causeway
             </p>
@@ -792,26 +1058,28 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div data-stagger-group className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {JOURNEY_STEPS.map((step) => (
-              <InteractiveGlassPanel key={step.id} className="p-5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[0.7rem] tracking-widest text-blue-400 uppercase">
-                    {step.phase}
-                  </span>
-                  {step.highlight && (
-                    <span className="rounded-md border border-blue-400/35 bg-blue-500/15 px-2 py-0.5 font-mono text-[0.65rem] text-blue-200">
-                      {step.highlight}
+              <div key={step.id} data-stagger-card>
+                <InteractiveGlassPanel className="h-full p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[0.7rem] tracking-widest text-blue-400 uppercase">
+                      {step.phase}
                     </span>
-                  )}
-                </div>
-                <h3 className="mt-2.5 font-display text-lg font-semibold text-white">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  {step.description}
-                </p>
-              </InteractiveGlassPanel>
+                    {step.highlight && (
+                      <span className="rounded-md border border-blue-400/35 bg-blue-500/15 px-2 py-0.5 font-mono text-[0.65rem] text-blue-200">
+                        {step.highlight}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-2.5 font-display text-lg font-semibold text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                    {step.description}
+                  </p>
+                </InteractiveGlassPanel>
+              </div>
             ))}
           </div>
         </div>
@@ -823,12 +1091,12 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <footer
         id="zone-contact"
         aria-labelledby="contact-heading"
-        className="mx-auto flex min-h-[120svh] max-w-7xl flex-col justify-between px-4 pt-24 pb-28 sm:px-8"
+        className="perspective-zone mx-auto flex min-h-[120svh] max-w-7xl flex-col justify-between px-4 pt-24 pb-28 sm:px-8"
       >
-        <div data-zone-reveal className="pointer-events-auto">
+        <div data-depth-frame className="pointer-events-auto">
           <InteractiveGlassPanel className="p-6 sm:p-10" tone="violet" withBeam>
             <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-              <div>
+              <div data-anim="slide-left">
                 <p className="font-mono text-xs tracking-[0.2em] text-violet-300 uppercase">
                   Zone 08 // Communication Citadel
                 </p>
@@ -866,16 +1134,33 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
                 </div>
               </div>
 
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div data-stagger-group className="grid gap-2.5 sm:grid-cols-2">
                 {SOCIAL_CHANNELS.map((channel) => {
                   const Icon = SOCIAL_ICON_MAP[channel.kind];
                   return (
                     <a
                       key={channel.id}
+                      data-stagger-card
                       href={channel.href}
                       target={channel.kind === 'email' ? undefined : '_blank'}
                       rel={channel.kind === 'email' ? undefined : 'noopener noreferrer'}
-                      onPointerEnter={() => ambientAudio.playHover()}
+                      onPointerEnter={() => {
+                        ambientAudio.playHover();
+                        worldMotion.hoveredSocialId = channel.id;
+                      }}
+                      onPointerLeave={() => {
+                        if (worldMotion.hoveredSocialId === channel.id) {
+                          worldMotion.hoveredSocialId = null;
+                        }
+                      }}
+                      onFocus={() => {
+                        worldMotion.hoveredSocialId = channel.id;
+                      }}
+                      onBlur={() => {
+                        if (worldMotion.hoveredSocialId === channel.id) {
+                          worldMotion.hoveredSocialId = null;
+                        }
+                      }}
                       className="group flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#06070c]/85 p-3.5 transition-colors hover:border-blue-400/50 hover:bg-blue-500/10"
                     >
                       <div className="flex min-w-0 items-center gap-3">

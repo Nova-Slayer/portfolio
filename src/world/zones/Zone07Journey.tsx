@@ -10,8 +10,10 @@ interface Zone07JourneyProps {
 
 export const Zone07Journey: React.FC<Zone07JourneyProps> = ({ reducedMotion }) => {
   const matRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([]);
+  const gateRefs = useRef<Array<THREE.Group | null>>([]);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
     // Zone 07 corresponds to zoneCursor 6.0 -> 7.0
     const localProgress = THREE.MathUtils.clamp(
       worldMotion.zoneCursor - 5.6,
@@ -21,10 +23,19 @@ export const Zone07Journey: React.FC<Zone07JourneyProps> = ({ reducedMotion }) =
 
     JOURNEY_STEPS.forEach((_, idx) => {
       const mat = matRefs.current[idx];
-      if (!mat) return;
-      const threshold = idx / JOURNEY_STEPS.length;
-      const active = localProgress >= threshold;
-      mat.opacity = reducedMotion ? 0.9 : active ? 1 : 0.35;
+      if (mat) {
+        const threshold = idx / JOURNEY_STEPS.length;
+        const active = localProgress >= threshold;
+        mat.opacity = reducedMotion ? 0.9 : active ? 1 : 0.3;
+      }
+
+      const gate = gateRefs.current[idx];
+      if (gate && !reducedMotion) {
+        const tRaw = THREE.MathUtils.clamp((worldMotion.zoneCursor - (5.15 + idx * 0.16)) / 0.65, 0, 1);
+        const emerge = tRaw * tRaw * (3 - 2 * tRaw);
+        gate.position.y = THREE.MathUtils.damp(gate.position.y, -(1 - emerge) * 2.2, 6, dt);
+        gate.scale.y = THREE.MathUtils.damp(gate.scale.y, 0.35 + 0.65 * emerge, 6, dt);
+      }
     });
   });
 
@@ -34,7 +45,13 @@ export const Zone07Journey: React.FC<Zone07JourneyProps> = ({ reducedMotion }) =
         const height = 4.2 + idx * 0.42;
         const width = 7.4 - idx * 0.25;
         return (
-          <group key={step.id} position={[0, 0, step.zOffset]}>
+          <group
+            key={step.id}
+            ref={(el) => {
+              gateRefs.current[idx] = el;
+            }}
+            position={[0, 0, step.zOffset]}
+          >
             <mesh position={[-width / 2, height / 2, 0]}>
               <boxGeometry args={[0.38, height, 0.45]} />
               <meshLambertMaterial color="#182340" />

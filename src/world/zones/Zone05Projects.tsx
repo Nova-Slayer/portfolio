@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { PROJECTS, type ProjectItem } from '../../data/portfolioData';
 import { ambientAudio } from '../../audio/ambientAudio';
+import { worldMotion } from '../../state/worldStore';
 
 interface Zone05ProjectsProps {
   activeProjectId: string | null;
@@ -95,34 +96,58 @@ const ExhibitionSculpture: React.FC<{
 
 const ExhibitionShowcase: React.FC<{
   project: ProjectItem;
+  index: number;
   isActive: boolean;
   onInspect: (project: ProjectItem) => void;
   reducedMotion: boolean;
-}> = ({ project, isActive, onInspect, reducedMotion }) => {
+}> = ({ project, index, isActive, onInspect, reducedMotion }) => {
   const sculptureRef = useRef<THREE.Group>(null);
   const frameRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 
+  const [x, , z] = project.position;
+  const yaw = x < 0 ? 0.35 : -0.35;
+
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const targetScale = isActive ? 1.16 : hovered ? 1.1 : 1.0;
+    const isDomHovered = worldMotion.hoveredProjectId === project.id;
+    const isHot = isActive || hovered || isDomHovered;
+
+    let emerge = 1;
+    if (!reducedMotion) {
+      const stagger = index * 0.2;
+      const tRaw = THREE.MathUtils.clamp((worldMotion.zoneCursor - (3.1 + stagger)) / 0.72, 0, 1);
+      emerge = tRaw * tRaw * (3 - 2 * tRaw);
+    }
+
+    const targetScale = (isHot ? 1.18 : 1.0) * (0.55 + 0.45 * emerge);
 
     if (frameRef.current) {
       frameRef.current.scale.setScalar(
         THREE.MathUtils.damp(frameRef.current.scale.x, targetScale, 7, dt)
       );
+      if (!reducedMotion) {
+        const targetX = x + (x < 0 ? -2.1 : 2.1) * (1 - emerge);
+        const targetY = 1.4 - 1.5 * (1 - emerge) + (isDomHovered ? 0.22 : 0);
+        const targetYaw =
+          yaw * (isDomHovered ? 0.55 : 1) + (x < 0 ? -0.45 : 0.45) * (1 - emerge);
+        frameRef.current.position.x = THREE.MathUtils.damp(frameRef.current.position.x, targetX, 6, dt);
+        frameRef.current.position.y = THREE.MathUtils.damp(frameRef.current.position.y, targetY, 6, dt);
+        frameRef.current.rotation.y = THREE.MathUtils.damp(frameRef.current.rotation.y, targetYaw, 6, dt);
+      }
     }
     if (sculptureRef.current && !reducedMotion) {
-      sculptureRef.current.rotation.y += dt * (hovered || isActive ? 0.85 : 0.28);
+      sculptureRef.current.rotation.y += dt * (isHot ? 1.15 : 0.28);
       sculptureRef.current.position.y =
-        0.55 + Math.sin(t * 1.05 + project.position[2]) * 0.09;
+        0.55 + Math.sin(t * 1.05 + project.position[2]) * 0.09 + (isHot ? 0.1 : 0);
+      sculptureRef.current.scale.setScalar(
+        THREE.MathUtils.damp(sculptureRef.current.scale.x, isHot ? 1.15 : 1.0, 8, dt)
+      );
     }
   });
 
   const boost = isActive ? 1.25 : hovered ? 1.0 : 0.65;
-  const [x, , z] = project.position;
-  const yaw = x < 0 ? 0.35 : -0.35;
 
   return (
     <group
@@ -132,11 +157,15 @@ const ExhibitionShowcase: React.FC<{
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
+        worldMotion.hoveredProjectId = project.id;
         document.body.style.cursor = 'pointer';
         ambientAudio.playHover();
       }}
       onPointerOut={() => {
         setHovered(false);
+        if (worldMotion.hoveredProjectId === project.id) {
+          worldMotion.hoveredProjectId = null;
+        }
         document.body.style.cursor = '';
       }}
       onClick={(e) => {
@@ -191,10 +220,11 @@ export const Zone05Projects: React.FC<Zone05ProjectsProps> = ({
         </mesh>
       ))}
 
-      {PROJECTS.map((project) => (
+      {PROJECTS.map((project, index) => (
         <ExhibitionShowcase
           key={project.id}
           project={project}
+          index={index}
           isActive={project.id === activeProjectId}
           onInspect={onInspectProject}
           reducedMotion={reducedMotion}

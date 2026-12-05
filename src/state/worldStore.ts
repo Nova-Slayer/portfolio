@@ -1,12 +1,9 @@
 import * as THREE from 'three';
 
 /**
- * Mutable spatial state updated by GSAP ScrollTrigger & pointer listeners
- * and consumed directly inside R3F useFrame to avoid React re-renders per frame.
- *
- * `zoneCursor` runs cleanly from 0.0 (Zone 01 Hero) through 7.0 (Zone 08 Contact)
- * to 8.0 (Grand Finale full-world horizon view), ensuring 1:1 camera-to-DOM alignment
- * regardless of viewport aspect ratio or section height.
+ * Mutable spatial state updated by GSAP ScrollTrigger, DOM interactions,
+ * and pointer listeners — consumed directly inside R3F useFrame at 60fps
+ * without causing React re-renders per scroll/hover frame.
  */
 export const worldMotion = {
   progress: 0,
@@ -14,6 +11,11 @@ export const worldMotion = {
   activeZone: 0,
   pointerX: 0,
   pointerY: 0,
+  hoveredSkillId: null as string | null,
+  hoveredTechId: null as string | null,
+  hoveredProjectId: null as string | null,
+  hoveredServiceId: null as string | null,
+  hoveredSocialId: null as string | null,
   focusOffset: new THREE.Vector3(0, 0, 0),
   focusTargetOffset: new THREE.Vector3(0, 0, 0),
   focusActive: false,

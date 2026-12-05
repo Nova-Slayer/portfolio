@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { worldMotion } from '../../state/worldStore';
 
 interface Zone01HeroProps {
   detail: 'high' | 'low';
@@ -11,32 +12,70 @@ interface Zone01HeroProps {
  * Zone 01 — The Arrival / Hero (z = 0).
  * Monumental twin arrival arches, floating geometric satellites,
  * and the central Nova Slayer containment gimbal identity core.
+ * Reacts to scroll departure by parting the threshold pillars and accelerating gimbal rotation.
  */
 export const Zone01Hero: React.FC<Zone01HeroProps> = ({ detail, reducedMotion }) => {
   const coreRef = useRef<THREE.Mesh>(null);
   const ringARef = useRef<THREE.Mesh>(null);
   const ringBRef = useRef<THREE.Mesh>(null);
   const satellitesRef = useRef<THREE.Group>(null);
+  const leftGateRef = useRef<THREE.Group>(null);
+  const rightGateRef = useRef<THREE.Group>(null);
+  const lintelRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
     const dt = Math.min(delta, 0.05);
+    const depart = THREE.MathUtils.clamp(worldMotion.zoneCursor * 1.15, 0, 1);
+
+    if (leftGateRef.current) {
+      leftGateRef.current.position.x = THREE.MathUtils.damp(
+        leftGateRef.current.position.x,
+        -depart * 1.85,
+        6,
+        dt
+      );
+    }
+    if (rightGateRef.current) {
+      rightGateRef.current.position.x = THREE.MathUtils.damp(
+        rightGateRef.current.position.x,
+        depart * 1.85,
+        6,
+        dt
+      );
+    }
+    if (lintelRef.current) {
+      lintelRef.current.position.y = THREE.MathUtils.damp(
+        lintelRef.current.position.y,
+        depart * 1.1,
+        6,
+        dt
+      );
+      const nextScale = 1 + depart * 0.28;
+      lintelRef.current.scale.x = THREE.MathUtils.damp(
+        lintelRef.current.scale.x,
+        nextScale,
+        6,
+        dt
+      );
+    }
+
     if (coreRef.current) {
-      coreRef.current.rotation.y += dt * 0.4;
-      coreRef.current.rotation.x = Math.sin(t * 0.55) * 0.22;
-      coreRef.current.position.y = 3.0 + Math.sin(t * 1.1) * 0.16;
+      coreRef.current.rotation.y += dt * (0.4 + depart * 0.65);
+      coreRef.current.rotation.x = Math.sin(t * 0.55) * 0.22 + depart * 0.25;
+      coreRef.current.position.y = 3.0 + depart * 0.45 + Math.sin(t * 1.1) * 0.16;
     }
     if (ringARef.current) {
-      ringARef.current.rotation.z += dt * 0.28;
-      ringARef.current.rotation.x = Math.PI * 0.36 + Math.sin(t * 0.4) * 0.12;
+      ringARef.current.rotation.z += dt * (0.28 + depart * 0.9);
+      ringARef.current.rotation.x = Math.PI * 0.36 + Math.sin(t * 0.4) * 0.12 + depart * 0.35;
     }
     if (ringBRef.current) {
-      ringBRef.current.rotation.y -= dt * 0.34;
-      ringBRef.current.rotation.z = -Math.PI * 0.28;
+      ringBRef.current.rotation.y -= dt * (0.34 + depart * 0.75);
+      ringBRef.current.rotation.z = -Math.PI * 0.28 - depart * 0.2;
     }
     if (satellitesRef.current) {
-      satellitesRef.current.rotation.y = t * 0.16;
+      satellitesRef.current.rotation.y = t * 0.16 + depart * 1.2;
     }
   });
 
@@ -44,34 +83,40 @@ export const Zone01Hero: React.FC<Zone01HeroProps> = ({ detail, reducedMotion })
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Monumental twin arrival gateway pillars */}
-      <mesh position={[-4.8, 4.8, -3.5]}>
-        <boxGeometry args={[1.0, 9.6, 1.3]} />
-        <meshStandardMaterial color="#1d2b4d" metalness={0.5} roughness={0.35} />
-      </mesh>
-      <mesh position={[4.8, 4.8, -3.5]}>
-        <boxGeometry args={[1.0, 9.6, 1.3]} />
-        <meshStandardMaterial color="#1d2b4d" metalness={0.5} roughness={0.35} />
-      </mesh>
-      {/* Pure emissive strips along arrival gate */}
-      <mesh position={[-4.25, 4.8, -3.4]}>
-        <boxGeometry args={[0.07, 8.8, 0.08]} />
-        <meshBasicMaterial color="#60a5fa" />
-      </mesh>
-      <mesh position={[4.25, 4.8, -3.4]}>
-        <boxGeometry args={[0.07, 8.8, 0.08]} />
-        <meshBasicMaterial color="#a78bfa" />
-      </mesh>
+      {/* Monumental twin arrival gateway pillars + emissive strips (part outward on scroll) */}
+      <group ref={leftGateRef}>
+        <mesh position={[-4.8, 4.8, -3.5]}>
+          <boxGeometry args={[1.0, 9.6, 1.3]} />
+          <meshStandardMaterial color="#1d2b4d" metalness={0.5} roughness={0.35} />
+        </mesh>
+        <mesh position={[-4.25, 4.8, -3.4]}>
+          <boxGeometry args={[0.07, 8.8, 0.08]} />
+          <meshBasicMaterial color="#60a5fa" />
+        </mesh>
+      </group>
+
+      <group ref={rightGateRef}>
+        <mesh position={[4.8, 4.8, -3.5]}>
+          <boxGeometry args={[1.0, 9.6, 1.3]} />
+          <meshStandardMaterial color="#1d2b4d" metalness={0.5} roughness={0.35} />
+        </mesh>
+        <mesh position={[4.25, 4.8, -3.4]}>
+          <boxGeometry args={[0.07, 8.8, 0.08]} />
+          <meshBasicMaterial color="#a78bfa" />
+        </mesh>
+      </group>
 
       {/* Overhead architectural lintel */}
-      <mesh position={[0, 9.6, -3.5]}>
-        <boxGeometry args={[11.2, 0.85, 1.5]} />
-        <meshStandardMaterial color="#192544" metalness={0.55} roughness={0.32} />
-      </mesh>
-      <mesh position={[0, 9.12, -3.4]}>
-        <boxGeometry args={[8.8, 0.1, 0.12]} />
-        <meshBasicMaterial color="#93c5fd" />
-      </mesh>
+      <group ref={lintelRef}>
+        <mesh position={[0, 9.6, -3.5]}>
+          <boxGeometry args={[11.2, 0.85, 1.5]} />
+          <meshStandardMaterial color="#192544" metalness={0.55} roughness={0.32} />
+        </mesh>
+        <mesh position={[0, 9.12, -3.4]}>
+          <boxGeometry args={[8.8, 0.1, 0.12]} />
+          <meshBasicMaterial color="#93c5fd" />
+        </mesh>
+      </group>
 
       {/* Secondary receding threshold arch */}
       <mesh position={[-4.3, 4.2, -10.5]}>

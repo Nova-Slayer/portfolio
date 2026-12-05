@@ -93,6 +93,11 @@
 }
 
 /* Spatial glass surface built with oklab mixing where supported */
+.perspective-zone {
+  perspective: 1200px;
+  overflow-x: clip;
+}
+
 .obsidian-glass {
   background: color-mix(in oklab, #0b1021 76%, transparent);
   border: 1px solid rgba(148, 163, 184, 0.16);
