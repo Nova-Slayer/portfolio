@@ -41,12 +41,12 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
       isMobileViewport: false,
       isFinePointer: false,
       prefersReducedMotion: false,
-      antialias: false,
+      antialias: true,
       tier: 'balanced',
-      dpr: [1, 1.25],
-      particleCount: 240,
-      monolithCount: 36,
-      geometryDetail: 'low',
+      dpr: [1.25, 1.75],
+      particleCount: 110,
+      monolithCount: 0,
+      geometryDetail: 'high',
     };
   }
 
@@ -58,30 +58,31 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cores = navigator.hardwareConcurrency || 4;
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+  const nativeDpr = Math.min(2, window.devicePixelRatio || 1.5);
 
   let tier: QualityTier = 'high';
-  if (isMobileViewport || isAndroid || cores <= 4 || memory <= 4 || area > 2_000_000) {
+  if (isMobileViewport || isAndroid) {
     tier = 'mobile';
-  } else if (w < 1200 || cores <= 6) {
+  } else if (w < 1200) {
     tier = 'balanced';
   }
 
-  const pixelBudget = tier === 'mobile' ? 900_000 : 1_600_000;
-  const maxDprForBudget = Math.min(1.5, Math.max(1, Math.sqrt(pixelBudget / area)));
-  const maxDpr = tier === 'mobile' ? Math.min(1.2, maxDprForBudget) : maxDprForBudget;
+  // Keep crisp Retina DPR (min 1.35 where supported, up to 1.75 mobile / 2.0 desktop)
+  // so edges never look pixelated while lightweight geometry holds 60fps.
+  const targetMaxDpr = isMobileViewport
+    ? Math.min(1.75, Math.max(1.35, nativeDpr))
+    : Math.min(2.0, Math.max(1.5, nativeDpr));
 
   return {
     webglAvailable,
     isMobileViewport,
     isFinePointer,
     prefersReducedMotion,
-    antialias: tier === 'high' && !isAndroid && area <= 1_800_000,
+    antialias: area <= 3_600_000,
     tier,
-    dpr: [1, Number(maxDpr.toFixed(2))],
-    particleCount: tier === 'mobile' ? 160 : tier === 'balanced' ? 320 : 480,
-    monolithCount: tier === 'mobile' ? 30 : tier === 'balanced' ? 44 : 56,
-    geometryDetail: tier === 'mobile' ? 'low' : 'high',
+    dpr: [1, Number(targetMaxDpr.toFixed(2))],
+    particleCount: tier === 'mobile' ? 90 : tier === 'balanced' ? 120 : 150,
+    monolithCount: 0,
+    geometryDetail: 'high',
   };
 }

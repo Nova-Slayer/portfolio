@@ -44,6 +44,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
 
   useEffect(() => {
     if (!parentEl) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const onEnter = () => setHovered(true);
     const onLeave = () => setHovered(false);
     parentEl.addEventListener('pointermove', handleMove, { passive: true });

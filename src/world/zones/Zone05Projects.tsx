@@ -61,9 +61,9 @@ const ExhibitionSculpture: React.FC<{
             <octahedronGeometry args={[0.58, 0]} />
             <meshLambertMaterial color={color} emissive={color} emissiveIntensity={boost} />
           </mesh>
-          <mesh scale={1.55}>
+          <mesh scale={1.5}>
             <octahedronGeometry args={[0.58, 0]} />
-            <meshBasicMaterial color="#93c5fd" wireframe />
+            <meshStandardMaterial color="#93c5fd" transparent opacity={0.18} roughness={0.2} />
           </mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.98, 0.035, 8, 24]} />
@@ -75,8 +75,8 @@ const ExhibitionSculpture: React.FC<{
       return (
         <group>
           <mesh>
-            <boxGeometry args={[1.24, 1.24, 0.16]} />
-            <meshBasicMaterial color={color} wireframe />
+            <boxGeometry args={[1.24, 1.24, 0.14]} />
+            <meshStandardMaterial color={color} transparent opacity={0.18} roughness={0.22} />
           </mesh>
           <mesh rotation={[0, 0, Math.PI / 4]}>
             <boxGeometry args={[0.72, 0.72, 0.3]} />
@@ -115,8 +115,8 @@ const ExhibitionSculpture: React.FC<{
             <meshLambertMaterial color={color} emissive={color} emissiveIntensity={boost} />
           </mesh>
           <mesh>
-            <icosahedronGeometry args={[0.92, 0]} />
-            <meshBasicMaterial color="#93c5fd" wireframe transparent opacity={0.45} />
+            <icosahedronGeometry args={[0.9, 0]} />
+            <meshStandardMaterial color="#93c5fd" transparent opacity={0.16} roughness={0.2} />
           </mesh>
         </group>
       );

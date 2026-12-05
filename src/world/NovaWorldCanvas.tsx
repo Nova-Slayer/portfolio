@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
+import { Canvas, useFrame } from '@react-three/fiber';
 import type { ProjectItem, ServiceItem, SkillNode, TechNode } from '../data/portfolioData';
 import type { DeviceCapabilities } from '../lib/utils';
+import { worldMotion } from '../state/worldStore';
 import { CameraRig } from './CameraRig';
 import { WorldInfrastructure } from './WorldInfrastructure';
 import { Zone01Hero } from './zones/Zone01Hero';
@@ -28,9 +30,21 @@ interface NovaWorldCanvasProps {
 }
 
 /**
- * Single continuous 3D universe hosting all 8 interconnected zones
- * inside one shared WebGL scene with just 3 lightweight global lights.
+ * Hides zones more than ~2.1 stops away from the camera so GPU only renders
+ * the active landmark & immediate neighbor for lag-free Android performance.
  */
+const ZoneVisibilityGate: React.FC<{
+  zoneIndex: number;
+  children: React.ReactNode;
+}> = ({ zoneIndex, children }) => {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (!ref.current) return;
+    ref.current.visible = Math.abs(worldMotion.zoneCursor - zoneIndex) < 2.15;
+  });
+  return <group ref={ref}>{children}</group>;
+};
+
 const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
   capabilities,
   selectedSkillId,
@@ -68,10 +82,10 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
         frameloop={hidden ? 'never' : 'always'}
         shadows={false}
         camera={{
-          position: [0, 2.5, 14.5],
-          fov: capabilities.isMobileViewport ? 50 : 38,
+          position: [0, 2.8, 15.5],
+          fov: capabilities.isMobileViewport ? 48 : 38,
           near: 0.2,
-          far: 240,
+          far: 340,
         }}
         gl={{
           antialias: capabilities.antialias,
@@ -93,12 +107,12 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
           onWorldReady();
         }}
       >
-        <fogExp2 attach="fog" args={['#050814', capabilities.isMobileViewport ? 0.0095 : 0.0075]} />
+        <fogExp2 attach="fog" args={['#060a18', capabilities.isMobileViewport ? 0.009 : 0.0075]} />
 
         {/* Strictly 3 global lights across the entire scene for smooth Android GPU performance */}
-        <ambientLight intensity={0.95} color="#cbd5e1" />
-        <hemisphereLight args={['#93c5fd', '#0b1021', 1.25]} />
-        <directionalLight position={[14, 24, 18]} intensity={2.2} color="#f8fafc" />
+        <ambientLight intensity={0.9} color="#cbd5e1" />
+        <hemisphereLight args={['#93c5fd', '#0b1021', 1.2]} />
+        <directionalLight position={[14, 24, 18]} intensity={2.1} color="#f8fafc" />
 
         <CameraRig
           isMobile={capabilities.isMobileViewport}
@@ -107,40 +121,55 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
 
         <WorldInfrastructure
           particleCount={capabilities.particleCount}
-          monolithCount={capabilities.monolithCount}
           reducedMotion={capabilities.prefersReducedMotion}
         />
 
-        <Zone01Hero
-          detail={capabilities.geometryDetail}
-          reducedMotion={capabilities.prefersReducedMotion}
-        />
-        <Zone02About reducedMotion={capabilities.prefersReducedMotion} />
-        <Zone03Skills
-          selectedSkillId={selectedSkillId}
-          onSelectSkill={onSelectSkill}
-          reducedMotion={capabilities.prefersReducedMotion}
-        />
-        <Zone04TechLab
-          selectedTechId={selectedTechId}
-          onSelectTech={onSelectTech}
-          reducedMotion={capabilities.prefersReducedMotion}
-        />
-        <Zone05Projects
-          activeProjectId={activeProjectId}
-          onInspectProject={onInspectProject}
-          reducedMotion={capabilities.prefersReducedMotion}
-        />
-        <Zone06Services
-          activeServiceId={activeServiceId}
-          onSelectService={onSelectService}
-          reducedMotion={capabilities.prefersReducedMotion}
-        />
-        <Zone07Journey reducedMotion={capabilities.prefersReducedMotion} />
-        <Zone08Contact
-          detail={capabilities.geometryDetail}
-          reducedMotion={capabilities.prefersReducedMotion}
-        />
+        <ZoneVisibilityGate zoneIndex={0}>
+          <Zone01Hero
+            detail={capabilities.geometryDetail}
+            reducedMotion={capabilities.prefersReducedMotion}
+          />
+        </ZoneVisibilityGate>
+        <ZoneVisibilityGate zoneIndex={1}>
+          <Zone02About reducedMotion={capabilities.prefersReducedMotion} />
+        </ZoneVisibilityGate>
+        <ZoneVisibilityGate zoneIndex={2}>
+          <Zone03Skills
+            selectedSkillId={selectedSkillId}
+            onSelectSkill={onSelectSkill}
+            reducedMotion={capabilities.prefersReducedMotion}
+          />
+        </ZoneVisibilityGate>
+        <ZoneVisibilityGate zoneIndex={3}>
+          <Zone04TechLab
+            selectedTechId={selectedTechId}
+            onSelectTech={onSelectTech}
+            reducedMotion={capabilities.prefersReducedMotion}
+          />
+        </ZoneVisibilityGate>
+        <ZoneVisibilityGate zoneIndex={4}>
+          <Zone05Projects
+            activeProjectId={activeProjectId}
+            onInspectProject={onInspectProject}
+            reducedMotion={capabilities.prefersReducedMotion}
+          />
+        </ZoneVisibilityGate>
+        <ZoneVisibilityGate zoneIndex={5}>
+          <Zone06Services
+            activeServiceId={activeServiceId}
+            onSelectService={onSelectService}
+            reducedMotion={capabilities.prefersReducedMotion}
+          />
+        </ZoneVisibilityGate>
+        <ZoneVisibilityGate zoneIndex={6}>
+          <Zone07Journey reducedMotion={capabilities.prefersReducedMotion} />
+        </ZoneVisibilityGate>
+        <ZoneVisibilityGate zoneIndex={7}>
+          <Zone08Contact
+            detail={capabilities.geometryDetail}
+            reducedMotion={capabilities.prefersReducedMotion}
+          />
+        </ZoneVisibilityGate>
       </Canvas>
     </div>
   );

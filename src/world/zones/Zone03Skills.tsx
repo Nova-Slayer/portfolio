@@ -117,10 +117,10 @@ const SkillArtifact: React.FC<{
         />
       </mesh>
 
-      {/* Outer translucent geometric wireframe halo cage */}
-      <mesh ref={cageRef} scale={1.42}>
+      {/* Outer translucent geometric glass halo */}
+      <mesh ref={cageRef} scale={1.36}>
         <octahedronGeometry args={[0.68, 0]} />
-        <meshBasicMaterial color={skill.color} wireframe transparent opacity={0.32} />
+        <meshStandardMaterial color={skill.color} transparent opacity={0.14} roughness={0.25} />
       </mesh>
 
       {skill.id === 'python' ? (

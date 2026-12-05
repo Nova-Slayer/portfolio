@@ -124,14 +124,14 @@ export const Zone02About: React.FC<Zone02AboutProps> = ({ reducedMotion }) => {
       </group>
 
       {/* Overhead Identity Crescent Halo */}
-      <mesh ref={haloRef} position={[1.9, 2.75, -0.2]} rotation={[0.2, -0.3, 0]}>
+      <mesh ref={haloRef} position={[0.25, 2.75, -0.2]} rotation={[0.2, -0.3, 0]}>
         <torusGeometry args={[2.3, 0.045, 8, 36]} />
         <meshBasicMaterial color="#60a5fa" transparent opacity={0.65} />
       </mesh>
 
       {/* Sculpted Android Development Monolith + Floating Holographic Code Screen */}
       <group ref={monolithRef}>
-        <group position={[1.9, 2.65, 0]} rotation={[0.04, -0.34, 0]}>
+        <group position={[0.25, 2.65, 0]} rotation={[0.04, -0.34, 0]}>
           <mesh>
             <boxGeometry args={[1.5, 2.75, 0.18]} />
             <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.22} />
@@ -155,7 +155,7 @@ export const Zone02About: React.FC<Zone02AboutProps> = ({ reducedMotion }) => {
           </mesh>
         </group>
 
-        <mesh ref={beaconRef} position={[1.9, 4.65, 0]}>
+        <mesh ref={beaconRef} position={[0.25, 4.65, 0]}>
           <icosahedronGeometry args={[0.42, 0]} />
           <meshBasicMaterial color="#c4b5fd" />
         </mesh>

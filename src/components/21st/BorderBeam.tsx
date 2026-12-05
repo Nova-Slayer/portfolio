@@ -24,7 +24,7 @@ export const BorderBeam: React.FC<BorderBeamProps> = ({
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] p-[1px]',
+        'pointer-events-none absolute inset-0 hidden overflow-hidden rounded-[inherit] p-[1px] md:block',
         className
       )}
       style={{

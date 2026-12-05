@@ -39,7 +39,7 @@ const TechSculptureMesh: React.FC<{ shape: TechNode['shape']; color: string; isH
           </mesh>
           <mesh rotation={[0, Math.PI / 4, 0]} scale={1.32}>
             <octahedronGeometry args={[0.56, 0]} />
-            <meshBasicMaterial color={color} wireframe />
+            <meshStandardMaterial color={color} transparent opacity={0.2} roughness={0.25} />
           </mesh>
         </group>
       );

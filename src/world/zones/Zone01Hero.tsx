@@ -187,7 +187,13 @@ export const Zone01Hero: React.FC<Zone01HeroProps> = ({ detail, reducedMotion })
         </mesh>
         <mesh scale={1.36}>
           <octahedronGeometry args={[1.02, 0]} />
-          <meshBasicMaterial color="#93c5fd" wireframe transparent opacity={0.45} />
+          <meshStandardMaterial
+            color="#60a5fa"
+            transparent
+            opacity={0.18}
+            roughness={0.2}
+            metalness={0.5}
+          />
         </mesh>
       </group>
 

@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 
 /**
- * Mutable spatial state updated by GSAP ScrollTrigger, DOM interactions,
- * and pointer listeners — consumed directly inside R3F useFrame at 60fps
- * without causing React re-renders per scroll/hover frame.
+ * Mutable spatial state updated by scroll & pointer listeners —
+ * read directly inside R3F useFrame without triggering React re-renders.
  */
 export const worldMotion = {
   progress: 0,
@@ -21,28 +20,29 @@ export const worldMotion = {
   focusActive: false,
 };
 
+// Camera positions subtly biased so desktop UI lanes never cover 3D landmarks
 export const ZONE_CAMERA_STOPS = [
-  new THREE.Vector3(0, 2.6, 14.5),     // 0: Zone 01 Hero Arrival Gate (z=0)
-  new THREE.Vector3(-2.6, 2.7, -15),   // 1: Zone 02 Identity Pavilion (z=-28)
-  new THREE.Vector3(2.9, 3.2, -44),    // 2: Zone 03 Skill Constellation (z=-58)
-  new THREE.Vector3(-2.9, 3.0, -74),   // 3: Zone 04 Technology Lab (z=-88)
-  new THREE.Vector3(2.4, 2.8, -104),   // 4: Zone 05 Project Exhibition (z=-122)
-  new THREE.Vector3(-2.4, 2.9, -139),  // 5: Zone 06 Services Atelier (z=-152)
-  new THREE.Vector3(0.9, 3.5, -166),   // 6: Zone 07 Journey Causeway (z=-182)
-  new THREE.Vector3(0, 3.2, -196),     // 7: Zone 08 Communication Citadel (z=-212)
-  new THREE.Vector3(14, 15.5, -166),   // 8: Finale Wide-angle full-world panorama
+  new THREE.Vector3(-3.0, 2.7, 14.5),   // 0: Zone 01 Hero (UI left -> 3D right/center)
+  new THREE.Vector3(-3.4, 2.8, -14.5),  // 1: Zone 02 About (UI left -> 3D right)
+  new THREE.Vector3(-3.2, 3.1, -43.5),  // 2: Zone 03 Skills (UI left -> 3D right)
+  new THREE.Vector3(3.4, 3.0, -73.5),   // 3: Zone 04 Tech Lab (UI right -> 3D left)
+  new THREE.Vector3(-3.2, 2.9, -104.5), // 4: Zone 05 Projects (UI left -> 3D right)
+  new THREE.Vector3(-3.2, 2.9, -138.5), // 5: Zone 06 Services (UI left -> 3D right)
+  new THREE.Vector3(0, 3.3, -165.5),    // 6: Zone 07 Journey (centered valley causeway)
+  new THREE.Vector3(0, 3.5, -196.0),    // 7: Zone 08 Citadel (centered citadel spire)
+  new THREE.Vector3(6.5, 11.5, -172),   // 8: Finale panorama
 ];
 
 export const ZONE_LOOKAT_STOPS = [
-  new THREE.Vector3(0, 1.8, -2),       // 0: Hero Core
-  new THREE.Vector3(0.4, 1.8, -28),    // 1: Identity Pavilion
-  new THREE.Vector3(0, 2.6, -59),      // 2: Skill Constellation
-  new THREE.Vector3(0, 2.0, -88),      // 3: Tech Lab
-  new THREE.Vector3(0, 2.0, -122),     // 4: Project Hall
-  new THREE.Vector3(0, 1.8, -152),     // 5: Services Atelier
-  new THREE.Vector3(0, 2.1, -184),     // 6: Journey Causeway
-  new THREE.Vector3(0, 2.2, -214),     // 7: Citadel Center
-  new THREE.Vector3(0, 2.2, -110),     // 8: Wide view looking back across all zones
+  new THREE.Vector3(-1.9, 2.1, -1.5),   // 0
+  new THREE.Vector3(-2.3, 2.2, -28),    // 1
+  new THREE.Vector3(-2.1, 2.4, -58.5),  // 2
+  new THREE.Vector3(2.2, 2.2, -88),     // 3
+  new THREE.Vector3(-2.1, 2.1, -122),   // 4
+  new THREE.Vector3(-2.1, 2.2, -152),   // 5
+  new THREE.Vector3(0, 2.2, -184),      // 6
+  new THREE.Vector3(0, 2.5, -212),      // 7
+  new THREE.Vector3(0, 2.0, -115),      // 8
 ];
 
 export const cameraSpline = new THREE.CatmullRomCurve3(

@@ -5,19 +5,19 @@ import { worldMotion } from '../state/worldStore';
 
 interface WorldInfrastructureProps {
   particleCount: number;
-  monolithCount: number;
+  monolithCount?: number;
   reducedMotion: boolean;
 }
 
 const ZONE_HORIZON_COLORS = [
-  new THREE.Color('#2563eb'), // Zone 01 Hero - Electric Blue
-  new THREE.Color('#3b82f6'), // Zone 02 About - Cobalt Glow
-  new THREE.Color('#8b5cf6'), // Zone 03 Skills - Cosmic Violet
-  new THREE.Color('#0ea5e9'), // Zone 04 Tech Lab - Holographic Cyan
-  new THREE.Color('#3b82f6'), // Zone 05 Projects - Royal Blue
-  new THREE.Color('#a855f7'), // Zone 06 Services - Violet Atelier
-  new THREE.Color('#6366f1'), // Zone 07 Journey - Indigo Causeway
-  new THREE.Color('#7c3aed'), // Zone 08 Contact - Citadel Violet
+  new THREE.Color('#2563eb'),
+  new THREE.Color('#3b82f6'),
+  new THREE.Color('#6366f1'),
+  new THREE.Color('#0ea5e9'),
+  new THREE.Color('#2563eb'),
+  new THREE.Color('#7c3aed'),
+  new THREE.Color('#4f46e5'),
+  new THREE.Color('#6d28d9'),
 ];
 
 const SKY_VERTEX = /* glsl */ `
@@ -30,47 +30,40 @@ const SKY_VERTEX = /* glsl */ `
 
 const SKY_FRAGMENT = /* glsl */ `
   uniform vec3 uHorizonColor;
-  uniform float uZone;
   varying vec3 vLocalPos;
 
   void main() {
     vec3 dir = normalize(vLocalPos);
     float y = clamp(dir.y, -0.45, 1.0);
 
-    vec3 zenith = vec3(0.015, 0.022, 0.055);
-    vec3 midSky = vec3(0.045, 0.085, 0.21);
-    vec3 ground = vec3(0.02, 0.03, 0.075);
+    vec3 zenith = vec3(0.015, 0.024, 0.062);
+    vec3 midSky = vec3(0.042, 0.075, 0.175);
+    vec3 ground = vec3(0.018, 0.028, 0.065);
 
-    vec3 sky = mix(midSky, zenith, smoothstep(0.02, 0.72, y));
+    vec3 sky = mix(midSky, zenith, smoothstep(0.02, 0.68, y));
     sky = mix(ground, sky, smoothstep(-0.22, 0.04, y));
 
-    float horizonBand = exp(-abs(y - 0.03) * 6.5);
-    float auroraWave = 0.55 + 0.45 * sin(dir.x * 3.2 + dir.z * 2.1 + uZone * 0.6);
-    vec3 glow = uHorizonColor * horizonBand * (0.42 + 0.28 * auroraWave);
-
-    float upperHalo = exp(-pow((y - 0.24) * 3.8, 2.0)) * 0.22 * auroraWave;
-    vec3 finalCol = sky + glow + uHorizonColor * upperHalo;
+    float horizonBand = exp(-abs(y - 0.04) * 5.8);
+    vec3 finalCol = sky + uHorizonColor * horizonBand * 0.42;
 
     gl_FragColor = vec4(finalCol, 1.0);
   }
 `;
 
 /**
- * Shared cosmic universe backdrop, illuminated architectural skyline,
- * overhead corridor portal ribs, runway guide rails, and multi-hue starfield.
+ * Natural, ultra-lightweight 3D cosmic night landscape:
+ * - Smooth atmospheric twilight sky dome (1 draw call, adaptive horizon hue)
+ * - Organic rolling obsidian valley & mountain ridges (1 smooth mesh, zero blocky grids)
+ * - Distant serene moon sphere & horizon ring
+ * - Velvety radial-glow CanvasTexture starfield (no jagged pixel squares)
  */
 export const WorldInfrastructure: React.FC<WorldInfrastructureProps> = ({
   particleCount,
-  monolithCount,
   reducedMotion,
 }) => {
-  const monolithRef = useRef<THREE.InstancedMesh>(null);
-  const skylineTrimRef = useRef<THREE.InstancedMesh>(null);
-  const beaconRef = useRef<THREE.InstancedMesh>(null);
-  const ribTopRef = useRef<THREE.InstancedMesh>(null);
-  const ribSideRef = useRef<THREE.InstancedMesh>(null);
-  const centerDashRef = useRef<THREE.InstancedMesh>(null);
   const particlesRef = useRef<THREE.Points>(null);
+  const scratchA = useMemo(() => new THREE.Color(), []);
+  const scratchB = useMemo(() => new THREE.Color(), []);
 
   const skyMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
@@ -81,68 +74,62 @@ export const WorldInfrastructure: React.FC<WorldInfrastructureProps> = ({
       fog: false,
       uniforms: {
         uHorizonColor: { value: new THREE.Color('#2563eb') },
-        uZone: { value: 0 },
       },
     });
   }, []);
 
-  const scratchColorA = useMemo(() => new THREE.Color(), []);
-  const scratchColorB = useMemo(() => new THREE.Color(), []);
+  // Organic rolling mountain ridges flanking a smooth central valley
+  const terrainGeo = useMemo(() => {
+    const geo = new THREE.PlaneGeometry(150, 290, 56, 108);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
 
-  const monolithData = useMemo(() => {
-    const items: Array<{ x: number; y: number; z: number; sx: number; sy: number; sz: number; trimX: number }> = [];
-    for (let i = 0; i < monolithCount; i += 1) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const t = i / Math.max(1, monolithCount - 1);
-      const z = 14 - t * 250;
-      const lane = 12 + ((i * 5) % 18);
-      const h = 13 + ((i * 11) % 28);
-      const w = 1.8 + ((i * 3) % 3);
-      items.push({
-        x: side * lane,
-        y: h * 0.5 - 1.5,
-        z,
-        sx: w,
-        sy: h,
-        sz: w * 1.2,
-        trimX: side * (lane - w * 0.5 - 0.04),
-      });
-    }
-    return items;
-  }, [monolithCount]);
+    for (let i = 0; i < pos.count; i += 1) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const distFromCenter = Math.max(0, Math.abs(x) - 5.2);
+      const valleySlope = Math.min(1, distFromCenter / 18);
+      const ridgeProfile = valleySlope * valleySlope;
 
-  const beaconPositions = useMemo(() => {
-    const count = 48;
-    const pts: Array<[number, number, number]> = [];
-    for (let i = 0; i < count; i += 1) {
-      const z = 16 - i * 5.0;
-      pts.push([-3.65, 0.08, z], [3.65, 0.08, z]);
+      const waveA = Math.sin(x * 0.14 + z * 0.045) * 0.55 + 0.55;
+      const waveB = Math.cos(x * 0.27 - z * 0.08) * 0.35 + 0.35;
+      const elevation = (waveA * 7.5 + waveB * 4.5 + distFromCenter * 0.22) * ridgeProfile;
+
+      // Gentle ground depression right beside path transitioning naturally into hills
+      pos.setY(i, elevation - 0.18);
     }
-    return pts;
+
+    geo.computeVertexNormals();
+    return geo;
   }, []);
 
-  const ribZStops = useMemo(() => {
-    const stops: number[] = [];
-    for (let z = 6; z >= -222; z -= 14) {
-      stops.push(z);
+  // Soft circular bokeh sprite so stars look crisp & photographic, never square pixels
+  const starSprite = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.35, 'rgba(219, 234, 254, 0.85)');
+      grad.addColorStop(0.7, 'rgba(147, 197, 253, 0.22)');
+      grad.addColorStop(1, 'rgba(147, 197, 253, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 32, 32);
     }
-    return stops;
-  }, []);
-
-  const dashZStops = useMemo(() => {
-    const stops: number[] = [];
-    for (let z = 14; z >= -224; z -= 6) {
-      stops.push(z);
-    }
-    return stops;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
   }, []);
 
   const particleGeo = useMemo(() => {
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
+    const cIce = new THREE.Color('#e0f2fe');
     const cBlue = new THREE.Color('#93c5fd');
-    const cViolet = new THREE.Color('#c4b5fd');
-    const cCyan = new THREE.Color('#67e8f9');
+    const cViolet = new THREE.Color('#ddd6fe');
 
     for (let i = 0; i < particleCount; i += 1) {
       const i3 = i * 3;
@@ -153,15 +140,16 @@ export const WorldInfrastructure: React.FC<WorldInfrastructureProps> = ({
       const r2 = s2 - Math.floor(s2);
       const r3 = s3 - Math.floor(s3);
 
-      positions[i3] = (r1 - 0.5) * 46;
-      positions[i3 + 1] = r2 * 18 - 0.4;
-      positions[i3 + 2] = 24 - r3 * 265;
+      positions[i3] = (r1 - 0.5) * 56;
+      positions[i3 + 1] = 2.0 + r2 * 18;
+      positions[i3 + 2] = 18 - r3 * 270;
 
-      const palette = i % 5 === 0 ? cCyan : i % 2 === 0 ? cBlue : cViolet;
+      const palette = i % 4 === 0 ? cIce : i % 2 === 0 ? cBlue : cViolet;
       colors[i3] = palette.r;
       colors[i3 + 1] = palette.g;
       colors[i3 + 2] = palette.b;
     }
+
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -170,175 +158,78 @@ export const WorldInfrastructure: React.FC<WorldInfrastructureProps> = ({
 
   useEffect(() => {
     return () => {
+      terrainGeo.dispose();
       particleGeo.dispose();
+      starSprite?.dispose();
       skyMaterial.dispose();
     };
-  }, [particleGeo, skyMaterial]);
-
-  useEffect(() => {
-    const mesh = monolithRef.current;
-    const trims = skylineTrimRef.current;
-    if (!mesh || !trims) return;
-    const dummy = new THREE.Object3D();
-
-    monolithData.forEach((m, i) => {
-      dummy.position.set(m.x, m.y, m.z);
-      dummy.scale.set(m.sx, m.sy, m.sz);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(m.trimX, m.y * 0.92, m.z);
-      dummy.scale.set(0.08, m.sy * 0.85, 0.14);
-      dummy.updateMatrix();
-      trims.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    trims.instanceMatrix.needsUpdate = true;
-  }, [monolithData]);
-
-  useEffect(() => {
-    const mesh = beaconRef.current;
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    beaconPositions.forEach((pos, i) => {
-      dummy.position.set(pos[0], pos[1], pos[2]);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [beaconPositions]);
-
-  useEffect(() => {
-    const top = ribTopRef.current;
-    const side = ribSideRef.current;
-    if (!top || !side) return;
-    const dummy = new THREE.Object3D();
-
-    ribZStops.forEach((z, idx) => {
-      // Overhead luminous arch beam
-      dummy.position.set(0, 8.8, z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      top.setMatrixAt(idx, dummy.matrix);
-
-      // Left and right flanking portal columns
-      dummy.position.set(-7.2, 4.4, z);
-      dummy.rotation.set(0, 0, -0.08);
-      dummy.updateMatrix();
-      side.setMatrixAt(idx * 2, dummy.matrix);
-
-      dummy.position.set(7.2, 4.4, z);
-      dummy.rotation.set(0, 0, 0.08);
-      dummy.updateMatrix();
-      side.setMatrixAt(idx * 2 + 1, dummy.matrix);
-    });
-    top.instanceMatrix.needsUpdate = true;
-    side.instanceMatrix.needsUpdate = true;
-  }, [ribZStops]);
-
-  useEffect(() => {
-    const dashes = centerDashRef.current;
-    if (!dashes) return;
-    const dummy = new THREE.Object3D();
-    dashZStops.forEach((z, i) => {
-      dummy.position.set(0, 0.06, z);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      dashes.setMatrixAt(i, dummy.matrix);
-    });
-    dashes.instanceMatrix.needsUpdate = true;
-  }, [dashZStops]);
+  }, [particleGeo, skyMaterial, starSprite, terrainGeo]);
 
   useFrame((state) => {
     const cursor = THREE.MathUtils.clamp(worldMotion.zoneCursor, 0, ZONE_HORIZON_COLORS.length - 1);
     const idxA = Math.floor(cursor);
     const idxB = Math.min(ZONE_HORIZON_COLORS.length - 1, idxA + 1);
-    const frac = cursor - idxA;
-
-    scratchColorA.copy(ZONE_HORIZON_COLORS[idxA]);
-    scratchColorB.copy(ZONE_HORIZON_COLORS[idxB]);
-    skyMaterial.uniforms.uHorizonColor.value.lerpColors(scratchColorA, scratchColorB, frac);
-    skyMaterial.uniforms.uZone.value = cursor;
+    scratchA.copy(ZONE_HORIZON_COLORS[idxA]);
+    scratchB.copy(ZONE_HORIZON_COLORS[idxB]);
+    skyMaterial.uniforms.uHorizonColor.value.lerpColors(scratchA, scratchB, cursor - idxA);
 
     if (reducedMotion || !particlesRef.current) return;
-    const t = state.clock.elapsedTime;
-    particlesRef.current.position.y = Math.sin(t * 0.25) * 0.28;
-    particlesRef.current.rotation.z = Math.sin(t * 0.08) * 0.015;
+    particlesRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.25) * 0.25;
   });
 
   return (
     <group>
-      {/* Dynamic Cosmic Horizon & Aurora Sky Dome */}
+      {/* Seamless Cosmic Twilight Horizon Dome */}
       <mesh position={[0, 0, -105]} material={skyMaterial}>
         <sphereGeometry args={[320, 24, 16]} />
       </mesh>
 
-      {/* Continuous midnight obsidian ground plane */}
-      <mesh position={[0, -0.06, -105]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[140, 310, 1, 1]} />
-        <meshLambertMaterial color="#090f20" />
+      {/* Natural Sculpted Rolling Valley & Mountain Terrain */}
+      <mesh position={[0, 0, -105]} geometry={terrainGeo}>
+        <meshStandardMaterial color="#0f172a" roughness={0.68} metalness={0.22} />
       </mesh>
 
-      {/* Architectural horizon grid spanning the spatial corridor */}
-      <gridHelper args={[270, 54, '#3b82f6', '#162447']} position={[0, -0.02, -105]} />
-
-      {/* Central architectural spine causeway */}
-      <mesh position={[0, 0.01, -105]}>
-        <boxGeometry args={[7.4, 0.08, 280]} />
-        <meshLambertMaterial color="#131f3a" />
+      {/* Sleek Serene Valley Pathway (no harsh grids or boxy rails) */}
+      <mesh position={[0, -0.14, -105]}>
+        <boxGeometry args={[5.4, 0.04, 275]} />
+        <meshLambertMaterial color="#0b1224" />
+      </mesh>
+      <mesh position={[-2.75, -0.11, -105]}>
+        <boxGeometry args={[0.04, 0.02, 275]} />
+        <meshBasicMaterial color="#3b82f6" transparent opacity={0.42} />
+      </mesh>
+      <mesh position={[2.75, -0.11, -105]}>
+        <boxGeometry args={[0.04, 0.02, 275]} />
+        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.42} />
       </mesh>
 
-      {/* Pure emissive electric-blue & violet spine guide rails */}
-      <mesh position={[-3.68, 0.08, -105]}>
-        <boxGeometry args={[0.07, 0.06, 280]} />
-        <meshBasicMaterial color="#60a5fa" />
-      </mesh>
-      <mesh position={[3.68, 0.08, -105]}>
-        <boxGeometry args={[0.07, 0.06, 280]} />
-        <meshBasicMaterial color="#a78bfa" />
-      </mesh>
+      {/* Distant Celestial Moon & Horizon Orbital Halo */}
+      <group position={[18, 22, -268]}>
+        <mesh>
+          <sphereGeometry args={[8.5, 28, 24]} />
+          <meshStandardMaterial
+            color="#dbeafe"
+            emissive="#1e40af"
+            emissiveIntensity={0.45}
+            roughness={0.55}
+            fog={false}
+          />
+        </mesh>
+        <mesh rotation={[Math.PI / 2.7, 0.25, 0]}>
+          <torusGeometry args={[14.5, 0.09, 10, 48]} />
+          <meshBasicMaterial color="#60a5fa" transparent opacity={0.35} fog={false} />
+        </mesh>
+      </group>
 
-      {/* Illuminated center runway chevron dashes */}
-      <instancedMesh ref={centerDashRef} args={[undefined, undefined, dashZStops.length]}>
-        <boxGeometry args={[0.14, 0.03, 1.4]} />
-        <meshBasicMaterial color="#38bdf8" transparent opacity={0.6} />
-      </instancedMesh>
-
-      {/* Instanced rail beacons */}
-      <instancedMesh ref={beaconRef} args={[undefined, undefined, beaconPositions.length]}>
-        <boxGeometry args={[0.18, 0.12, 0.56]} />
-        <meshBasicMaterial color="#93c5fd" />
-      </instancedMesh>
-
-      {/* Floating Corridor Portal Ribs spanning the universe */}
-      <instancedMesh ref={ribTopRef} args={[undefined, undefined, ribZStops.length]}>
-        <boxGeometry args={[13.6, 0.14, 0.22]} />
-        <meshBasicMaterial color="#3b82f6" transparent opacity={0.38} />
-      </instancedMesh>
-      <instancedMesh ref={ribSideRef} args={[undefined, undefined, ribZStops.length * 2]}>
-        <boxGeometry args={[0.18, 8.8, 0.26]} />
-        <meshLambertMaterial color="#1e2d52" emissive="#1d4ed8" emissiveIntensity={0.22} />
-      </instancedMesh>
-
-      {/* Distant illuminated architectural skyline monoliths + vertical light trims */}
-      <instancedMesh ref={monolithRef} args={[undefined, undefined, monolithData.length]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshLambertMaterial color="#162242" emissive="#1e3a8a" emissiveIntensity={0.35} />
-      </instancedMesh>
-      <instancedMesh ref={skylineTrimRef} args={[undefined, undefined, monolithData.length]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color="#60a5fa" transparent opacity={0.55} />
-      </instancedMesh>
-
-      {/* Multi-hue depth stardust & energy motes */}
+      {/* Soft Bokeh Starfield */}
       <points ref={particlesRef} geometry={particleGeo}>
         <pointsMaterial
+          map={starSprite}
           vertexColors
-          size={0.18}
+          size={0.48}
           transparent
-          opacity={0.86}
+          opacity={0.9}
+          alphaTest={0.01}
           sizeAttenuation
           depthWrite={false}
         />
