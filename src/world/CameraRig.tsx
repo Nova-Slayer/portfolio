@@ -74,6 +74,8 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
     if (reducedMotion) {
       camera.position.copy(desiredPos.current);
       currentLook.current.copy(desiredLook.current);
+      camera.lookAt(currentLook.current);
+      camera.rotation.z = 0;
     } else {
       camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredPos.current.x, 7, dt);
       camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredPos.current.y, 7, dt);
@@ -82,9 +84,26 @@ export const CameraRig: React.FC<CameraRigProps> = ({ isMobile, reducedMotion })
       currentLook.current.x = THREE.MathUtils.damp(currentLook.current.x, desiredLook.current.x, 7, dt);
       currentLook.current.y = THREE.MathUtils.damp(currentLook.current.y, desiredLook.current.y, 7, dt);
       currentLook.current.z = THREE.MathUtils.damp(currentLook.current.z, desiredLook.current.z, 7, dt);
-    }
 
-    camera.lookAt(currentLook.current);
+      camera.lookAt(currentLook.current);
+
+      // Dynamic velocity FOV & subtle banking roll while traveling along the spine
+      const cam = camera as THREE.PerspectiveCamera;
+      const baseFov = isMobile ? 50 : 38;
+      const travelSpeed = Math.min(1, Math.abs(targetU - smoothedCursor.current) * 18);
+      const targetFov = baseFov + travelSpeed * 4.5;
+      if (Math.abs(cam.fov - targetFov) > 0.02) {
+        cam.fov = THREE.MathUtils.damp(cam.fov, targetFov, 6, dt);
+        cam.updateProjectionMatrix();
+      }
+      const targetRoll = -worldMotion.pointerX * 0.014 + (targetU - smoothedCursor.current) * 0.16;
+      camera.rotation.z = THREE.MathUtils.damp(
+        camera.rotation.z,
+        THREE.MathUtils.clamp(targetRoll, -0.032, 0.032),
+        6,
+        dt
+      );
+    }
   });
 
   return null;

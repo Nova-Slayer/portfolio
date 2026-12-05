@@ -155,6 +155,7 @@ export function App() {
           }
           activeService={activeService}
           onSelectService={setActiveService}
+          heroReady={!preloaderVisible}
           reducedMotion={capabilities.prefersReducedMotion}
         />
       </main>
