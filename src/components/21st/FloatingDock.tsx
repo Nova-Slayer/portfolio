@@ -7,16 +7,26 @@ import { cn } from '../../lib/utils';
 
 interface FloatingDockProps {
   activeZone: number;
+  entered?: boolean;
+  settled?: boolean;
 }
 
 /**
  * Minimal section navigation rail syncing user jumps directly to scroll chapters.
  */
-export const FloatingDock: React.FC<FloatingDockProps> = ({ activeZone }) => {
+export const FloatingDock: React.FC<FloatingDockProps> = ({
+  activeZone,
+  entered = true,
+  settled = true,
+}) => {
   return (
     <nav
       aria-label="Portfolio section rail"
-      className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-3 sm:flex"
+      data-chrome-stage={!settled && entered ? 'entering' : 'settled'}
+      className={cn(
+        'chrome-dock-enter pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-3 sm:flex',
+        !entered && !settled ? 'opacity-0' : 'opacity-100'
+      )}
     >
       <div className="chrome-surface pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5">
         {WORLD_ZONES.map((zone, idx) => {

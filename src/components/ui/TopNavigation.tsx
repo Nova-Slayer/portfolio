@@ -12,6 +12,8 @@ interface TopNavigationProps {
   lite2D: boolean;
   webglAvailable: boolean;
   onToggleLite2D: () => void;
+  entered?: boolean;
+  settled?: boolean;
 }
 
 const NAV_ITEMS = [
@@ -29,6 +31,8 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   lite2D,
   webglAvailable,
   onToggleLite2D,
+  entered = true,
+  settled = true,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -60,7 +64,14 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   };
 
   return (
-    <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#030305]/80">
+    <header
+      ref={headerRef}
+      data-chrome-stage={!settled && entered ? 'entering' : 'settled'}
+      className={cn(
+        'chrome-nav-enter pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#030305]/80',
+        !entered && !settled ? 'opacity-0' : 'opacity-100'
+      )}
+    >
       <div className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
         <button
           type="button"

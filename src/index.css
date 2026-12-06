@@ -168,73 +168,120 @@
   }
 }
 
+@keyframes swissEditorialWord {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 112%, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes swissSpringPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .swiss-panel-enter {
   @media (prefers-reduced-motion: no-preference) {
     animation: swissPanelEnter 240ms var(--ease-fluid) both;
   }
 }
 
-.hero-mask-rise {
-  @media (prefers-reduced-motion: no-preference) {
-    opacity: 0;
-    transform: translate3d(0, 105%, 0);
+@keyframes navGlideDown {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, -16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
-[data-hero-ready="true"] .hero-mask-rise {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissMaskRise 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+@keyframes dockGlideUp {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
-.hero-fade-slide {
+.hero-mask-rise,
+.hero-fade-slide,
+.hero-spring-cta,
+.hero-rule-draw {
+  opacity: 1;
+}
+
+[data-hero-stage="entering"] .hero-mask-rise {
   @media (prefers-reduced-motion: no-preference) {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    animation: swissEditorialWord 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
   }
 }
 
-[data-hero-ready="true"] .hero-fade-slide {
+[data-hero-stage="entering"] .hero-fade-slide {
   @media (prefers-reduced-motion: no-preference) {
-    animation: swissFadeSlide 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+    animation: swissFadeSlide 740ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+  }
+}
+
+[data-hero-stage="entering"] .hero-spring-cta {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swissSpringPop 760ms var(--ease-spring) var(--delay, 0ms) both;
+  }
+}
+
+[data-hero-stage="entering"] .hero-rule-draw {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swissLineGrow 720ms var(--ease-fluid) var(--delay, 0ms) both;
+  }
+}
+
+[data-chrome-stage="entering"].chrome-nav-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: navGlideDown 720ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  }
+}
+
+[data-chrome-stage="entering"].chrome-dock-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: dockGlideUp 760ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
   }
 }
 
 .preloader-line {
   @media (prefers-reduced-motion: no-preference) {
-    animation: swissLineGrow 560ms var(--ease-fluid) both;
+    animation: swissLineGrow 620ms var(--ease-fluid) both;
   }
 }
 
-.preloader-curtain {
-  transition: transform 720ms cubic-bezier(0.76, 0, 0.24, 1);
+.preloader-word {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swissEditorialWord 740ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+  }
+}
+
+.preloader-blade {
+  transition-property: transform;
+  transition-duration: 760ms;
+  transition-timing-function: cubic-bezier(0.83, 0, 0.17, 1);
+  transition-delay: var(--blade-delay, 0ms);
 }
 
 .preloader-core {
-  transition: opacity 220ms ease-out, transform 240ms ease-out;
-}
-
-/* Native compositor top scroll progress beam (modern-web-guidance) */
-@keyframes scrollProgressGrow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.top-scroll-runner {
-  transform-origin: 0 50%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .top-scroll-runner {
-      animation: scrollProgressGrow auto linear;
-      animation-timeline: scroll(root);
-    }
-  }
+  transition: opacity 260ms ease-out, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Orbital SVG continuous gentle spin & active node pulse */
@@ -441,18 +488,22 @@ dialog.exhibition-dialog[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-/* Hide scrollbars cleanly while keeping native wheel/touch/keyboard scroll active */
+/* Hide all native scrollbars cleanly while keeping native wheel/touch/keyboard scroll active */
+:root,
 html,
 body,
 * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 *::-webkit-scrollbar,
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb,
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }

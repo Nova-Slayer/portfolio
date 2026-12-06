@@ -23,6 +23,7 @@ export function App() {
   const [contextLost, setContextLost] = useState(false);
   const [worldReady, setWorldReady] = useState(false);
   const [preloaderVisible, setPreloaderVisible] = useState(true);
+  const [entranceSettled, setEntranceSettled] = useState(false);
 
   const [activeZone, setActiveZone] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(false);
@@ -51,7 +52,14 @@ export function App() {
 
   useEffect(() => {
     worldMotion.entered = !preloaderVisible;
-  }, [preloaderVisible]);
+    if (preloaderVisible) {
+      setEntranceSettled(false);
+      return;
+    }
+    const settleDelay = capabilities.prefersReducedMotion ? 100 : 1450;
+    const t = window.setTimeout(() => setEntranceSettled(true), settleDelay);
+    return () => window.clearTimeout(t);
+  }, [capabilities.prefersReducedMotion, preloaderVisible]);
 
   useEffect(() => {
     const minDelay = capabilities.prefersReducedMotion ? 100 : 880;
@@ -105,7 +113,7 @@ export function App() {
         enabled={capabilities.isFinePointer && !capabilities.prefersReducedMotion}
       />
 
-      <ScrollProgressBar activeZone={activeZone} />
+      <ScrollProgressBar activeZone={activeZone} entered={!preloaderVisible} settled={entranceSettled} />
 
       <TopNavigation
         activeZone={activeZone}
@@ -114,6 +122,8 @@ export function App() {
         lite2D={lite2D}
         webglAvailable={capabilities.webglAvailable && !contextLost}
         onToggleLite2D={handleToggleLite2D}
+        entered={!preloaderVisible}
+        settled={entranceSettled}
       />
 
       {use3D ? (
@@ -133,13 +143,14 @@ export function App() {
           onZoneChange={setActiveZone}
           onInspectProject={handleInspectProject}
           heroReady={!preloaderVisible}
+          heroSettled={entranceSettled}
           reducedMotion={capabilities.prefersReducedMotion}
           webglAvailable={use3D}
           modalOpen={Boolean(inspectedProject)}
         />
       </main>
 
-      <FloatingDock activeZone={activeZone} />
+      <FloatingDock activeZone={activeZone} entered={!preloaderVisible} settled={entranceSettled} />
 
         <ProjectInspectorModal
           project={inspectedProject}

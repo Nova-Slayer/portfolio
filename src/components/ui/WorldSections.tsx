@@ -17,6 +17,7 @@ interface WorldSectionsProps {
   onZoneChange: (zoneIndex: number) => void;
   onInspectProject: (project: ProjectItem) => void;
   heroReady: boolean;
+  heroSettled: boolean;
   reducedMotion: boolean;
   webglAvailable: boolean;
   modalOpen: boolean;
@@ -26,6 +27,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
   onZoneChange,
   onInspectProject,
   heroReady,
+  heroSettled,
   reducedMotion,
   webglAvailable,
   modalOpen,
@@ -38,10 +40,6 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
     if (!root) return;
 
     const ctx = gsap.context(() => {
-      const supportsNativeScrollTimeline =
-        typeof CSS !== 'undefined' && CSS.supports?.('(animation-timeline: scroll())');
-      const topRunner = document.querySelector<HTMLElement>('[data-top-scroll-runner]');
-
       // Master ScrollTrigger driving existing 3D background trajectory & zone tracking
       ScrollTrigger.create({
         trigger: root,
@@ -53,10 +51,6 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
           worldMotion.progress = self.progress;
           const targetVel = Math.max(-2.5, Math.min(2.5, self.getVelocity() / 1600));
           worldMotion.velocity += (targetVel - worldMotion.velocity) * 0.25;
-
-          if (!reducedMotion && !supportsNativeScrollTimeline && topRunner) {
-            topRunner.style.transform = `scaleX(${self.progress})`;
-          }
 
           let nextZone = WORLD_ZONES.length - 1;
           for (let i = 0; i < WORLD_ZONES.length; i += 1) {
@@ -117,7 +111,6 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
           gsap.set(items, { y: 0, opacity: 1 });
         });
         if (timelineSpine) gsap.set(timelineSpine, { scaleY: 1 });
-        if (topRunner) gsap.set(topRunner, { scaleX: 1 });
         return;
       }
 
@@ -407,7 +400,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
 
   return (
     <div ref={rootRef} className="relative w-full">
-      <HeroSection heroReady={heroReady} reducedMotion={reducedMotion} />
+      <HeroSection heroReady={heroReady} heroSettled={heroSettled} reducedMotion={reducedMotion} />
       <AboutSection />
       <SkillsSection />
       <ProjectsSection

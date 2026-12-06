@@ -6,8 +6,16 @@ interface PreloaderProps {
   reducedMotion: boolean;
 }
 
+const BLADES = [
+  { left: '0%', dir: '-translate-y-full', delay: '0ms', showBorder: true },
+  { left: '25%', dir: 'translate-y-full', delay: '55ms', showBorder: true },
+  { left: '50%', dir: '-translate-y-full', delay: '110ms', showBorder: true },
+  { left: '75%', dir: 'translate-y-full', delay: '165ms', showBorder: false },
+];
+
 /**
- * Deterministically unmounting Swiss split-curtain entrance on the CSS compositor.
+ * 4-blade alternating architectural shutter entrance with masked monogram choreography.
+ * Runs cleanly on the CSS compositor and unmounts deterministically.
  */
 export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) => {
   const [percent, setPercent] = useState(0);
@@ -21,7 +29,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
     }
 
     const start = performance.now();
-    const duration = 820;
+    const duration = 840;
     let timer = 0;
 
     const tick = () => {
@@ -30,7 +38,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
       const eased = 1 - Math.pow(1 - t, 3);
       setPercent(Math.min(100, Math.round(eased * 100)));
       if (t < 1 && visible) {
-        timer = window.setTimeout(tick, 32);
+        timer = window.setTimeout(tick, 28);
       }
     };
 
@@ -48,7 +56,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
     }
 
     setExiting(true);
-    const delayMs = reducedMotion ? 120 : 780;
+    const delayMs = reducedMotion ? 120 : 1020;
     const unmountTimer = window.setTimeout(() => {
       setMounted(false);
     }, delayMs);
@@ -70,43 +78,79 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
         reducedMotion && exiting ? 'opacity-0 transition-opacity duration-150' : ''
       )}
     >
-      <div
-        className={cn(
-          'preloader-curtain pointer-events-none absolute inset-x-0 top-0 h-1/2 border-b border-white/10 bg-[#030305]',
-          exiting && !reducedMotion ? '-translate-y-full' : 'translate-y-0'
-        )}
-      />
+      {/* 4 Staggered Architectural Blades */}
+      {BLADES.map((blade, idx) => (
+        <div
+          key={idx}
+          style={{ left: blade.left, '--blade-delay': blade.delay } as React.CSSProperties}
+          className={cn(
+            'preloader-blade pointer-events-none absolute inset-y-0 w-[calc(25%+1px)] bg-[#030305]',
+            blade.showBorder && 'border-r border-white/[0.06]',
+            exiting && !reducedMotion ? blade.dir : 'translate-y-0'
+          )}
+        />
+      ))}
 
+      {/* Subtle studio ambient radial center glow behind monogram */}
       <div
+        aria-hidden="true"
         className={cn(
-          'preloader-curtain pointer-events-none absolute inset-x-0 bottom-0 h-1/2 border-t border-white/10 bg-[#030305]',
-          exiting && !reducedMotion ? 'translate-y-full' : 'translate-y-0'
+          'preloader-core pointer-events-none absolute inset-0 flex items-center justify-center',
+          exiting ? 'opacity-0' : 'opacity-100'
         )}
-      />
+      >
+        <div
+          className="h-72 w-72 rounded-full opacity-60 sm:h-96 sm:w-96"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(155,180,255,0.09) 0%, rgba(255,255,255,0.03) 38%, transparent 72%)',
+          }}
+        />
+      </div>
 
+      {/* Monogram Centerpiece Stage */}
       <div
         className={cn(
           'preloader-core relative z-10 flex h-full flex-col items-center justify-center px-6 text-center',
-          exiting ? 'scale-[0.97] opacity-0' : 'scale-100 opacity-100'
+          exiting ? '-translate-y-3 scale-[0.96] opacity-0' : 'translate-y-0 scale-100 opacity-100'
         )}
       >
-        <div className="preloader-line mb-6 h-px w-48 origin-left bg-gradient-to-r from-zinc-200/80 via-zinc-400/40 to-transparent sm:w-64" />
+        <div className="preloader-line mb-7 h-px w-52 origin-center bg-gradient-to-r from-transparent via-zinc-300/65 to-transparent sm:w-72" />
 
-        <div className="overflow-hidden">
-          <h2 className="font-display text-3xl font-bold tracking-[0.2em] text-zinc-100 uppercase sm:text-5xl">
-            NOVA SLAYER
-          </h2>
-        </div>
+        <h2 className="flex items-center justify-center gap-3 font-display text-3xl font-bold tracking-[0.22em] text-zinc-100 uppercase sm:gap-4 sm:text-5xl">
+          <span className="inline-block overflow-hidden">
+            <span
+              style={{ '--delay': '40ms' } as React.CSSProperties}
+              className="preloader-word inline-block"
+            >
+              NOVA
+            </span>
+          </span>
+          <span className="inline-block overflow-hidden">
+            <span
+              style={{ '--delay': '120ms' } as React.CSSProperties}
+              className="preloader-word chrome-shimmer-text inline-block"
+            >
+              SLAYER
+            </span>
+          </span>
+        </h2>
 
-        <div className="mt-4 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.22em] text-zinc-500 uppercase">
+        <div className="mt-4 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.22em] text-zinc-400 uppercase">
           <span>Chandan Kumar</span>
-          <span>—</span>
-          <span className="tabular-nums text-zinc-300">
+          <span className="text-zinc-600">—</span>
+          <span className="tabular-nums text-zinc-200">
             {String(percent).padStart(2, '0')}%
           </span>
         </div>
 
-        <div className="preloader-line mt-6 h-px w-48 origin-right bg-gradient-to-l from-zinc-300/60 via-zinc-500/30 to-transparent sm:w-64" />
+        {/* Fine center fill trace inside preloader only */}
+        <div className="mt-6 h-px w-40 overflow-hidden bg-white/10 sm:w-52">
+          <div
+            style={{ transform: `scaleX(${Math.max(0.04, percent / 100)})` }}
+            className="h-full w-full origin-left bg-gradient-to-r from-zinc-400 via-[#9bb4ff] to-white transition-transform duration-100 ease-out"
+          />
+        </div>
       </div>
     </div>
   );
