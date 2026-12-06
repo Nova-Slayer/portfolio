@@ -34,11 +34,14 @@ export interface TechNode {
   shape: 'monolith' | 'blade' | 'pillar' | 'pyramid' | 'diamond' | 'ring';
 }
 
+export type ProjectGroup = 'utilities' | 'security' | 'web';
+
 export interface ProjectItem {
   id: string;
   index: string;
   name: string;
   category: string;
+  group: ProjectGroup;
   status: string;
   description: string;
   details: string;
@@ -312,6 +315,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '01',
     name: 'DevPocket',
     category: 'Offline Developer Utility Suite',
+    group: 'utilities',
     status: 'Public Repository',
     description:
       'An offline-first toolkit bringing 150 developer utilities into one responsive browser workspace, with an Android release too.',
@@ -328,6 +332,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '02',
     name: 'CyberLab',
     category: 'Client-Side Security Toolkit',
+    group: 'security',
     status: 'Public Repository',
     description:
       'A browser-based security toolkit for hashing, JWT inspection, encoding and network calculations.',
@@ -344,6 +349,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '03',
     name: 'Portfolio',
     category: 'Interactive Web Architecture',
+    group: 'web',
     status: 'Live',
     description:
       'A personal home on the web for collecting experiments, projects and the progress behind them.',
@@ -361,6 +367,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '04',
     name: 'Discord Bot Store',
     category: 'Bot Discovery Platform',
+    group: 'web',
     status: 'Public Repository',
     description:
       'A discovery platform for Discord bots, focused on clean frontend architecture and user experience.',

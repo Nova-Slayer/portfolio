@@ -398,6 +398,10 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
     };
   }, [onZoneChange, reducedMotion]);
 
+  const handleLayoutChange = () => {
+    ScrollTrigger.refresh();
+  };
+
   return (
     <div ref={rootRef} className="relative w-full">
       <HeroSection heroReady={heroReady} heroSettled={heroSettled} reducedMotion={reducedMotion} />
@@ -405,12 +409,13 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       <SkillsSection />
       <ProjectsSection
         onInspectProject={onInspectProject}
+        onLayoutChange={handleLayoutChange}
         webglAvailable={webglAvailable}
         reducedMotion={reducedMotion}
         modalOpen={modalOpen}
       />
       <JourneySection />
-      <ContactSection />
+      <ContactSection onLayoutChange={handleLayoutChange} />
     </div>
   );
 };

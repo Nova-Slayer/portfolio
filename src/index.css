@@ -376,6 +376,96 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+/* Modern Obsidian Studio Bento card + pointer-tracked metallic spotlight sheen */
+@property --spot-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.obsidian-bento {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --spot-opacity: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(
+    165deg,
+    rgba(16, 17, 24, 0.86) 0%,
+    rgba(9, 10, 14, 0.9) 55%,
+    rgba(5, 5, 8, 0.94) 100%
+  );
+  transition:
+    transform 380ms var(--ease-fluid),
+    border-color 280ms ease-out,
+    --spot-opacity 280ms ease-out;
+}
+
+.obsidian-bento:hover {
+  --spot-opacity: 1;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.obsidian-bento[data-active='true'] {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.obsidian-bento[data-tilt='true']:hover {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translate3d(0, -2px, 0);
+}
+
+.obsidian-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(244, 244, 245, 0.085),
+    rgba(155, 180, 255, 0.04) 42%,
+    transparent 74%
+  );
+  transition: opacity 280ms ease-out;
+}
+
+.obsidian-border-glow {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.42),
+    rgba(155, 180, 255, 0.18) 45%,
+    transparent 75%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 280ms ease-out;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .obsidian-bento[data-tilt='true']:hover {
+    transform: none;
+  }
+  .obsidian-spotlight,
+  .obsidian-border-glow {
+    display: none;
+  }
+}
+
 /* Restraint brushed-silver typographic accent */
 .chrome-shimmer-text {
   background: linear-gradient(

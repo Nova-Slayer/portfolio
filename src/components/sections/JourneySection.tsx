@@ -1,5 +1,6 @@
 import React from 'react';
 import { JOURNEY_STEPS } from '../../data/portfolioData';
+import { ObsidianBentoCard } from '../ui/ObsidianBentoCard';
 
 export const JourneySection: React.FC = () => {
   return (
@@ -36,7 +37,7 @@ export const JourneySection: React.FC = () => {
           </p>
         </div>
 
-        {/* Vertical Timeline Spine + Milestones */}
+        {/* Vertical Timeline Spine + Bento Milestone Cards */}
         <div
           id="journey-timeline"
           className="pointer-events-auto relative mt-14 pl-8 sm:pl-14"
@@ -61,45 +62,47 @@ export const JourneySection: React.FC = () => {
             className="absolute top-2 left-[0.42rem] h-2.5 w-2.5 rounded-full bg-zinc-100 shadow-[0_0_12px_rgba(255,255,255,0.65)] sm:left-[0.78rem]"
           />
 
-          <ol data-stagger-group className="space-y-12 sm:space-y-16">
+          <ol data-stagger-group className="space-y-6 sm:space-y-8">
             {JOURNEY_STEPS.map((step, idx) => (
               <li
                 key={step.id}
                 data-stagger-item
-                className="row-hairline-sweep group relative rounded-xl border-b border-white/8 bg-[#030305]/55 pb-8 pr-2 transition-colors duration-200 hover:border-white/18 sm:pb-10"
+                className="relative"
               >
                 <span
                   data-journey-dot
                   aria-hidden="true"
-                  className="absolute top-1.5 -left-[1.68rem] flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white/60 bg-[#030305] sm:-left-[2.95rem]"
+                  className="absolute top-6 -left-[1.68rem] z-10 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white/60 bg-[#030305] sm:-left-[2.95rem]"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-zinc-100" />
                 </span>
 
-                <div className="grid gap-3 sm:grid-cols-12 sm:items-baseline sm:gap-6">
-                  <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
-                      {step.phase}
-                    </span>
-                    {step.highlight && (
-                      <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9bb4ff]">
-                        {step.highlight}
+                <ObsidianBentoCard className="p-5 sm:p-6">
+                  <div className="grid gap-3 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+                    <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                        {step.phase}
                       </span>
-                    )}
-                    <span className="hidden font-mono text-[10px] text-zinc-600 sm:inline">
-                      / 0{idx + 1}
-                    </span>
-                  </div>
+                      {step.highlight && (
+                        <span className="rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9bb4ff]">
+                          {step.highlight}
+                        </span>
+                      )}
+                      <span className="hidden font-mono text-[10px] text-zinc-600 sm:inline">
+                        / 0{idx + 1}
+                      </span>
+                    </div>
 
-                  <div className="transition-transform duration-300 ease-out group-hover:translate-x-1 sm:col-span-8">
-                    <h3 className="font-display text-xl font-semibold tracking-tight text-zinc-100 sm:text-2xl">
-                      {step.title}
-                    </h3>
-                    <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-400">
-                      {step.description}
-                    </p>
+                    <div className="sm:col-span-8">
+                      <h3 className="font-display text-xl font-semibold tracking-tight text-zinc-100 sm:text-2xl">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+                        {step.description}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                </ObsidianBentoCard>
               </li>
             ))}
           </ol>
