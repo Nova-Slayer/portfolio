@@ -58,7 +58,7 @@ export const JourneySection: React.FC = () => {
           <div
             data-timeline-thumb
             aria-hidden="true"
-            className="absolute top-2 left-[0.42rem] h-2 w-2 rounded-full bg-zinc-100 shadow-[0_0_12px_rgba(255,255,255,0.65)] sm:left-[0.8rem]"
+            className="absolute top-2 left-[0.42rem] h-2.5 w-2.5 rounded-full bg-zinc-100 shadow-[0_0_12px_rgba(255,255,255,0.65)] sm:left-[0.78rem]"
           />
 
           <ol data-stagger-group className="space-y-12 sm:space-y-16">
@@ -66,13 +66,14 @@ export const JourneySection: React.FC = () => {
               <li
                 key={step.id}
                 data-stagger-item
-                className="relative rounded-xl border-b border-white/8 bg-[#030305]/55 pb-8 pr-2 transition-colors duration-200 hover:border-white/15 sm:pb-10"
+                className="row-hairline-sweep group relative rounded-xl border-b border-white/8 bg-[#030305]/55 pb-8 pr-2 transition-colors duration-200 hover:border-white/18 sm:pb-10"
               >
                 <span
+                  data-journey-dot
                   aria-hidden="true"
-                  className="absolute top-1.5 -left-[1.68rem] flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white/55 bg-[#030305] sm:-left-[2.95rem]"
+                  className="absolute top-1.5 -left-[1.68rem] flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white/60 bg-[#030305] sm:-left-[2.95rem]"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-200" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-100" />
                 </span>
 
                 <div className="grid gap-3 sm:grid-cols-12 sm:items-baseline sm:gap-6">
@@ -90,7 +91,7 @@ export const JourneySection: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="sm:col-span-8">
+                  <div className="transition-transform duration-300 ease-out group-hover:translate-x-1 sm:col-span-8">
                     <h3 className="font-display text-xl font-semibold tracking-tight text-zinc-100 sm:text-2xl">
                       {step.title}
                     </h3>

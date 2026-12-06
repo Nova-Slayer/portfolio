@@ -98,12 +98,13 @@ export const SkillsSection: React.FC = () => {
           {/* Interactive Dial + Index Selector */}
           <div className="pointer-events-auto mt-12 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left Index List */}
-            <div
-              data-stagger-group
-              className="space-y-1 lg:col-span-5"
-              role="tablist"
-              aria-label="Core skill nodes"
-            >
+            <div data-slide-left className="lg:col-span-5">
+              <div
+                data-stagger-group
+                className="space-y-1"
+                role="tablist"
+                aria-label="Core skill nodes"
+              >
               {SKILL_NODES.map((skill, idx) => {
                 const isSelected = selectedSkill.id === skill.id;
                 const isConnected = selectedSkill.connections.includes(skill.id);
@@ -111,6 +112,7 @@ export const SkillsSection: React.FC = () => {
                   <button
                     key={skill.id}
                     data-stagger-item
+                    data-active={isSelected ? 'true' : undefined}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
@@ -123,8 +125,8 @@ export const SkillsSection: React.FC = () => {
                       worldMotion.hoveredSkillId = null;
                     }}
                     className={cn(
-                      'fluid-interactive group flex w-full items-center justify-between border-b border-white/10 py-4 text-left',
-                      isSelected ? 'text-white' : 'text-zinc-400 hover:translate-x-1 hover:text-zinc-100'
+                      'row-hairline-sweep fluid-interactive group flex w-full items-center justify-between border-b border-white/10 py-4 text-left',
+                      isSelected ? 'text-white' : 'text-zinc-400 hover:translate-x-1.5 hover:text-zinc-100'
                     )}
                   >
                     <div className="flex items-center gap-4">
@@ -169,15 +171,17 @@ export const SkillsSection: React.FC = () => {
                   </button>
                 );
               })}
+              </div>
             </div>
 
-            {/* Right Interactive Constellation & Radial Gauge */}
-            <div
-              data-reveal
-              role="tabpanel"
-              aria-label={`${selectedSkill.name} details`}
-              className="grid gap-8 rounded-xl border border-white/10 bg-[#07070b]/82 p-6 sm:grid-cols-12 sm:items-center sm:p-8 lg:col-span-7"
-            >
+            {/* Right Interactive Constellation & Radial Gauge with scrubbed depth */}
+            <div data-scroll-scale className="lg:col-span-7">
+              <div
+                data-clip-reveal
+                role="tabpanel"
+                aria-label={`${selectedSkill.name} details`}
+                className="grid gap-8 rounded-xl border border-white/10 bg-[#07070b]/82 p-6 sm:grid-cols-12 sm:items-center sm:p-8"
+              >
               {/* Custom Interactive SVG Orbital Dial */}
               <div className="flex flex-col items-center justify-center sm:col-span-5">
                 <svg
@@ -198,8 +202,9 @@ export const SkillsSection: React.FC = () => {
                     cy="90"
                     r="72"
                     fill="none"
-                    stroke="rgba(255,255,255,0.08)"
+                    stroke="rgba(255,255,255,0.09)"
                     strokeDasharray="2 4"
+                    className="orbital-slow-spin"
                   />
                   <circle
                     cx="90"
@@ -256,6 +261,17 @@ export const SkillsSection: React.FC = () => {
                         onClick={() => handleSelectSkill(node)}
                         className="cursor-pointer"
                       >
+                        {active && (
+                          <circle
+                            cx={pos.x}
+                            cy={pos.y}
+                            r="9"
+                            fill="none"
+                            stroke="rgba(255,255,255,0.45)"
+                            strokeWidth="1.25"
+                            className="orbital-node-halo"
+                          />
+                        )}
                         <circle
                           cx={pos.x}
                           cy={pos.y}
@@ -334,7 +350,7 @@ export const SkillsSection: React.FC = () => {
                           key={connId}
                           type="button"
                           onClick={() => handleSelectSkill(target)}
-                          className="fluid-interactive rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300 hover:border-white/40 hover:text-white"
+                          className="fluid-interactive rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300 hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
                         >
                           ↔ {target.name}
                         </button>
@@ -343,6 +359,7 @@ export const SkillsSection: React.FC = () => {
                   </div>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         </div>
@@ -361,21 +378,24 @@ export const SkillsSection: React.FC = () => {
                 <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
                   Tools &amp; Platforms
                 </div>
-                <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-                  Workflow essentials
-                </h3>
+                <div className="mt-2 overflow-hidden">
+                  <h3 data-line-reveal className="font-display text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
+                    Workflow essentials
+                  </h3>
+                </div>
               </div>
-              <div className="font-mono text-xs text-zinc-400">
+              <div key={selectedTech.id} className="swiss-panel-enter font-mono text-xs text-zinc-400">
                 {selectedTech.name} — <span className="text-zinc-500">{selectedTech.role}</span>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div data-stagger-group className="mt-6 flex flex-wrap gap-2">
               {TECH_NODES.map((tech) => {
                 const active = selectedTech.id === tech.id;
                 return (
                   <button
                     key={tech.id}
+                    data-stagger-item
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSelectTech(tech)}
@@ -384,7 +404,7 @@ export const SkillsSection: React.FC = () => {
                       'fluid-interactive relative min-h-10 rounded-full border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em]',
                       active
                         ? 'border-transparent font-semibold text-[#030305]'
-                        : 'border-white/12 bg-[#07070b]/75 text-zinc-300 hover:border-white/35 hover:text-white'
+                        : 'border-white/12 bg-[#07070b]/75 text-zinc-300 hover:-translate-y-0.5 hover:border-white/35 hover:text-white'
                     )}
                   >
                     {active && (
@@ -438,7 +458,7 @@ export const SkillsSection: React.FC = () => {
                       'fluid-interactive relative flex flex-col justify-between border-t pt-5 text-left',
                       isSelected
                         ? 'border-transparent text-white'
-                        : 'border-white/12 text-zinc-400 hover:-translate-y-0.5 hover:border-white/35 hover:text-zinc-200'
+                        : 'border-white/12 text-zinc-400 hover:-translate-y-1 hover:border-white/35 hover:text-zinc-200'
                     )}
                   >
                     {isSelected && (
@@ -463,8 +483,8 @@ export const SkillsSection: React.FC = () => {
                     </div>
 
                     <ul className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-xs text-zinc-300">
-                      {service.deliverables.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
+                      {service.deliverables.map((item, idxItem) => (
+                        <li key={idxItem} className="flex items-start gap-2">
                           <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400" />
                           <span>{item}</span>
                         </li>

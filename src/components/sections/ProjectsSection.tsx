@@ -80,23 +80,25 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
         {/* Editorial Split: Project Rows + Sticky 3D Preview */}
         <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div
-            data-stagger-group
-            className="pointer-events-auto divide-y divide-white/10 border-y border-white/12 lg:col-span-7"
-          >
+          <div data-slide-left className="pointer-events-auto lg:col-span-7">
+            <div
+              data-stagger-group
+              className="divide-y divide-white/10 border-y border-white/12"
+            >
             {PROJECTS.map((project) => {
               const isSelected = activeProject.id === project.id;
               return (
                 <article
                   key={project.id}
                   data-stagger-item
+                  data-active={isSelected ? 'true' : undefined}
                   onMouseEnter={() => handleFocusProject(project)}
                   onMouseLeave={() => {
                     worldMotion.hoveredProjectId = null;
                   }}
                   className={cn(
-                    'group relative py-7 transition-colors duration-200 sm:py-8',
-                    isSelected ? 'bg-white/[0.02]' : ''
+                    'row-hairline-sweep group relative py-7 transition-colors duration-200 sm:py-8',
+                    isSelected ? 'bg-white/[0.025]' : ''
                   )}
                 >
                   {isSelected && (
@@ -111,7 +113,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <div className="pl-3 sm:pl-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <div className="flex items-baseline gap-4">
-                        <span className="font-mono text-xs tabular-nums text-zinc-500">
+                        <span className="font-mono text-xs tabular-nums text-zinc-500 transition-colors group-hover:text-zinc-300">
                           {project.index}
                         </span>
                         <button
@@ -121,7 +123,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             ambientAudio.playSelect();
                             onInspectProject(project);
                           }}
-                          className="text-left font-display text-2xl font-bold tracking-tight text-zinc-100 transition-transform duration-300 ease-out group-hover:translate-x-1 hover:text-white focus:outline-none sm:text-3xl"
+                          className="text-left font-display text-2xl font-bold tracking-tight text-zinc-100 transition-transform duration-300 ease-out group-hover:translate-x-1.5 hover:text-white focus:outline-none sm:text-3xl"
                         >
                           {project.name}
                         </button>
@@ -141,7 +143,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         {project.technologies.map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-full border border-white/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300"
+                            className="fluid-interactive rounded-full border border-white/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300 group-hover:border-white/25"
                           >
                             {tech}
                           </span>
@@ -156,7 +158,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             ambientAudio.playSelect();
                             onInspectProject(project);
                           }}
-                          className="fluid-interactive inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-200 hover:border-white/40 hover:bg-white/[0.06] hover:text-white"
+                          className="fluid-interactive inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/[0.06] hover:text-white"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           <span>Preview</span>
@@ -168,7 +170,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => ambientAudio.playSelect()}
-                            className="fluid-interactive inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-200 hover:border-white/40 hover:text-white"
+                            className="fluid-interactive inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-200 hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
                           >
                             <GitHubMark className="h-3.5 w-3.5" />
                             <span>GitHub</span>
@@ -181,10 +183,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => ambientAudio.playSelect()}
-                            className="fluid-interactive inline-flex min-h-9 items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#030305] hover:bg-white"
+                            className="fluid-interactive group/live inline-flex min-h-9 items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#030305] hover:-translate-y-0.5 hover:bg-white"
                           >
                             <span>Live Site</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
+                            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
                           </a>
                         )}
                       </div>
@@ -193,13 +195,17 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 </article>
               );
             })}
+            </div>
           </div>
 
           {/* Desktop Sticky 3D Preview Panel */}
-          <aside className="pointer-events-auto hidden lg:col-span-5 lg:block">
-            <div data-reveal className="sticky top-28 rounded-xl border border-white/12 bg-[#060609]/90 p-6">
+          <aside data-scroll-scale className="pointer-events-auto hidden lg:col-span-5 lg:block">
+            <div
+              data-clip-reveal
+              className="sticky top-28 rounded-xl border border-white/12 bg-[#060609]/90 p-6"
+            >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                <span key={activeProject.id} className="swiss-panel-enter font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
                   {activeProject.index} — {activeProject.category}
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
@@ -244,7 +250,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       ambientAudio.playSelect();
                       onInspectProject(activeProject);
                     }}
-                    className="fluid-interactive inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#030305] hover:bg-white"
+                    className="fluid-interactive inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#030305] hover:-translate-y-0.5 hover:bg-white"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     <span>Open Preview</span>
@@ -255,7 +261,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       href={activeProject.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="fluid-interactive inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-200 hover:border-white/45 hover:text-white"
+                      className="fluid-interactive inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-200 hover:-translate-y-0.5 hover:border-white/45 hover:text-white"
                     >
                       <GitHubMark className="h-3.5 w-3.5" />
                       <span>Source</span>

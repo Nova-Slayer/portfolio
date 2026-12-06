@@ -48,7 +48,7 @@ export const ContactSection: React.FC = () => {
         <div className="pointer-events-auto bg-[#030305]/72 pt-12">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Left Minimal Contact Call */}
-            <div className="lg:col-span-7">
+            <div data-slide-left className="lg:col-span-7">
               <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
                 Contact
               </div>
@@ -73,7 +73,7 @@ export const ContactSection: React.FC = () => {
                     href={`mailto:${BRAND_PROFILE.email}`}
                     onClick={() => ambientAudio.playSelect()}
                     onMouseEnter={() => ambientAudio.playHover()}
-                    className="fluid-interactive group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-zinc-100 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#030305] hover:bg-white"
+                    className="fluid-interactive group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-zinc-100 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#030305] hover:-translate-y-0.5 hover:bg-white"
                   >
                     <Mail className="h-4 w-4" />
                     <span>Email Chandan</span>
@@ -89,7 +89,7 @@ export const ContactSection: React.FC = () => {
                       rel="noopener noreferrer"
                       onClick={() => ambientAudio.playSelect()}
                       onMouseEnter={() => ambientAudio.playHover()}
-                      className="fluid-interactive inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/75 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-zinc-100 hover:border-white/45 hover:bg-white/[0.06]"
+                      className="fluid-interactive inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/75 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-zinc-100 hover:-translate-y-0.5 hover:border-white/45 hover:bg-white/[0.06]"
                     >
                       <GitHubMark className="h-4 w-4" />
                       <span>GitHub / Nova-Slayer</span>
@@ -102,7 +102,7 @@ export const ContactSection: React.FC = () => {
                 Email:{' '}
                 <a
                   href={`mailto:${BRAND_PROFILE.email}`}
-                  className="text-zinc-200 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white"
+                  className="link-underline-glide text-zinc-200 transition-colors hover:text-white"
                 >
                   {BRAND_PROFILE.email}
                 </a>
@@ -110,7 +110,7 @@ export const ContactSection: React.FC = () => {
             </div>
 
             {/* Right Clean Channels Directory */}
-            <div className="lg:col-span-5">
+            <div data-slide-right className="lg:col-span-5">
               <div
                 data-reveal
                 className="border-b border-white/12 pb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500"
@@ -121,7 +121,7 @@ export const ContactSection: React.FC = () => {
                 {SOCIAL_CHANNELS.map((social) => {
                   const isExternal = social.href.startsWith('http');
                   return (
-                    <li key={social.id} data-stagger-item>
+                    <li key={social.id} data-stagger-item className="row-hairline-sweep">
                       <a
                         href={social.href}
                         target={isExternal ? '_blank' : undefined}
@@ -130,7 +130,7 @@ export const ContactSection: React.FC = () => {
                         onMouseEnter={() => ambientAudio.playHover()}
                         className="group flex items-center justify-between py-4 text-zinc-300 transition-colors duration-200 hover:text-white"
                       >
-                        <div className="flex items-center gap-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1">
+                        <div className="flex items-center gap-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1.5">
                           <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 text-zinc-300 transition-colors group-hover:border-white/40 group-hover:text-white">
                             {renderChannelIcon(social.kind)}
                           </span>
@@ -154,7 +154,10 @@ export const ContactSection: React.FC = () => {
           </div>
 
           {/* Grounded Footer */}
-          <footer className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500 sm:flex-row sm:items-center">
+          <footer
+            data-reveal
+            className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500 sm:flex-row sm:items-center"
+          >
             <span>
               {BRAND_PROFILE.brand} — {BRAND_PROFILE.name}
             </span>

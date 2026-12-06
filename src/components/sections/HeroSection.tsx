@@ -55,31 +55,46 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
         className="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-3/4 max-w-3xl bg-gradient-to-r from-[#030305]/80 via-[#030305]/35 to-transparent"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
+      <div data-hero-parallax className="relative z-10 mx-auto w-full max-w-6xl">
         <div className="pointer-events-auto max-w-2xl">
-          {/* Quiet location & name eyebrow */}
-          <div className="overflow-hidden">
-            <p
+          {/* Eyebrow with hairline rule draw */}
+          <div className="flex items-center gap-3 overflow-hidden">
+            <span
               style={{ '--delay': '0ms' } as React.CSSProperties}
+              className="hero-fade-slide inline-block h-px w-6 origin-left bg-zinc-400"
+              aria-hidden="true"
+            />
+            <p
+              style={{ '--delay': '40ms' } as React.CSSProperties}
               className="hero-fade-slide font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400"
             >
               {BRAND_PROFILE.name} — {BRAND_PROFILE.location}
             </p>
           </div>
 
-          {/* Kinetic masked headline */}
-          <div className="mt-4 overflow-hidden">
-            <h1
-              style={{ '--delay': '70ms' } as React.CSSProperties}
-              className="hero-mask-rise font-display text-5xl font-bold tracking-[-0.035em] text-zinc-50 sm:text-7xl lg:text-8xl"
-            >
-              NOVA <span className="chrome-shimmer-text">SLAYER</span>
-            </h1>
-          </div>
+          {/* Staggered split-word masked headline */}
+          <h1 className="mt-4 flex flex-wrap gap-x-4 font-display text-5xl font-bold tracking-[-0.035em] text-zinc-50 sm:gap-x-5 sm:text-7xl lg:text-8xl">
+            <span className="inline-block overflow-hidden">
+              <span
+                style={{ '--delay': '70ms' } as React.CSSProperties}
+                className="hero-mask-rise inline-block"
+              >
+                NOVA
+              </span>
+            </span>
+            <span className="inline-block overflow-hidden">
+              <span
+                style={{ '--delay': '150ms' } as React.CSSProperties}
+                className="hero-mask-rise chrome-shimmer-text inline-block"
+              >
+                SLAYER
+              </span>
+            </span>
+          </h1>
 
           <div className="mt-4 overflow-hidden">
             <p
-              style={{ '--delay': '140ms' } as React.CSSProperties}
+              style={{ '--delay': '210ms' } as React.CSSProperties}
               className="hero-fade-slide font-display text-lg font-medium tracking-tight text-zinc-200 sm:text-2xl"
             >
               {BRAND_PROFILE.title}
@@ -87,7 +102,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
           </div>
 
           <p
-            style={{ '--delay': '210ms' } as React.CSSProperties}
+            style={{ '--delay': '270ms' } as React.CSSProperties}
             className="hero-fade-slide mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base"
           >
             {BRAND_PROFILE.tagline}
@@ -95,7 +110,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
 
           {/* Primary CTAs */}
           <div
-            style={{ '--delay': '280ms' } as React.CSSProperties}
+            style={{ '--delay': '320ms' } as React.CSSProperties}
             className="hero-fade-slide mt-8 flex flex-wrap items-center gap-3"
           >
             <Magnetic>
@@ -128,16 +143,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
             </Magnetic>
           </div>
 
-          {/* Minimal social links */}
+          {/* Staggered social links */}
           <div
-            style={{ '--delay': '340ms' } as React.CSSProperties}
+            style={{ '--delay': '370ms' } as React.CSSProperties}
             className="hero-fade-slide mt-6 border-t border-white/10 pt-4 sm:mt-8 sm:pt-5"
           >
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
               <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 sm:mr-2">
                 Socials
               </span>
-              {SOCIAL_CHANNELS.map((social) => {
+              {SOCIAL_CHANNELS.map((social, idx) => {
                 const isExternal = social.href.startsWith('http');
                 return (
                   <a
@@ -149,7 +164,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
                     title={`${social.label} — ${social.handle}`}
                     onClick={() => ambientAudio.playSelect()}
                     onMouseEnter={() => ambientAudio.playHover()}
-                    className="fluid-interactive inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#030305]/50 text-zinc-400 hover:-translate-y-0.5 hover:border-white/35 hover:text-white sm:h-9 sm:w-9"
+                    style={{ '--delay': `${380 + idx * 45}ms` } as React.CSSProperties}
+                    className="hero-fade-slide fluid-interactive inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#030305]/50 text-zinc-400 hover:-translate-y-0.5 hover:border-white/35 hover:text-white sm:h-9 sm:w-9"
                   >
                     {renderSocialMark(social.kind)}
                   </a>
@@ -165,7 +181,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroReady, reducedMoti
         type="button"
         onClick={() => scrollToZone('about')}
         aria-label="Scroll down to About section"
-        className="fluid-interactive pointer-events-auto mt-8 inline-flex items-center gap-2 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 hover:text-zinc-200 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
+        style={{ '--delay': '520ms' } as React.CSSProperties}
+        className="hero-fade-slide fluid-interactive pointer-events-auto mt-8 inline-flex items-center gap-2 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 hover:text-zinc-200 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
       >
         <ArrowDown className="h-3.5 w-3.5 motion-safe:animate-bounce" />
         <span>Scroll</span>

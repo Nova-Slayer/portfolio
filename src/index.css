@@ -214,6 +214,115 @@
   transition: opacity 220ms ease-out, transform 240ms ease-out;
 }
 
+/* Native compositor top scroll progress beam (modern-web-guidance) */
+@keyframes scrollProgressGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.top-scroll-runner {
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .top-scroll-runner {
+      animation: scrollProgressGrow auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Orbital SVG continuous gentle spin & active node pulse */
+@keyframes orbitalSlowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitalNodePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0.08;
+  }
+}
+
+.orbital-slow-spin {
+  transform-origin: 90px 90px;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orbitalSlowSpin 48s linear infinite;
+  }
+}
+
+.orbital-node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orbitalNodePulse 2.8s ease-in-out infinite;
+  }
+}
+
+/* Hairline row sweep & sliding link underline (pure GPU transform) */
+.row-hairline-sweep {
+  position: relative;
+}
+
+.row-hairline-sweep::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.72), rgba(155, 180, 255, 0.55), transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 380ms var(--ease-fluid);
+  pointer-events: none;
+}
+
+.row-hairline-sweep:hover::after,
+.row-hairline-sweep:focus-within::after,
+.row-hairline-sweep[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+.link-underline-glide {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.link-underline-glide::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.65);
+  transform: scaleX(0.32);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-fluid);
+}
+
+.link-underline-glide:hover::after,
+.link-underline-glide:focus-visible::after {
+  transform: scaleX(1);
+}
+
 /* Monochrome architectural surface strictly for modals, drawers & focused overlays */
 .chrome-surface {
   background: linear-gradient(160deg, rgba(16, 17, 23, 0.96) 0%, rgba(7, 7, 10, 0.98) 100%);

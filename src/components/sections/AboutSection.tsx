@@ -18,7 +18,7 @@ export const AboutSection: React.FC = () => {
 
         <div className="pointer-events-auto grid gap-12 pt-10 lg:grid-cols-12 lg:gap-16">
           {/* Left Editorial Identity */}
-          <div className="lg:col-span-6">
+          <div data-slide-left className="lg:col-span-6">
             <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
               About
             </div>
@@ -45,9 +45,9 @@ export const AboutSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Swiss Hairline Details */}
-          <div className="lg:col-span-6">
-            <div className="bg-[#030305]/55 px-1 sm:px-2">
+          {/* Right Swiss Hairline Details with counter-parallax */}
+          <div data-parallax-drift="18" className="lg:col-span-6">
+            <div data-slide-right className="bg-[#030305]/55 px-1 sm:px-2">
               <div
                 data-reveal
                 className="border-b border-white/12 pb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500"
@@ -60,9 +60,9 @@ export const AboutSection: React.FC = () => {
                   <div
                     key={trait.label}
                     data-stagger-item
-                    className="grid grid-cols-1 gap-1 py-4 transition-colors duration-200 hover:bg-white/[0.02] sm:grid-cols-12 sm:items-baseline sm:gap-4"
+                    className="row-hairline-sweep group grid grid-cols-1 gap-1 py-4 transition-colors duration-200 hover:bg-white/[0.02] sm:grid-cols-12 sm:items-baseline sm:gap-4"
                   >
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 sm:col-span-5">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 transition-transform duration-300 ease-out group-hover:translate-x-1 sm:col-span-5">
                       {trait.label}
                     </dt>
                     <dd className="text-sm font-medium text-zinc-100 sm:col-span-7 sm:text-base">
