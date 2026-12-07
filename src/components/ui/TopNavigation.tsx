@@ -37,7 +37,18 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   settled = true,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const syncScroll = () => {
+      const next = window.scrollY > 28;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    return () => window.removeEventListener('scroll', syncScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -70,7 +81,10 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
       ref={headerRef}
       data-chrome-stage={!settled && entered ? 'entering' : 'settled'}
       className={cn(
-        'chrome-nav-enter pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#030305]/80',
+        'chrome-nav-enter pointer-events-none fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300',
+        scrolled
+          ? 'border-white/[0.09] bg-[#030305]/88'
+          : 'border-white/[0.04] bg-[#030305]/40',
         !entered && !settled ? 'opacity-0' : 'opacity-100'
       )}
     >

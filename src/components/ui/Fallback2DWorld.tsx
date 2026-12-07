@@ -8,17 +8,35 @@ export const Fallback2DWorld: React.FC = () => {
   const orbRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const update = () => {
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let raf = 0;
+
+    const applyTransform = () => {
+      raf = 0;
       if (!orbRef.current) return;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const frac = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       const scale = 1 + Math.sin(frac * Math.PI) * 0.16;
       const y = (frac - 0.5) * -40;
-      orbRef.current.style.transform = `translate3d(0px, ${y}px, 0) scale(${scale})`;
+      orbRef.current.style.transform = `translate3d(0px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
     };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(applyTransform);
+    };
+
+    const onResize = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      onScroll();
+    };
+
+    applyTransform();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   return (

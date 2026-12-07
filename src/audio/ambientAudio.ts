@@ -99,15 +99,27 @@ class AmbientAudioEngine {
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setTargetAtTime(0.28, now, 0.25);
     this.enabled = true;
-    this.playSelect();
+    if (ctx.state === 'suspended') {
+      void ctx.resume().then(() => {
+        if (this.enabled) this.playSelect();
+      });
+    } else {
+      this.playSelect();
+    }
   }
 
   private disable(): void {
     this.enabled = false;
     if (!this.ctx || !this.masterGain) return;
-    const now = this.ctx.currentTime;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(0.0001, now, 0.12);
+    this.masterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+    window.setTimeout(() => {
+      if (!this.enabled && ctx.state === 'running') {
+        void ctx.suspend().catch(() => {});
+      }
+    }, 260);
   }
 
   public playHover(): void {
@@ -147,6 +159,9 @@ class AmbientAudioEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
     osc.connect(gain);
     gain.connect(this.masterGain);
+    osc.onended = () => {
+      osc.disconnect();
+    };
     osc.start(now);
     osc.stop(now + durationSec + 0.02);
   }

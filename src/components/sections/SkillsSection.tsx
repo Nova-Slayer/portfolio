@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   SERVICES,
@@ -33,9 +33,27 @@ const SKILL_CAMERA_OFFSET: Record<string, [number, number, number]> = {
 };
 
 export const SkillsSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
   const [selectedSkill, setSelectedSkill] = useState<SkillNode>(SKILL_NODES[0]);
   const [selectedTech, setSelectedTech] = useState<TechNode>(TECH_NODES[0]);
   const [activeService, setActiveService] = useState<ServiceItem>(SERVICES[0]);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(Boolean(entry?.isIntersecting));
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const activeProgress = selectedSkill.progress ?? 0;
   const strokeDashoffset = useMemo(() => {
@@ -61,8 +79,10 @@ export const SkillsSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="section-skills"
       data-zone="2"
+      data-inview={inView ? 'true' : 'false'}
       aria-labelledby="skills-heading"
       className="relative px-4 py-24 sm:px-8 sm:py-32 lg:px-14 lg:py-36"
     >

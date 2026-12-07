@@ -12,6 +12,7 @@ import { JourneySection } from '../sections/JourneySection';
 import { ContactSection } from '../sections/ContactSection';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 interface WorldSectionsProps {
   onZoneChange: (zoneIndex: number) => void;
@@ -38,10 +39,39 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const lastZoneRef = useRef(0);
+  const refreshTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+
+    let decayTimer = 0;
+    let decayRaf = 0;
+
+    const decayVelocity = () => {
+      worldMotion.velocity *= 0.82;
+      if (Math.abs(worldMotion.velocity) < 0.002) {
+        worldMotion.velocity = 0;
+        decayRaf = 0;
+        return;
+      }
+      decayRaf = requestAnimationFrame(decayVelocity);
+    };
+
+    const scheduleVelocityDecay = () => {
+      if (decayRaf) {
+        cancelAnimationFrame(decayRaf);
+        decayRaf = 0;
+      }
+      window.clearTimeout(decayTimer);
+      decayTimer = window.setTimeout(() => {
+        if (Math.abs(worldMotion.velocity) >= 0.002) {
+          decayRaf = requestAnimationFrame(decayVelocity);
+        } else {
+          worldMotion.velocity = 0;
+        }
+      }, 90);
+    };
 
     const ctx = gsap.context(() => {
       // Master ScrollTrigger driving existing 3D background trajectory & zone tracking
@@ -55,6 +85,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
           worldMotion.progress = self.progress;
           const targetVel = Math.max(-2.5, Math.min(2.5, self.getVelocity() / 1600));
           worldMotion.velocity += (targetVel - worldMotion.velocity) * 0.25;
+          scheduleVelocityDecay();
 
           let nextZone = WORLD_ZONES.length - 1;
           for (let i = 0; i < WORLD_ZONES.length; i += 1) {
@@ -118,20 +149,21 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
         return;
       }
 
-      // Hero gentle lift & soften as scroll moves into About
+      // Hero gentle lift, depth recede & soften as scroll moves into About
       if (heroParallax) {
         gsap.fromTo(
           heroParallax,
-          { y: 0, opacity: 1 },
+          { y: 0, scale: 1, opacity: 1 },
           {
-            y: -46,
-            opacity: 0.14,
+            y: -48,
+            scale: 0.985,
+            opacity: 0.1,
             ease: 'none',
             scrollTrigger: {
               trigger: '#section-arrival',
               start: 'top top',
               end: 'bottom 22%',
-              scrub: 0.45,
+              scrub: 0.4,
               invalidateOnRefresh: true,
             },
           }
@@ -397,13 +429,24 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
 
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(decayTimer);
+      if (decayRaf) cancelAnimationFrame(decayRaf);
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
       document.removeEventListener('visibilitychange', onVisibility);
       ctx.revert();
     };
   }, [onZoneChange, reducedMotion]);
 
   const handleLayoutChange = () => {
-    ScrollTrigger.refresh();
+    if (refreshTimerRef.current !== null) {
+      window.clearTimeout(refreshTimerRef.current);
+    }
+    refreshTimerRef.current = window.setTimeout(() => {
+      refreshTimerRef.current = null;
+      ScrollTrigger.refresh();
+    }, 120);
   };
 
   return (

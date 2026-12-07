@@ -260,10 +260,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         type="button"
         onClick={() => scrollToZone('about')}
         aria-label="Scroll down to About section"
-        style={{ '--delay': '940ms' } as React.CSSProperties}
-        className="hero-fade-slide fluid-interactive pointer-events-auto mt-8 inline-flex items-center gap-2 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 hover:text-zinc-200 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
+        style={{ '--delay': '780ms' } as React.CSSProperties}
+        className="hero-fade-slide fluid-interactive group pointer-events-auto relative z-10 mt-8 inline-flex items-center gap-2.5 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400 hover:text-zinc-100 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
       >
-        <ArrowDown className="h-3.5 w-3.5 motion-safe:animate-bounce" />
+        <span className="flex h-6 w-4 items-center justify-center rounded-full border border-white/25 transition-colors group-hover:border-white/55">
+          <ArrowDown className="h-2.5 w-2.5 transition-transform duration-300 ease-out group-hover:translate-y-0.5" aria-hidden="true" />
+        </span>
         <span>Scroll</span>
       </button>
     </section>

@@ -183,7 +183,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 return (
                   <motion.div
                     key={project.id}
-                    layout={!reducedMotion}
+                    layout={!reducedMotion ? 'position' : false}
                     transition={{ type: 'spring', stiffness: 320, damping: 30 }}
                     className={cn('swiss-panel-enter', spanFull ? 'sm:col-span-2' : '')}
                   >

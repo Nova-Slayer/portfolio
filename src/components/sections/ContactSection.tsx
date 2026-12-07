@@ -59,10 +59,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   const [istTime, setIstTime] = useState(() => getNewDelhiTime());
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setIstTime(getNewDelhiTime());
-    }, 30000);
-    return () => window.clearInterval(timer);
+    const syncTime = () => {
+      if (!document.hidden) {
+        setIstTime(getNewDelhiTime());
+      }
+    };
+    const timer = window.setInterval(syncTime, 30000);
+    document.addEventListener('visibilitychange', syncTime);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', syncTime);
+    };
   }, []);
 
   const handleCopyEmail = async () => {

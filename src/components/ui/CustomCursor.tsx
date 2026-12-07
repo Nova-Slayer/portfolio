@@ -19,21 +19,22 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ enabled }) => {
     let curX = -100;
     let curY = -100;
     let hoveringInteractive = false;
+    let pressing = false;
     let visible = false;
 
     const tick = () => {
-      curX += (targetX - curX) * 0.22;
-      curY += (targetY - curY) * 0.22;
+      curX += (targetX - curX) * 0.24;
+      curY += (targetY - curY) * 0.24;
 
       if (ringRef.current && dotRef.current) {
-        const scale = hoveringInteractive ? 1.65 : 1;
+        const scale = pressing ? 0.78 : hoveringInteractive ? 1.65 : 1;
         ringRef.current.style.transform = `translate3d(${curX - 14}px, ${curY - 14}px, 0) scale(${scale})`;
         ringRef.current.style.opacity = visible ? '1' : '0';
         dotRef.current.style.transform = `translate3d(${targetX - 2.5}px, ${targetY - 2.5}px, 0)`;
         dotRef.current.style.opacity = visible ? '1' : '0';
       }
 
-      if (Math.abs(targetX - curX) > 0.2 || Math.abs(targetY - curY) > 0.2) {
+      if (visible && (Math.abs(targetX - curX) > 0.2 || Math.abs(targetY - curY) > 0.2)) {
         raf = requestAnimationFrame(tick);
       } else {
         raf = 0;
@@ -48,23 +49,51 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ enabled }) => {
       if (e.pointerType !== 'mouse') return;
       targetX = e.clientX;
       targetY = e.clientY;
-      visible = true;
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      hoveringInteractive = Boolean(el?.closest('a, button, [role="button"], summary'));
+      if (!visible) {
+        curX = targetX;
+        curY = targetY;
+        visible = true;
+      }
+      const el = e.target as Element | null;
+      hoveringInteractive = Boolean(el?.closest?.('a, button, [role="button"], summary'));
+      schedule();
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      pressing = true;
+      schedule();
+    };
+
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      pressing = false;
       schedule();
     };
 
     const onLeave = () => {
       visible = false;
-      schedule();
+      pressing = false;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      if (ringRef.current && dotRef.current) {
+        ringRef.current.style.opacity = '0';
+        dotRef.current.style.opacity = '0';
+      }
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
     document.addEventListener('pointerleave', onLeave);
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
       document.removeEventListener('pointerleave', onLeave);
     };
   }, [enabled]);

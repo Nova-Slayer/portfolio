@@ -30,21 +30,21 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
 
     const start = performance.now();
     const duration = 840;
-    let timer = 0;
+    let raf = 0;
 
-    const tick = () => {
-      const elapsed = performance.now() - start;
+    const tick = (now: number) => {
+      const elapsed = now - start;
       const t = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = 1 - Math.pow(1 - t, 4);
       setPercent(Math.min(100, Math.round(eased * 100)));
       if (t < 1 && visible) {
-        timer = window.setTimeout(tick, 28);
+        raf = requestAnimationFrame(tick);
       }
     };
 
-    tick();
+    raf = requestAnimationFrame(tick);
     return () => {
-      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
     };
   }, [reducedMotion, visible]);
 

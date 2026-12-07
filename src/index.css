@@ -321,6 +321,11 @@
   }
 }
 
+#section-skills[data-inview='false'] .orbital-slow-spin,
+#section-skills[data-inview='false'] .orbital-node-halo {
+  animation-play-state: paused;
+}
+
 /* Hairline row sweep & sliding link underline (pure GPU transform) */
 .row-hairline-sweep {
   position: relative;
@@ -377,20 +382,14 @@
 }
 
 /* Modern Obsidian Studio Bento card + pointer-tracked metallic spotlight sheen */
-@property --spot-opacity {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
 .obsidian-bento {
   --mx: 50%;
   --my: 50%;
   --rx: 0deg;
   --ry: 0deg;
-  --spot-opacity: 0;
   position: relative;
   overflow: hidden;
+  contain: layout style;
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.09);
   background: linear-gradient(
@@ -400,13 +399,11 @@
     rgba(5, 5, 8, 0.94) 100%
   );
   transition:
-    transform 380ms var(--ease-fluid),
-    border-color 280ms ease-out,
-    --spot-opacity 280ms ease-out;
+    transform 460ms var(--ease-fluid),
+    border-color 280ms ease-out;
 }
 
 .obsidian-bento:hover {
-  --spot-opacity: 1;
   border-color: rgba(255, 255, 255, 0.2);
 }
 
@@ -422,7 +419,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: var(--spot-opacity, 0);
+  opacity: 0;
   background: radial-gradient(
     360px circle at var(--mx, 50%) var(--my, 50%),
     rgba(244, 244, 245, 0.085),
@@ -438,7 +435,7 @@
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  opacity: var(--spot-opacity, 0);
+  opacity: 0;
   background: radial-gradient(
     260px circle at var(--mx, 50%) var(--my, 50%),
     rgba(255, 255, 255, 0.42),
@@ -454,6 +451,11 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   transition: opacity 280ms ease-out;
+}
+
+.obsidian-bento:hover .obsidian-spotlight,
+.obsidian-bento:hover .obsidian-border-glow {
+  opacity: 1;
 }
 
 .obsidian-bento::before {

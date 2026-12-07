@@ -58,6 +58,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -243,6 +244,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     window.setTimeout(() => item.run(), 30);
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const activeItem = filtered[activeIndex];
+    if (!activeItem) return;
+    const optEl = document.getElementById(`cmd-opt-${activeItem.id}`);
+    optEl?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, filtered, open]);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
     if (!filtered.length) return;
     if (e.key === 'ArrowDown') {
@@ -321,6 +330,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         {/* Filterable Command Results */}
         <div
+          ref={listRef}
           id="command-palette-list"
           role="listbox"
           aria-label="Available commands"
@@ -344,12 +354,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => executeItem(item)}
                       className={cn(
-                        'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
+                        'relative flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors duration-150',
                         isActive
                           ? 'bg-white/[0.09] text-white'
                           : 'text-zinc-300 hover:bg-white/[0.04]'
                       )}
                     >
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-2 bottom-2 left-0 w-0.5 rounded-r bg-zinc-100"
+                        />
+                      )}
                       <div className="flex items-center gap-3">
                         <span
                           className={cn(
