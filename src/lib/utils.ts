@@ -55,7 +55,7 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
   const isMobileViewport = w < 768;
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = false;
   const cores = navigator.hardwareConcurrency || 4;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
   const nativeDpr = Math.min(2, window.devicePixelRatio || 1.5);

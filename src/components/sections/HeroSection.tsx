@@ -81,12 +81,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Eyebrow + Quick Menu Pill */}
           <div className="flex flex-wrap items-center gap-3 overflow-hidden">
             <span
-              style={{ '--delay': '180ms' } as React.CSSProperties}
+              style={{ '--delay': '110ms' } as React.CSSProperties}
               className="hero-rule-draw inline-block h-px w-6 origin-left bg-zinc-400"
               aria-hidden="true"
             />
             <p
-              style={{ '--delay': '220ms' } as React.CSSProperties}
+              style={{ '--delay': '140ms' } as React.CSSProperties}
               className="hero-fade-slide font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400"
             >
               {BRAND_PROFILE.name} — {BRAND_PROFILE.location}
@@ -98,8 +98,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   ambientAudio.playSelect();
                   onOpenCommands();
                 }}
-                style={{ '--delay': '250ms' } as React.CSSProperties}
-                className="hero-fade-slide fluid-interactive hidden items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] text-zinc-300 uppercase hover:border-white/35 hover:text-white sm:inline-flex"
+                style={{ '--delay': '180ms' } as React.CSSProperties}
+                className="hero-spring-cta fluid-interactive hidden items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] text-zinc-300 uppercase hover:border-white/35 hover:text-white sm:inline-flex"
               >
                 <Search className="h-2.5 w-2.5" aria-hidden="true" />
                 <span>Menu ⌘K</span>
@@ -111,7 +111,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <h1 className="mt-4 flex flex-wrap gap-x-4 font-display text-5xl font-bold tracking-[-0.035em] text-zinc-50 sm:gap-x-5 sm:text-7xl lg:text-8xl">
             <span className="inline-block overflow-hidden">
               <span
-                style={{ '--delay': '260ms' } as React.CSSProperties}
+                style={{ '--delay': '190ms' } as React.CSSProperties}
                 className="hero-mask-rise inline-block"
               >
                 NOVA
@@ -119,7 +119,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </span>
             <span className="inline-block overflow-hidden">
               <span
-                style={{ '--delay': '350ms' } as React.CSSProperties}
+                style={{ '--delay': '270ms' } as React.CSSProperties}
                 className="hero-mask-rise chrome-shimmer-text inline-block"
               >
                 SLAYER
@@ -129,7 +129,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <div className="mt-4 overflow-hidden">
             <p
-              style={{ '--delay': '420ms' } as React.CSSProperties}
+              style={{ '--delay': '340ms' } as React.CSSProperties}
               className="hero-fade-slide font-display text-lg font-medium tracking-tight text-zinc-200 sm:text-2xl"
             >
               {BRAND_PROFILE.title}
@@ -137,24 +137,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           <p
-            style={{ '--delay': '480ms' } as React.CSSProperties}
+            style={{ '--delay': '390ms' } as React.CSSProperties}
             className="hero-fade-slide mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base"
           >
             {BRAND_PROFILE.tagline}
           </p>
 
-          {/* Compact highlight tags */}
-          <div
-            style={{ '--delay': '510ms' } as React.CSSProperties}
-            className="hero-fade-slide mt-4 hidden flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 sm:flex"
-          >
-            <span className="rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1">
+          {/* Staggered highlight tags */}
+          <div className="mt-4 hidden flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 sm:flex">
+            <span
+              style={{ '--delay': '420ms' } as React.CSSProperties}
+              className="hero-spring-cta rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1"
+            >
               {PROJECTS.length} Open Builds
             </span>
-            <span className="rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1">
+            <span
+              style={{ '--delay': '465ms' } as React.CSSProperties}
+              className="hero-spring-cta rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1"
+            >
               Android-First Rig
             </span>
-            <span className="rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1">
+            <span
+              style={{ '--delay': '510ms' } as React.CSSProperties}
+              className="hero-spring-cta rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1"
+            >
               Node.js &amp; Web
             </span>
           </div>
@@ -162,7 +168,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Primary CTAs */}
           <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
             <div
-              style={{ '--delay': '540ms' } as React.CSSProperties}
+              style={{ '--delay': '450ms' } as React.CSSProperties}
               className="hero-spring-cta inline-flex"
             >
               <Magnetic>
@@ -182,7 +188,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             <div
-              style={{ '--delay': '600ms' } as React.CSSProperties}
+              style={{ '--delay': '510ms' } as React.CSSProperties}
               className="hero-spring-cta inline-flex"
             >
               <Magnetic strength={0.14}>
@@ -201,7 +207,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             <div
-              style={{ '--delay': '650ms' } as React.CSSProperties}
+              style={{ '--delay': '560ms' } as React.CSSProperties}
               className="hero-spring-cta hidden sm:inline-flex"
             >
               <button
@@ -220,13 +226,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Drawing hairline & staggered social ripple */}
           <div className="relative mt-6 pt-4 sm:mt-8 sm:pt-5">
             <div
-              style={{ '--delay': '670ms' } as React.CSSProperties}
+              style={{ '--delay': '560ms' } as React.CSSProperties}
               className="hero-rule-draw absolute top-0 right-0 left-0 h-px origin-left bg-white/10"
               aria-hidden="true"
             />
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
               <span
-                style={{ '--delay': '700ms' } as React.CSSProperties}
+                style={{ '--delay': '590ms' } as React.CSSProperties}
                 className="hero-fade-slide mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 sm:mr-2"
               >
                 Socials
@@ -243,7 +249,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     title={`${social.label} — ${social.handle}`}
                     onClick={() => ambientAudio.playSelect()}
                     onMouseEnter={() => ambientAudio.playHover()}
-                    style={{ '--delay': `${720 + idx * 45}ms` } as React.CSSProperties}
+                    style={{ '--delay': `${610 + idx * 40}ms` } as React.CSSProperties}
                     className="hero-spring-cta fluid-interactive inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#030305]/50 text-zinc-400 hover:-translate-y-0.5 hover:border-white/35 hover:text-white sm:h-9 sm:w-9"
                   >
                     {renderSocialMark(social.kind)}
@@ -260,7 +266,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         type="button"
         onClick={() => scrollToZone('about')}
         aria-label="Scroll down to About section"
-        style={{ '--delay': '780ms' } as React.CSSProperties}
+        style={{ '--delay': '680ms' } as React.CSSProperties}
         className="hero-fade-slide fluid-interactive group pointer-events-auto relative z-10 mt-8 inline-flex items-center gap-2.5 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400 hover:text-zinc-100 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
       >
         <span className="flex h-6 w-4 items-center justify-center rounded-full border border-white/25 transition-colors group-hover:border-white/55">

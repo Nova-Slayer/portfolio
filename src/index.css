@@ -111,16 +111,6 @@
     opacity 0.24s ease-out;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fluid-interactive {
-    transition:
-      background-color 0.16s ease-out,
-      border-color 0.16s ease-out,
-      color 0.16s ease-out,
-      opacity 0.16s ease-out;
-  }
-}
-
 .fluid-interactive:active {
   transform: scale(0.97);
 }
@@ -191,9 +181,7 @@
 }
 
 .swiss-panel-enter {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissPanelEnter 240ms var(--ease-fluid) both;
-  }
+  animation: swissPanelEnter 260ms var(--ease-fluid) both;
 }
 
 @keyframes navGlideDown {
@@ -226,51 +214,44 @@
 }
 
 [data-hero-stage="entering"] .hero-mask-rise {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissEditorialWord 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
-  }
+  animation: swissEditorialWord 880ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
 }
 
 [data-hero-stage="entering"] .hero-fade-slide {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissFadeSlide 740ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
-  }
+  animation: swissFadeSlide 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
 }
 
 [data-hero-stage="entering"] .hero-spring-cta {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissSpringPop 760ms var(--ease-spring) var(--delay, 0ms) both;
-  }
+  animation: swissSpringPop 760ms var(--ease-spring) var(--delay, 0ms) both;
 }
 
 [data-hero-stage="entering"] .hero-rule-draw {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissLineGrow 720ms var(--ease-fluid) var(--delay, 0ms) both;
-  }
+  animation: swissLineGrow 720ms var(--ease-fluid) var(--delay, 0ms) both;
 }
 
 [data-chrome-stage="entering"].chrome-nav-enter {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: navGlideDown 720ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
-  }
+  animation: navGlideDown 700ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
 }
 
 [data-chrome-stage="entering"].chrome-dock-enter {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: dockGlideUp 760ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
-  }
+  animation: dockGlideUp 740ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
 }
 
 .preloader-line {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissLineGrow 620ms var(--ease-fluid) both;
-  }
+  animation: swissLineGrow 620ms var(--ease-fluid) 80ms both;
 }
 
 .preloader-word {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: swissEditorialWord 740ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
-  }
+  animation: swissEditorialWord 740ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+}
+
+.preloader-meta {
+  animation: swissFadeSlide 620ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.preloader-ring-spin {
+  transform-origin: 120px 120px;
+  animation: orbitalSlowSpin 18s linear infinite;
 }
 
 .preloader-blade {
@@ -281,7 +262,7 @@
 }
 
 .preloader-core {
-  transition: opacity 260ms ease-out, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 260ms ease-out, transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Orbital SVG continuous gentle spin & active node pulse */
@@ -308,17 +289,13 @@
 
 .orbital-slow-spin {
   transform-origin: 90px 90px;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: orbitalSlowSpin 48s linear infinite;
-  }
+  animation: orbitalSlowSpin 48s linear infinite;
 }
 
 .orbital-node-halo {
   transform-box: fill-box;
   transform-origin: center;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: orbitalNodePulse 2.8s ease-in-out infinite;
-  }
+  animation: orbitalNodePulse 2.8s ease-in-out infinite;
 }
 
 #section-skills[data-inview='false'] .orbital-slow-spin,
@@ -489,12 +466,10 @@
 }
 
 .audio-wave-bar-active {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: audioBarBounce 0.9s ease-in-out var(--bar-delay, 0ms) infinite;
-  }
+  animation: audioBarBounce 0.9s ease-in-out var(--bar-delay, 0ms) infinite;
 }
 
-@media (hover: none), (prefers-reduced-motion: reduce) {
+@media (hover: none) {
   .obsidian-bento[data-tilt='true']:hover {
     transform: none;
   }
@@ -555,43 +530,22 @@ dialog.exhibition-dialog {
   max-height: min(90svh, 52rem);
   overflow-y: auto;
   opacity: 0;
+  transform: translateY(14px) scale(0.97);
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.26s;
-  transition-timing-function: ease-out;
+  transition-duration: 0.28s;
+  transition-timing-function: var(--ease-fluid);
   transition-behavior: allow-discrete;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  dialog.exhibition-dialog {
-    transform: translateY(14px) scale(0.97);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  dialog.exhibition-dialog {
-    transition-duration: 0.1s;
-  }
 }
 
 dialog.exhibition-dialog[open]:where(:not([data-closing])) {
   opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  dialog.exhibition-dialog[open]:where(:not([data-closing])) {
-    transform: translateY(0) scale(1);
-  }
+  transform: translateY(0) scale(1);
 }
 
 @starting-style {
   dialog.exhibition-dialog[open]:where(:not([data-closing])) {
     opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    dialog.exhibition-dialog[open]:where(:not([data-closing])) {
-      transform: translateY(14px) scale(0.97);
-    }
+    transform: translateY(14px) scale(0.97);
   }
 }
 

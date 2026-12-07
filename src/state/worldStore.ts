@@ -50,10 +50,8 @@ export function setCameraFocusOffset(
 export function scrollToSection(sectionId: string, instant = false): void {
   const target = document.getElementById(sectionId);
   if (!target) return;
-  const reduced =
-    instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   target.scrollIntoView({
-    behavior: reduced ? 'auto' : 'smooth',
+    behavior: instant ? 'auto' : 'smooth',
     block: 'start',
   });
 }

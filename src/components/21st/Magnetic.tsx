@@ -35,25 +35,17 @@ export const Magnetic: React.FC<MagneticProps> = ({
   const rectRef = useRef<{ rect: DOMRect; version: number } | null>(null);
   const rafRef = useRef(0);
   const posRef = useRef({ x: 0, y: 0 });
-  const reducedMotionRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     ensureBoundsInvalidation();
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      reducedMotionRef.current = mq.matches;
-    };
-    sync();
-    mq.addEventListener('change', sync);
     return () => {
-      mq.removeEventListener('change', sync);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   const handleEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || e.pointerType !== 'mouse' || !ref.current || reducedMotionRef.current) return;
+    if (disabled || e.pointerType !== 'mouse' || !ref.current) return;
     rectRef.current = {
       rect: ref.current.getBoundingClientRect(),
       version: rectVersion,
@@ -62,7 +54,7 @@ export const Magnetic: React.FC<MagneticProps> = ({
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || e.pointerType !== 'mouse' || !ref.current || reducedMotionRef.current) return;
+    if (disabled || e.pointerType !== 'mouse' || !ref.current) return;
     if (!rectRef.current || rectRef.current.version !== rectVersion) {
       rectRef.current = {
         rect: ref.current.getBoundingClientRect(),

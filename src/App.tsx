@@ -54,7 +54,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!capabilities.isFinePointer || capabilities.prefersReducedMotion) return;
+    if (!capabilities.isFinePointer) return;
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       worldMotion.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -62,7 +62,7 @@ export function App() {
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     return () => window.removeEventListener('pointermove', onPointerMove);
-  }, [capabilities.isFinePointer, capabilities.prefersReducedMotion]);
+  }, [capabilities.isFinePointer]);
 
   // Global Ctrl+K / Cmd+K / '/' shortcut for Quick Command Menu
   useEffect(() => {
@@ -96,13 +96,12 @@ export function App() {
       setEntranceSettled(false);
       return;
     }
-    const settleDelay = capabilities.prefersReducedMotion ? 100 : 1450;
-    const t = window.setTimeout(() => setEntranceSettled(true), settleDelay);
+    const t = window.setTimeout(() => setEntranceSettled(true), 1450);
     return () => window.clearTimeout(t);
-  }, [capabilities.prefersReducedMotion, preloaderVisible]);
+  }, [preloaderVisible]);
 
   useEffect(() => {
-    const minDelay = capabilities.prefersReducedMotion ? 100 : 880;
+    const minDelay = 880;
     const fallbackCap = window.setTimeout(() => {
       setPreloaderVisible(false);
     }, 2200);
@@ -116,7 +115,7 @@ export function App() {
     }
 
     return () => window.clearTimeout(fallbackCap);
-  }, [capabilities.prefersReducedMotion, use3D, worldReady]);
+  }, [use3D, worldReady]);
 
   useEffect(() => {
     return () => {
@@ -147,7 +146,7 @@ export function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div className="relative min-h-screen text-zinc-100">
         <a href="#main-world" className="skip-link">
           Skip to content
@@ -155,11 +154,11 @@ export function App() {
 
         <Preloader
           visible={preloaderVisible}
-          reducedMotion={capabilities.prefersReducedMotion}
+          reducedMotion={false}
         />
 
         <CustomCursor
-          enabled={capabilities.isFinePointer && !capabilities.prefersReducedMotion}
+          enabled={capabilities.isFinePointer}
         />
 
         <ScrollProgressBar
@@ -200,7 +199,7 @@ export function App() {
             onNotify={notify}
             heroReady={!preloaderVisible}
             heroSettled={entranceSettled}
-            reducedMotion={capabilities.prefersReducedMotion}
+            reducedMotion={false}
             webglAvailable={use3D}
             modalOpen={Boolean(inspectedProject) || commandOpen}
           />
@@ -219,7 +218,7 @@ export function App() {
           onSelectProject={handleInspectProject}
           onNotify={notify}
           webglAvailable={use3D}
-          reducedMotion={capabilities.prefersReducedMotion}
+          reducedMotion={false}
         />
 
         <CommandPalette
@@ -232,7 +231,7 @@ export function App() {
           webglAvailable={capabilities.webglAvailable && !contextLost}
           onToggleLite2D={handleToggleLite2D}
           onNotify={notify}
-          reducedMotion={capabilities.prefersReducedMotion}
+          reducedMotion={false}
         />
 
         <StudioToast message={toastMessage} />

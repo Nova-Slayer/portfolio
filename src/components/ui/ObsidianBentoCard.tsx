@@ -40,26 +40,18 @@ export const ObsidianBentoCard: React.FC<ObsidianBentoCardProps> = ({
   const rectRef = useRef<{ rect: DOMRect; version: number } | null>(null);
   const rafRef = useRef(0);
   const coordsRef = useRef({ px: 50, py: 50 });
-  const reducedMotionRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     ensureBentoBoundsInvalidation();
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      reducedMotionRef.current = mq.matches;
-    };
-    sync();
-    mq.addEventListener('change', sync);
     return () => {
-      mq.removeEventListener('change', sync);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
     onPointerEnter?.(e);
-    if (e.pointerType !== 'mouse' || !ref.current || reducedMotionRef.current) return;
+    if (e.pointerType !== 'mouse' || !ref.current) return;
     rectRef.current = {
       rect: ref.current.getBoundingClientRect(),
       version: bentoRectVersion,
@@ -68,7 +60,7 @@ export const ObsidianBentoCard: React.FC<ObsidianBentoCardProps> = ({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     onPointerMove?.(e);
-    if (e.pointerType !== 'mouse' || !ref.current || reducedMotionRef.current) return;
+    if (e.pointerType !== 'mouse' || !ref.current) return;
     if (!rectRef.current || rectRef.current.version !== bentoRectVersion) {
       rectRef.current = {
         rect: ref.current.getBoundingClientRect(),
