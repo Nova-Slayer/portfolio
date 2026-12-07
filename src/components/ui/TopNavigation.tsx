@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Volume2, VolumeX, Menu, X } from 'lucide-react';
+import { Menu, Search, Volume2, VolumeX, X } from 'lucide-react';
 import { scrollToZone } from '../../state/worldStore';
 import { ambientAudio } from '../../audio/ambientAudio';
 import { cn } from '../../lib/utils';
@@ -12,6 +12,7 @@ interface TopNavigationProps {
   lite2D: boolean;
   webglAvailable: boolean;
   onToggleLite2D: () => void;
+  onOpenCommands: () => void;
   entered?: boolean;
   settled?: boolean;
 }
@@ -31,6 +32,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   lite2D,
   webglAvailable,
   onToggleLite2D,
+  onOpenCommands,
   entered = true,
   settled = true,
 }) => {
@@ -113,7 +115,22 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Quick Command Menu Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              ambientAudio.playSelect();
+              onOpenCommands();
+            }}
+            onPointerEnter={() => ambientAudio.playHover()}
+            aria-label="Open quick command menu (Ctrl+K)"
+            className="flex items-center gap-2 rounded border border-white/12 bg-white/[0.02] px-2.5 py-1 font-mono text-[0.68rem] tracking-wider text-zinc-300 uppercase transition-colors hover:border-white/35 hover:text-white"
+          >
+            <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden lg:inline text-zinc-400">⌘K</span>
+          </button>
+
           {webglAvailable && (
             <button
               type="button"
@@ -141,7 +158,14 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             )}
           >
             {audioEnabled ? (
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <>
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden items-end gap-0.5 sm:inline-flex" aria-hidden="true">
+                  <span style={{ '--bar-delay': '0ms' } as React.CSSProperties} className="audio-wave-bar audio-wave-bar-active" />
+                  <span style={{ '--bar-delay': '220ms' } as React.CSSProperties} className="audio-wave-bar audio-wave-bar-active" />
+                  <span style={{ '--bar-delay': '440ms' } as React.CSSProperties} className="audio-wave-bar audio-wave-bar-active" />
+                </span>
+              </>
             ) : (
               <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
             )}

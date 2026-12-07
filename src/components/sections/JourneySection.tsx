@@ -17,24 +17,33 @@ export const JourneySection: React.FC = () => {
           className="h-px w-full origin-left bg-white/12"
         />
 
-        <div className="pointer-events-auto pt-10">
-          <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
-            Journey
+        <div className="pointer-events-auto flex items-end justify-between gap-4 pt-10">
+          <div>
+            <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+              Journey
+            </div>
+            <div className="mt-3 overflow-hidden">
+              <h2
+                id="journey-heading"
+                data-line-reveal
+                className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
+              >
+                Step by step,{' '}
+                <span className="chrome-shimmer-text">shipped in public</span>
+              </h2>
+            </div>
+            <p data-reveal className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400">
+              Growing from mobile curiosity in New Delhi into Discord automation,
+              backend experiments, and interactive web builds.
+            </p>
           </div>
-          <div className="mt-3 overflow-hidden">
-            <h2
-              id="journey-heading"
-              data-line-reveal
-              className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
-            >
-              Step by step,{' '}
-              <span className="chrome-shimmer-text">shipped in public</span>
-            </h2>
-          </div>
-          <p data-reveal className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400">
-            Growing from mobile curiosity in New Delhi into Discord automation,
-            backend experiments, and interactive web builds.
-          </p>
+          <span
+            data-reveal
+            aria-hidden="true"
+            className="hidden font-display text-5xl font-bold tracking-tighter text-white/[0.06] sm:block sm:text-7xl"
+          >
+            05
+          </span>
         </div>
 
         {/* Vertical Timeline Spine + Bento Milestone Cards */}
@@ -86,6 +95,12 @@ export const JourneySection: React.FC = () => {
                       {step.highlight && (
                         <span className="rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9bb4ff]">
                           {step.highlight}
+                        </span>
+                      )}
+                      {idx === JOURNEY_STEPS.length - 1 && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-200">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#9bb4ff]" />
+                          <span>Active</span>
                         </span>
                       )}
                       <span className="hidden font-mono text-[10px] text-zinc-600 sm:inline">

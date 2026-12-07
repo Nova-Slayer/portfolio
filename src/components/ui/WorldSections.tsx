@@ -16,6 +16,8 @@ gsap.registerPlugin(ScrollTrigger);
 interface WorldSectionsProps {
   onZoneChange: (zoneIndex: number) => void;
   onInspectProject: (project: ProjectItem) => void;
+  onOpenCommands?: () => void;
+  onNotify?: (message: string) => void;
   heroReady: boolean;
   heroSettled: boolean;
   reducedMotion: boolean;
@@ -26,6 +28,8 @@ interface WorldSectionsProps {
 export const WorldSections: React.FC<WorldSectionsProps> = ({
   onZoneChange,
   onInspectProject,
+  onOpenCommands,
+  onNotify,
   heroReady,
   heroSettled,
   reducedMotion,
@@ -404,7 +408,13 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
 
   return (
     <div ref={rootRef} className="relative w-full">
-      <HeroSection heroReady={heroReady} heroSettled={heroSettled} reducedMotion={reducedMotion} />
+      <HeroSection
+        heroReady={heroReady}
+        heroSettled={heroSettled}
+        reducedMotion={reducedMotion}
+        onOpenCommands={onOpenCommands}
+        onNotify={onNotify}
+      />
       <AboutSection />
       <SkillsSection />
       <ProjectsSection
@@ -415,7 +425,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
         modalOpen={modalOpen}
       />
       <JourneySection />
-      <ContactSection onLayoutChange={handleLayoutChange} />
+      <ContactSection onLayoutChange={handleLayoutChange} onNotify={onNotify} />
     </div>
   );
 };

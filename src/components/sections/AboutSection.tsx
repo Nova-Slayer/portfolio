@@ -40,18 +40,29 @@ export const AboutSection: React.FC = () => {
         />
 
         <div className="pointer-events-auto pt-10">
-          <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
-            About
-          </div>
-          <div className="mt-3 overflow-hidden">
-            <h2
-              id="about-heading"
-              data-line-reveal
-              className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                About
+              </div>
+              <div className="mt-3 overflow-hidden">
+                <h2
+                  id="about-heading"
+                  data-line-reveal
+                  className="font-display text-3xl font-bold tracking-tight text-zinc-50 sm:text-5xl"
+                >
+                  Building directly from an{' '}
+                  <span className="chrome-shimmer-text">Android phone.</span>
+                </h2>
+              </div>
+            </div>
+            <span
+              data-reveal
+              aria-hidden="true"
+              className="hidden font-display text-5xl font-bold tracking-tighter text-white/[0.06] sm:block sm:text-7xl"
             >
-              Building directly from an{' '}
-              <span className="chrome-shimmer-text">Android phone.</span>
-            </h2>
+              02
+            </span>
           </div>
 
           {/* Asymmetric Studio Bento Grid */}

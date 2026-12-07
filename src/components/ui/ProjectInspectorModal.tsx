@@ -1,28 +1,51 @@
-import React, { Suspense, lazy, useEffect, useRef } from 'react';
-import { ExternalLink, X } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  ExternalLink,
+  X,
+} from 'lucide-react';
+import { PROJECTS, type ProjectItem } from '../../data/portfolioData';
+import { ambientAudio } from '../../audio/ambientAudio';
 import { GitHubMark } from './BrandIcons';
-import type { ProjectItem } from '../../data/portfolioData';
 
 const MiniProjectPreview = lazy(() => import('../../world/MiniProjectPreview'));
 
 interface ProjectInspectorModalProps {
   project: ProjectItem | null;
   onClose: () => void;
+  onSelectProject: (project: ProjectItem) => void;
+  onNotify?: (message: string) => void;
   webglAvailable: boolean;
   reducedMotion: boolean;
 }
 
 /**
- * Accessible top-layer <dialog closedby="any"> project inspector showcasing
- * a Liquid Chrome 3D sculpture preview alongside architecture notes and links.
+ * Accessible top-layer <dialog closedby="any"> project inspector featuring
+ * 3D specimen preview, keyboard Prev/Next stepping, and one-tap git clone copy.
  */
 export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
   project,
   onClose,
+  onSelectProject,
+  onNotify,
   webglAvailable,
   reducedMotion,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [cloneCopied, setCloneCopied] = useState(false);
+
+  const currentIdx = project ? PROJECTS.findIndex((p) => p.id === project.id) : -1;
+  const prevProject =
+    currentIdx >= 0 ? PROJECTS[(currentIdx - 1 + PROJECTS.length) % PROJECTS.length] : null;
+  const nextProject =
+    currentIdx >= 0 ? PROJECTS[(currentIdx + 1) % PROJECTS.length] : null;
+
+  useEffect(() => {
+    setCloneCopied(false);
+  }, [project?.id]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -108,15 +131,45 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
     onClose();
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (!project) return;
+    if (e.key === 'ArrowLeft' && prevProject) {
+      e.preventDefault();
+      ambientAudio.playSelect();
+      onSelectProject(prevProject);
+    } else if (e.key === 'ArrowRight' && nextProject) {
+      e.preventDefault();
+      ambientAudio.playSelect();
+      onSelectProject(nextProject);
+    }
+  };
+
+  const cloneCommand = project?.githubUrl ? `git clone ${project.githubUrl}.git` : '';
+
+  const handleCopyClone = async () => {
+    if (!cloneCommand) return;
+    ambientAudio.playSelect();
+    try {
+      await navigator.clipboard.writeText(cloneCommand);
+      setCloneCopied(true);
+      onNotify?.('Git clone command copied');
+      window.setTimeout(() => setCloneCopied(false), 1800);
+    } catch {
+      setCloneCopied(false);
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
       closedby="any"
       aria-labelledby="exhibition-modal-title"
+      onKeyDown={handleKeyDown}
       className="exhibition-dialog relative shadow-2xl"
     >
       {project && (
         <div className="relative bg-[#09090d] p-6 sm:p-8">
+          {/* Header with Prev/Next Project Stepper */}
           <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
             <div>
               <span className="font-mono text-[0.7rem] tracking-[0.22em] text-zinc-400 uppercase">
@@ -130,14 +183,46 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCloseButton}
-              aria-label="Close project inspector"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:border-white/40 hover:text-white"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-2">
+              {prevProject && nextProject && (
+                <div className="flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.02] p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      ambientAudio.playSelect();
+                      onSelectProject(prevProject);
+                    }}
+                    aria-label={`Previous project: ${prevProject.name}`}
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <span className="px-1.5 font-mono text-[10px] tabular-nums text-zinc-400">
+                    {project.index}/0{PROJECTS.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      ambientAudio.playSelect();
+                      onSelectProject(nextProject);
+                    }}
+                    aria-label={`Next project: ${nextProject.name}`}
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleCloseButton}
+                aria-label="Close project inspector"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:border-white/40 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className="mt-6 grid gap-6 md:grid-cols-[240px_1fr]">
@@ -146,7 +231,7 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                 <Suspense
                   fallback={
                     <span className="font-mono text-xs text-zinc-500">
-                      Loading Chrome Preview
+                      Loading 3D Preview
                     </span>
                   }
                 >
@@ -184,13 +269,39 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                     {project.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="border border-white/12 px-2.5 py-1 font-mono text-xs text-zinc-300"
+                        className="rounded-full border border-white/12 px-2.5 py-0.5 font-mono text-xs text-zinc-300"
                       >
                         {tech}
                       </span>
                     ))}
                   </div>
                 </div>
+
+                {cloneCommand && (
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#050508] px-3 py-2">
+                    <code className="truncate font-mono text-[11px] text-zinc-300">
+                      {cloneCommand}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={handleCopyClone}
+                      aria-label="Copy git clone command"
+                      className="inline-flex shrink-0 items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-300 transition-colors hover:border-white/40 hover:text-white"
+                    >
+                      {cloneCopied ? (
+                        <>
+                          <Check className="h-3 w-3 text-[#9bb4ff]" aria-hidden="true" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" aria-hidden="true" />
+                          <span>Clone</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">

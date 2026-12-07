@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Search } from 'lucide-react';
 import { WORLD_ZONES } from '../../data/portfolioData';
 import { scrollToZone } from '../../state/worldStore';
 import { ambientAudio } from '../../audio/ambientAudio';
@@ -7,15 +8,17 @@ import { cn } from '../../lib/utils';
 
 interface FloatingDockProps {
   activeZone: number;
+  onOpenCommands: () => void;
   entered?: boolean;
   settled?: boolean;
 }
 
 /**
- * Minimal section navigation rail syncing user jumps directly to scroll chapters.
+ * Minimal section navigation rail with quick command launcher trigger.
  */
 export const FloatingDock: React.FC<FloatingDockProps> = ({
   activeZone,
+  onOpenCommands,
   entered = true,
   settled = true,
 }) => {
@@ -28,7 +31,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
         !entered && !settled ? 'opacity-0' : 'opacity-100'
       )}
     >
-      <div className="chrome-surface pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5">
+      <div className="chrome-surface pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5 shadow-2xl">
         {WORLD_ZONES.map((zone, idx) => {
           const isActive = activeZone === idx;
           return (
@@ -58,6 +61,22 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
             </button>
           );
         })}
+
+        <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/15" />
+
+        <button
+          type="button"
+          onClick={() => {
+            ambientAudio.playSelect();
+            onOpenCommands();
+          }}
+          onPointerEnter={() => ambientAudio.playHover()}
+          aria-label="Open Quick Command Menu (Ctrl+K)"
+          className="fluid-interactive flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[0.68rem] tracking-widest text-zinc-300 uppercase hover:bg-white/10 hover:text-white"
+        >
+          <Search className="h-3 w-3" aria-hidden="true" />
+          <span>⌘K</span>
+        </button>
       </div>
     </nav>
   );

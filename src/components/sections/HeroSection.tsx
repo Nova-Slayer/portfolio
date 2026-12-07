@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react';
-import { BRAND_PROFILE, SOCIAL_CHANNELS } from '../../data/portfolioData';
+import { ArrowDown, ArrowUpRight, Copy, Mail, Search } from 'lucide-react';
+import { BRAND_PROFILE, PROJECTS, SOCIAL_CHANNELS } from '../../data/portfolioData';
 import { scrollToZone } from '../../state/worldStore';
 import { ambientAudio } from '../../audio/ambientAudio';
 import { Magnetic } from '../21st/Magnetic';
@@ -16,6 +16,8 @@ interface HeroSectionProps {
   heroReady: boolean;
   heroSettled?: boolean;
   reducedMotion: boolean;
+  onOpenCommands?: () => void;
+  onNotify?: (message: string) => void;
 }
 
 const renderSocialMark = (kind: string) => {
@@ -39,9 +41,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   heroReady,
   heroSettled = false,
   reducedMotion,
+  onOpenCommands,
+  onNotify,
 }) => {
   const ready = heroReady || reducedMotion;
   const stage = reducedMotion || heroSettled ? 'settled' : ready ? 'entering' : 'waiting';
+
+  const handleCopyEmail = async () => {
+    ambientAudio.playSelect();
+    try {
+      await navigator.clipboard.writeText(BRAND_PROFILE.email);
+      onNotify?.('Email copied to clipboard');
+    } catch {
+      scrollToZone('contact');
+    }
+  };
 
   return (
     <section
@@ -64,8 +78,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       <div data-hero-parallax className="relative z-10 mx-auto w-full max-w-6xl">
         <div className="pointer-events-auto max-w-2xl">
-          {/* Eyebrow synced cleanly with parting blades */}
-          <div className="flex items-center gap-3 overflow-hidden">
+          {/* Eyebrow + Quick Menu Pill */}
+          <div className="flex flex-wrap items-center gap-3 overflow-hidden">
             <span
               style={{ '--delay': '180ms' } as React.CSSProperties}
               className="hero-rule-draw inline-block h-px w-6 origin-left bg-zinc-400"
@@ -77,6 +91,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             >
               {BRAND_PROFILE.name} — {BRAND_PROFILE.location}
             </p>
+            {onOpenCommands && (
+              <button
+                type="button"
+                onClick={() => {
+                  ambientAudio.playSelect();
+                  onOpenCommands();
+                }}
+                style={{ '--delay': '250ms' } as React.CSSProperties}
+                className="hero-fade-slide fluid-interactive hidden items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] text-zinc-300 uppercase hover:border-white/35 hover:text-white sm:inline-flex"
+              >
+                <Search className="h-2.5 w-2.5" aria-hidden="true" />
+                <span>Menu ⌘K</span>
+              </button>
+            )}
           </div>
 
           {/* Staggered split-word masked headline */}
@@ -115,8 +143,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {BRAND_PROFILE.tagline}
           </p>
 
-          {/* Primary CTAs entering with spring settle */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          {/* Compact highlight tags */}
+          <div
+            style={{ '--delay': '510ms' } as React.CSSProperties}
+            className="hero-fade-slide mt-4 hidden flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 sm:flex"
+          >
+            <span className="rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1">
+              {PROJECTS.length} Open Builds
+            </span>
+            <span className="rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1">
+              Android-First Rig
+            </span>
+            <span className="rounded-full border border-white/10 bg-[#08090d]/80 px-2.5 py-1">
+              Node.js &amp; Web
+            </span>
+          </div>
+
+          {/* Primary CTAs */}
+          <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
             <div
               style={{ '--delay': '540ms' } as React.CSSProperties}
               className="hero-spring-cta inline-flex"
@@ -149,24 +193,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     scrollToZone('contact');
                   }}
                   onMouseEnter={() => ambientAudio.playHover()}
-                  className="fluid-interactive inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/65 px-6 py-3 font-mono text-xs uppercase tracking-[0.16em] text-zinc-100 hover:border-white/45 hover:bg-white/[0.06]"
+                  className="fluid-interactive inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/20 bg-[#030305]/65 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-zinc-100 hover:border-white/45 hover:bg-white/[0.06]"
                 >
-                  <span>Contact Me</span>
+                  <span>Contact</span>
                 </button>
               </Magnetic>
+            </div>
+
+            <div
+              style={{ '--delay': '650ms' } as React.CSSProperties}
+              className="hero-spring-cta hidden sm:inline-flex"
+            >
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                onMouseEnter={() => ambientAudio.playHover()}
+                aria-label="Copy email address"
+                className="fluid-interactive inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#030305]/55 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-300 hover:border-white/35 hover:text-white"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy Email</span>
+              </button>
             </div>
           </div>
 
           {/* Drawing hairline & staggered social ripple */}
           <div className="relative mt-6 pt-4 sm:mt-8 sm:pt-5">
             <div
-              style={{ '--delay': '640ms' } as React.CSSProperties}
+              style={{ '--delay': '670ms' } as React.CSSProperties}
               className="hero-rule-draw absolute top-0 right-0 left-0 h-px origin-left bg-white/10"
               aria-hidden="true"
             />
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
               <span
-                style={{ '--delay': '670ms' } as React.CSSProperties}
+                style={{ '--delay': '700ms' } as React.CSSProperties}
                 className="hero-fade-slide mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 sm:mr-2"
               >
                 Socials
@@ -183,7 +243,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     title={`${social.label} — ${social.handle}`}
                     onClick={() => ambientAudio.playSelect()}
                     onMouseEnter={() => ambientAudio.playHover()}
-                    style={{ '--delay': `${690 + idx * 45}ms` } as React.CSSProperties}
+                    style={{ '--delay': `${720 + idx * 45}ms` } as React.CSSProperties}
                     className="hero-spring-cta fluid-interactive inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#030305]/50 text-zinc-400 hover:-translate-y-0.5 hover:border-white/35 hover:text-white sm:h-9 sm:w-9"
                   >
                     {renderSocialMark(social.kind)}
@@ -200,7 +260,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         type="button"
         onClick={() => scrollToZone('about')}
         aria-label="Scroll down to About section"
-        style={{ '--delay': '900ms' } as React.CSSProperties}
+        style={{ '--delay': '940ms' } as React.CSSProperties}
         className="hero-fade-slide fluid-interactive pointer-events-auto mt-8 inline-flex items-center gap-2 self-start font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 hover:text-zinc-200 sm:mt-0 sm:absolute sm:bottom-8 sm:left-8 lg:left-14"
       >
         <ArrowDown className="h-3.5 w-3.5 motion-safe:animate-bounce" />

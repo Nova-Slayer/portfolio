@@ -77,8 +77,13 @@ export const SkillsSection: React.FC = () => {
 
           <div className="pointer-events-auto flex flex-col justify-between gap-4 pt-10 sm:flex-row sm:items-end">
             <div>
-              <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
-                Skills &amp; Stack
+              <div className="flex items-center gap-3">
+                <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                  Skills &amp; Stack
+                </div>
+                <span aria-hidden="true" className="font-mono text-[10px] text-zinc-600">
+                  03
+                </span>
               </div>
               <div className="mt-3 overflow-hidden">
                 <h2
@@ -90,10 +95,18 @@ export const SkillsSection: React.FC = () => {
                 </h2>
               </div>
             </div>
-            <p data-reveal className="max-w-md text-xs leading-relaxed text-zinc-400 sm:text-sm">
-              Select any technology below to inspect its learning focus, everyday use case,
-              and related skills.
-            </p>
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <span
+                aria-hidden="true"
+                className="hidden font-display text-5xl font-bold tracking-tighter text-white/[0.06] sm:block sm:text-6xl"
+              >
+                03
+              </span>
+              <p data-reveal className="max-w-md text-xs leading-relaxed text-zinc-400 sm:text-right sm:text-sm">
+                Select any technology below to inspect its learning focus, everyday use case,
+                and related skills.
+              </p>
+            </div>
           </div>
 
           {/* Interactive Dial + Index Selector inside Studio Bento */}
@@ -205,6 +218,14 @@ export const SkillsSection: React.FC = () => {
                           </linearGradient>
                         </defs>
 
+                        <circle
+                          cx="90"
+                          cy="90"
+                          r="78"
+                          fill="none"
+                          stroke="rgba(255,255,255,0.05)"
+                          strokeDasharray="1 7"
+                        />
                         <circle
                           cx="90"
                           cy="90"

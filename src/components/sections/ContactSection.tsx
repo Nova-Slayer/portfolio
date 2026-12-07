@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Mail, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, Check, Clock, Copy, Mail, Send } from 'lucide-react';
 import { BRAND_PROFILE, SOCIAL_CHANNELS } from '../../data/portfolioData';
 import { ambientAudio } from '../../audio/ambientAudio';
 import { Magnetic } from '../21st/Magnetic';
@@ -31,23 +31,48 @@ const renderChannelIcon = (kind: string) => {
 
 interface ContactSectionProps {
   onLayoutChange?: () => void;
+  onNotify?: (message: string) => void;
 }
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ onLayoutChange }) => {
+function getNewDelhiTime(): string {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date());
+  } catch {
+    return 'IST';
+  }
+}
+
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  onLayoutChange,
+  onNotify,
+}) => {
   const githubChannel = SOCIAL_CHANNELS.find((c) => c.id === 'github');
   const [copied, setCopied] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [istTime, setIstTime] = useState(() => getNewDelhiTime());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIstTime(getNewDelhiTime());
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleCopyEmail = async () => {
     ambientAudio.playSelect();
     try {
       await navigator.clipboard.writeText(BRAND_PROFILE.email);
       setCopied(true);
+      onNotify?.('Email copied to clipboard');
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard fallback when blocked
       setCopied(false);
     }
   };
@@ -82,8 +107,20 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onLayoutChange }
             <div data-slide-left className="lg:col-span-7">
               <ObsidianBentoCard tilt className="flex h-full flex-col justify-between p-6 sm:p-9">
                 <div>
-                  <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
-                    Contact
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                        Contact
+                      </div>
+                      <span aria-hidden="true" className="font-mono text-[10px] text-zinc-600">
+                        06
+                      </span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-zinc-300 uppercase">
+                      <Clock className="h-3 w-3 text-[#9bb4ff]" aria-hidden="true" />
+                      <span>New Delhi · {istTime} IST</span>
+                    </div>
                   </div>
                   <div className="mt-4 overflow-hidden">
                     <h2

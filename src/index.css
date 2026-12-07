@@ -456,6 +456,42 @@
   transition: opacity 280ms ease-out;
 }
 
+.obsidian-bento::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 12%;
+  left: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  pointer-events: none;
+}
+
+.audio-wave-bar {
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: currentColor;
+  transform-origin: bottom center;
+}
+
+@keyframes audioBarBounce {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.audio-wave-bar-active {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: audioBarBounce 0.9s ease-in-out var(--bar-delay, 0ms) infinite;
+  }
+}
+
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .obsidian-bento[data-tilt='true']:hover {
     transform: none;
@@ -576,6 +612,13 @@ dialog.exhibition-dialog[open]:where(:not([data-closing]))::backdrop {
     background-color: rgba(3, 3, 5, 0);
     backdrop-filter: blur(0px);
   }
+}
+
+/* Command palette top-layer width variant */
+dialog.exhibition-dialog.command-dialog {
+  max-width: min(38rem, calc(100vw - 1.5rem));
+  max-height: min(82svh, 36rem);
+  overflow: hidden;
 }
 
 /* Hide all native scrollbars cleanly while keeping native wheel/touch/keyboard scroll active */

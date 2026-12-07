@@ -1,6 +1,12 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ChevronDown, Eye } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+} from 'lucide-react';
 import { PROJECTS, type ProjectGroup, type ProjectItem } from '../../data/portfolioData';
 import { cn } from '../../lib/utils';
 import { ambientAudio } from '../../audio/ambientAudio';
@@ -95,8 +101,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
         <div className="pointer-events-auto flex flex-col justify-between gap-6 pt-10 lg:flex-row lg:items-end">
           <div>
-            <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
-              Selected Projects
+            <div className="flex items-center gap-3">
+              <div data-reveal className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                Selected Projects
+              </div>
+              <span aria-hidden="true" className="font-mono text-[10px] text-zinc-600">
+                04
+              </span>
             </div>
             <div className="mt-3 overflow-hidden">
               <h2
@@ -310,12 +321,35 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             <div data-clip-reveal className="sticky top-28">
               <ObsidianBentoCard tilt className="p-6">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <span key={activeProject.id} className="swiss-panel-enter font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                  <span key={activeProject.id} className="swiss-panel-enter truncate font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
                     {activeProject.index} — {activeProject.category}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                    Interactive
-                  </span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cur = filteredProjects.findIndex((p) => p.id === activeProject.id);
+                        const prev = filteredProjects[(cur - 1 + filteredProjects.length) % filteredProjects.length];
+                        if (prev) handleFocusProject(prev);
+                      }}
+                      aria-label="Previous featured project"
+                      className="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cur = filteredProjects.findIndex((p) => p.id === activeProject.id);
+                        const next = filteredProjects[(cur + 1) % filteredProjects.length];
+                        if (next) handleFocusProject(next);
+                      }}
+                      aria-label="Next featured project"
+                      className="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="relative mt-4 h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-[#040406]">
