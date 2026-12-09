@@ -35,9 +35,13 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
     const onVisibility = () => {
       setHidden(document.hidden);
     };
+    const resizeNudge = window.setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 120);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       unmountedRef.current = true;
+      window.clearTimeout(resizeNudge);
       cleanupRef.current?.();
       document.removeEventListener('visibilitychange', onVisibility);
     };

@@ -347,40 +347,40 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const zoneBases = useMemo(() => {
     const narrowScale = compact
       ? THREE.MathUtils.clamp(aspect * 0.88, 0.46, 0.78)
-      : THREE.MathUtils.clamp(aspect / 1.56, 0.74, 1.0);
-    const dist = compact ? 4.35 : 3.95;
+      : THREE.MathUtils.clamp(aspect / 1.56, 0.76, 1.0);
+    const dist = compact ? 4.45 : 4.55;
     const xMul = compact ? 0 : narrowScale;
-    const yOff = compact ? -0.78 : 0.02;
+    const yOff = compact ? -0.74 : 0.02;
 
     return [
       // 0: HOME — Left flank on desktop, lower space below elevated chrome planet on mobile
       {
-        base: computeZoneBasis(0.02, isMobile, dist, -1.08 * xMul, compact ? -0.84 : -0.02, compact ? 0 : 0.16),
+        base: computeZoneBasis(0.02, isMobile, dist, -0.92 * xMul, compact ? -0.82 : -0.02, compact ? 0 : 0.14),
         scale: narrowScale,
       },
-      // 1: ABOUT — Flank opposite/beside camera orbit
+      // 1: ABOUT — Symmetrical left/right wings flanking the orbiting chrome core
       {
-        base: computeZoneBasis(0.21, isMobile, dist + 0.15, -1.15 * xMul, yOff, compact ? 0 : 0.14),
-        scale: narrowScale * 0.96,
-      },
-      // 2: SKILLS — Left flank as camera approaches core
-      {
-        base: computeZoneBasis(0.40, isMobile, dist - 0.15, -0.78 * xMul, yOff, compact ? 0 : 0.12),
-        scale: narrowScale * 0.92,
-      },
-      // 3: PROJECTS — Inside the chrome ring corridor looking down -Z
-      {
-        base: computeZoneBasis(0.60, isMobile, compact ? 4.25 : 4.15, -0.25 * xMul, compact ? -0.68 : 0.06, 0),
-        scale: narrowScale * 0.95,
-      },
-      // 4: JOURNEY — Reverse orbit flank
-      {
-        base: computeZoneBasis(0.80, isMobile, dist + 0.25, 0.95 * xMul, yOff, compact ? 0 : -0.14),
+        base: computeZoneBasis(0.21, isMobile, dist, 0, yOff, 0),
         scale: narrowScale * 0.94,
       },
-      // 5: CONTACT — Final serene horizon vista
+      // 2: SKILLS — Orbital constellation left + spec panel right cleanly inside desktop bounds
       {
-        base: computeZoneBasis(0.98, isMobile, dist + 0.2, -0.98 * xMul, yOff, compact ? 0 : 0.15),
+        base: computeZoneBasis(0.40, isMobile, dist, 0, yOff, 0),
+        scale: narrowScale * 0.94,
+      },
+      // 3: PROJECTS — Compact 2x2 architectural arc in the chrome ring corridor
+      {
+        base: computeZoneBasis(0.60, isMobile, compact ? 4.35 : 4.75, 0, compact ? -0.66 : 0.04, 0),
+        scale: narrowScale * 0.95,
+      },
+      // 4: JOURNEY — Chrome spiral spine left + milestone stage detail right
+      {
+        base: computeZoneBasis(0.80, isMobile, dist, 0, yOff, 0),
+        scale: narrowScale * 0.94,
+      },
+      // 5: CONTACT — Serene outreach totem & orbiting 6 channel halo
+      {
+        base: computeZoneBasis(0.98, isMobile, dist, 0, compact ? -0.74 : 0.0, 0),
         scale: narrowScale * 0.96,
       },
     ];
@@ -547,10 +547,12 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         const isFocus = idx === activeIdx;
 
         if (card) {
-          const targetX = compact ? (idx - activeIdx) * 2.3 : (idx - 1.5) * 1.48;
-          const targetY = compact ? (isFocus ? -0.05 : -0.28) : idx % 2 === 0 ? 0.34 : -0.34;
-          const targetZ = isFocus ? 0.26 : -0.18;
-          const targetS = !matchesFilter ? 0.55 : isFocus ? 1.06 : 0.84;
+          const col = idx % 2 === 0 ? -1 : 1;
+          const row = idx < 2 ? 1 : -1;
+          const targetX = compact ? (idx - activeIdx) * 2.25 : col * 1.16;
+          const targetY = compact ? (isFocus ? -0.04 : -0.26) : row * 0.64;
+          const targetZ = isFocus ? 0.3 : -0.16;
+          const targetS = !matchesFilter ? 0.55 : isFocus ? 1.04 : 0.88;
           card.position.x = THREE.MathUtils.damp(card.position.x, targetX, 6.5, dt);
           card.position.y = THREE.MathUtils.damp(card.position.y, targetY, 6.5, dt);
           card.position.z = THREE.MathUtils.damp(card.position.z, targetZ, 6, dt);
@@ -635,8 +637,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         {/* Bio Narrative Plane */}
         <group
           ref={aboutBioRef}
-          position={[compact ? 0 : -0.62, compact ? 0.42 : 0.12, 0]}
-          rotation={[0, compact ? 0 : 0.08, 0]}
+          position={[compact ? 0 : -1.36, compact ? 0.44 : 0.08, 0]}
+          rotation={[0, compact ? 0 : 0.16, 0]}
           onClick={(e) => {
             e.stopPropagation();
             handlers.onSelectAboutTab('bio');
@@ -653,8 +655,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         {/* Quick Profile Matrix Plane */}
         <group
           ref={aboutProfileRef}
-          position={[compact ? 0 : 1.48, compact ? -0.96 : -0.08, compact ? 0.05 : -0.22]}
-          rotation={[0, compact ? 0 : -0.14, 0]}
+          position={[compact ? 0 : 1.38, compact ? -0.92 : -0.06, compact ? 0.05 : -0.14]}
+          rotation={[0, compact ? 0 : -0.16, 0]}
           onClick={(e) => {
             e.stopPropagation();
             handlers.onSelectAboutTab('profile');
@@ -678,7 +680,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         }}
       >
         {/* Left/Upper 3D Orbital Skill Constellation */}
-        <group position={[compact ? 0 : -1.05, compact ? 0.72 : 0.02, 0.1]}>
+        <group position={[compact ? 0 : -1.16, compact ? 0.72 : 0.02, 0.1]}>
           <lineSegments geometry={skillConnLineGeo} material={materials.lines[2]} />
           <mesh material={crispChromeMat} rotation={[0.18, 0.12, 0]}>
             <torusGeometry args={[0.82, 0.012, 10, 56]} />
@@ -712,7 +714,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         </group>
 
         {/* Right/Lower Spatial Detail Plate */}
-        <group position={[compact ? 0 : 1.12, compact ? -0.68 : 0.0, -0.1]}>
+        <group position={[compact ? 0 : 1.04, compact ? -0.68 : 0.0, -0.06]}>
           <mesh material={materials.skillDetail}>
             <planeGeometry args={[2.25, 1.31]} />
           </mesh>
@@ -730,11 +732,13 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       >
         {PROJECTS.map((project, idx) => {
           const isFocus = idx === selection.selectedProjectIndex;
-          const desktopX = (idx - 1.5) * 1.48;
-          const desktopY = idx % 2 === 0 ? 0.34 : -0.34;
-          const mobileX = (idx - selection.selectedProjectIndex) * 2.3;
+          const col = idx % 2 === 0 ? -1 : 1;
+          const row = idx < 2 ? 1 : -1;
+          const desktopX = col * 1.16;
+          const desktopY = row * 0.64;
+          const mobileX = (idx - selection.selectedProjectIndex) * 2.25;
           const cardX = compact ? mobileX : desktopX;
-          const cardY = compact ? (isFocus ? -0.05 : -0.35) : desktopY;
+          const cardY = compact ? (isFocus ? -0.04 : -0.26) : desktopY;
 
           return (
             <group
@@ -742,8 +746,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
               ref={(el) => {
                 projectCardRefs.current[idx] = el;
               }}
-              position={[cardX, cardY, isFocus ? 0.26 : -0.18]}
-              rotation={[0, compact ? 0 : -desktopX * 0.08, 0]}
+              position={[cardX, cardY, isFocus ? 0.3 : -0.16]}
+              rotation={[0, compact ? 0 : -col * 0.12, 0]}
               onClick={(e) => {
                 e.stopPropagation();
                 handlers.onSelectProject(project, isFocus);
@@ -813,7 +817,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         </group>
 
         {/* Active Milestone 3D Detail Plate */}
-        <group position={[compact ? 0 : 0.72, compact ? -0.68 : 0.0, -0.08]}>
+        <group position={[compact ? 0 : 0.86, compact ? -0.68 : 0.0, -0.08]}>
           <mesh material={materials.journeyStage}>
             <planeGeometry args={[2.25, 1.1]} />
           </mesh>
