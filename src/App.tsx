@@ -1,8 +1,24 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { PROJECTS, type ProjectItem } from './data/portfolioData';
+import {
+  BRAND_PROFILE,
+  PROJECTS,
+  SKILL_NODES,
+  SOCIAL_CHANNELS,
+  TECH_NODES,
+  SERVICES,
+  JOURNEY_STEPS,
+  type ProjectItem,
+  type SocialChannel,
+} from './data/portfolioData';
 import { detectDeviceCapabilities, type DeviceCapabilities } from './lib/utils';
-import { worldMotion } from './state/worldStore';
+import {
+  setCameraFocusOffset,
+  worldMotion,
+  type AboutSpatialTab,
+  type ProjectFilterKey,
+  type SkillsSpatialTab,
+} from './state/worldStore';
 import { ambientAudio } from './audio/ambientAudio';
 import { Preloader } from './components/ui/Preloader';
 import { TopNavigation } from './components/ui/TopNavigation';
@@ -14,6 +30,8 @@ import { ProjectInspectorModal } from './components/ui/ProjectInspectorModal';
 import { FloatingDock } from './components/21st/FloatingDock';
 import { CommandPalette } from './components/ui/CommandPalette';
 import { StudioToast } from './components/ui/StudioToast';
+import { SpatialHudControls } from './components/ui/SpatialHudControls';
+import type { SpatialSelectionState, SpatialWorldHandlers } from './world/SpatialInfoWorld';
 
 const NovaWorldCanvas = lazy(() => import('./world/NovaWorldCanvas'));
 
@@ -33,6 +51,52 @@ export function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  const [aboutTab, setAboutTab] = useState<AboutSpatialTab>('bio');
+  const [skillsTab, setSkillsTab] = useState<SkillsSpatialTab>('skills');
+  const [selectedSkillIndex, setSelectedSkillIndex] = useState(0);
+  const [selectedTechIndex, setSelectedTechIndex] = useState(0);
+  const [selectedServiceIndex, setSelectedServiceIndex] = useState(0);
+  const [projectFilter, setProjectFilter] = useState<ProjectFilterKey>('all');
+  const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
+  const [selectedJourneyIndex, setSelectedJourneyIndex] = useState(0);
+  const [selectedContactId, setSelectedContactId] = useState('github');
+  const [istTime, setIstTime] = useState(() => {
+    try {
+      return new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      }).format(new Date());
+    } catch {
+      return 'IST';
+    }
+  });
+
+  useEffect(() => {
+    const syncTime = () => {
+      if (document.hidden) return;
+      try {
+        setIstTime(
+          new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          }).format(new Date())
+        );
+      } catch {
+        // noop
+      }
+    };
+    const timer = window.setInterval(syncTime, 30000);
+    document.addEventListener('visibilitychange', syncTime);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', syncTime);
+    };
+  }, []);
 
   const notify = useCallback((message: string) => {
     if (toastTimerRef.current !== null) {
@@ -145,6 +209,147 @@ export function App() {
     setCommandOpen(true);
   }, []);
 
+  const handleCopyEmail = useCallback(async () => {
+    ambientAudio.playSelect();
+    try {
+      await navigator.clipboard.writeText(BRAND_PROFILE.email);
+      notify('Email copied to clipboard');
+    } catch {
+      notify(BRAND_PROFILE.email);
+    }
+  }, [notify]);
+
+  const handleSelectAboutTab = useCallback((tab: AboutSpatialTab) => {
+    worldMotion.aboutTab = tab;
+    setAboutTab(tab);
+  }, []);
+
+  const handleSelectSkillsTab = useCallback((tab: SkillsSpatialTab) => {
+    worldMotion.skillsTab = tab;
+    setSkillsTab(tab);
+  }, []);
+
+  const handleSelectSkillIndex = useCallback((idx: number) => {
+    const clamped = Math.max(0, Math.min(SKILL_NODES.length - 1, idx));
+    worldMotion.skillsTab = 'skills';
+    worldMotion.selectedSkillIndex = clamped;
+    worldMotion.hoveredSkillId = SKILL_NODES[clamped]?.id ?? null;
+    setSkillsTab('skills');
+    setSelectedSkillIndex(clamped);
+    setCameraFocusOffset([-0.22, 0.08, -0.15], [0, 0, 0], 2200);
+  }, []);
+
+  const handleSelectTechIndex = useCallback((idx: number) => {
+    const clamped = Math.max(0, Math.min(TECH_NODES.length - 1, idx));
+    worldMotion.skillsTab = 'stack';
+    worldMotion.selectedTechIndex = clamped;
+    setSkillsTab('stack');
+    setSelectedTechIndex(clamped);
+  }, []);
+
+  const handleSelectServiceIndex = useCallback((idx: number) => {
+    const clamped = Math.max(0, Math.min(SERVICES.length - 1, idx));
+    worldMotion.skillsTab = 'services';
+    worldMotion.selectedServiceIndex = clamped;
+    setSkillsTab('services');
+    setSelectedServiceIndex(clamped);
+  }, []);
+
+  const handleSelectProjectFilter = useCallback(
+    (filter: ProjectFilterKey) => {
+      worldMotion.projectFilter = filter;
+      setProjectFilter(filter);
+      const filtered = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.group === filter);
+      if (filtered.length > 0) {
+        const currentProj = PROJECTS[selectedProjectIndex];
+        if (!currentProj || !filtered.some((p) => p.id === currentProj.id)) {
+          const nextIdx = PROJECTS.findIndex((p) => p.id === filtered[0].id);
+          if (nextIdx >= 0) {
+            worldMotion.selectedProjectIndex = nextIdx;
+            setSelectedProjectIndex(nextIdx);
+          }
+        }
+      }
+    },
+    [selectedProjectIndex]
+  );
+
+  const handleSelectProjectIndex = useCallback((idx: number) => {
+    const clamped = Math.max(0, Math.min(PROJECTS.length - 1, idx));
+    worldMotion.selectedProjectIndex = clamped;
+    worldMotion.hoveredProjectId = PROJECTS[clamped]?.id ?? null;
+    setSelectedProjectIndex(clamped);
+  }, []);
+
+  const handleSelectJourneyIndex = useCallback((idx: number) => {
+    const clamped = Math.max(0, Math.min(JOURNEY_STEPS.length - 1, idx));
+    worldMotion.selectedJourneyIndex = clamped;
+    setSelectedJourneyIndex(clamped);
+  }, []);
+
+  const handleSelectContact = useCallback(
+    (social: SocialChannel) => {
+      const idx = SOCIAL_CHANNELS.findIndex((c) => c.id === social.id);
+      if (idx >= 0) worldMotion.selectedContactIndex = idx;
+      setSelectedContactId(social.id);
+      if (social.id === 'email') {
+        void handleCopyEmail();
+      } else if (social.href.startsWith('http')) {
+        window.open(social.href, '_blank', 'noopener,noreferrer');
+      }
+    },
+    [handleCopyEmail]
+  );
+
+  const spatialSelection = useMemo<SpatialSelectionState>(
+    () => ({
+      aboutTab,
+      skillsTab,
+      selectedSkillIndex,
+      selectedTechIndex,
+      selectedServiceIndex,
+      projectFilter,
+      selectedProjectIndex,
+      selectedJourneyIndex,
+      selectedContactId,
+      istTime,
+    }),
+    [
+      aboutTab,
+      skillsTab,
+      selectedSkillIndex,
+      selectedTechIndex,
+      selectedServiceIndex,
+      projectFilter,
+      selectedProjectIndex,
+      selectedJourneyIndex,
+      selectedContactId,
+      istTime,
+    ]
+  );
+
+  const spatialHandlers = useMemo<SpatialWorldHandlers>(
+    () => ({
+      onSelectSkillIndex: handleSelectSkillIndex,
+      onSelectProject: (project, openModal) => {
+        const idx = PROJECTS.findIndex((p) => p.id === project.id);
+        if (idx >= 0) handleSelectProjectIndex(idx);
+        if (openModal) handleInspectProject(project);
+      },
+      onSelectJourneyIndex: handleSelectJourneyIndex,
+      onSelectContact: handleSelectContact,
+      onSelectAboutTab: handleSelectAboutTab,
+    }),
+    [
+      handleInspectProject,
+      handleSelectAboutTab,
+      handleSelectContact,
+      handleSelectJourneyIndex,
+      handleSelectProjectIndex,
+      handleSelectSkillIndex,
+    ]
+  );
+
   return (
     <MotionConfig reducedMotion="never">
       <div className="relative min-h-screen text-zinc-100">
@@ -185,6 +390,9 @@ export function App() {
               capabilities={capabilities}
               onWorldReady={() => setWorldReady(true)}
               onContextLost={() => setContextLost(true)}
+              modalOpen={Boolean(inspectedProject) || commandOpen}
+              spatialSelection={spatialSelection}
+              spatialHandlers={spatialHandlers}
             />
           </Suspense>
         ) : (
@@ -201,9 +409,30 @@ export function App() {
             heroSettled={entranceSettled}
             reducedMotion={false}
             webglAvailable={use3D}
+            use3D={use3D}
             modalOpen={Boolean(inspectedProject) || commandOpen}
           />
         </main>
+
+        {use3D && (
+          <SpatialHudControls
+            activeZone={activeZone}
+            entered={!preloaderVisible}
+            settled={entranceSettled}
+            selection={spatialSelection}
+            onSelectAboutTab={handleSelectAboutTab}
+            onSelectSkillsTab={handleSelectSkillsTab}
+            onSelectSkillIndex={handleSelectSkillIndex}
+            onSelectTechIndex={handleSelectTechIndex}
+            onSelectServiceIndex={handleSelectServiceIndex}
+            onSelectProjectFilter={handleSelectProjectFilter}
+            onSelectProjectIndex={handleSelectProjectIndex}
+            onInspectProject={handleInspectProject}
+            onSelectJourneyIndex={handleSelectJourneyIndex}
+            onSelectContact={handleSelectContact}
+            onCopyEmail={handleCopyEmail}
+          />
+        )}
 
         <FloatingDock
           activeZone={activeZone}

@@ -1,7 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { WORLD_ZONES, type ProjectItem } from '../../data/portfolioData';
+import {
+  BRAND_PROFILE,
+  JOURNEY_STEPS,
+  PROJECTS,
+  SERVICES,
+  SKILL_NODES,
+  SOCIAL_CHANNELS,
+  TECH_NODES,
+  WORLD_ZONES,
+  type ProjectItem,
+} from '../../data/portfolioData';
 import { worldMotion } from '../../state/worldStore';
 import { ambientAudio } from '../../audio/ambientAudio';
 import { HeroSection } from '../sections/HeroSection';
@@ -23,6 +33,7 @@ interface WorldSectionsProps {
   heroSettled: boolean;
   reducedMotion: boolean;
   webglAvailable: boolean;
+  use3D: boolean;
   modalOpen: boolean;
 }
 
@@ -35,6 +46,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
   heroSettled,
   reducedMotion,
   webglAvailable,
+  use3D,
   modalOpen,
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -437,7 +449,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       document.removeEventListener('visibilitychange', onVisibility);
       ctx.revert();
     };
-  }, [onZoneChange, reducedMotion]);
+  }, [onZoneChange, reducedMotion, use3D]);
 
   const handleLayoutChange = () => {
     if (refreshTimerRef.current !== null) {
@@ -448,6 +460,121 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       ScrollTrigger.refresh();
     }, 120);
   };
+
+  if (use3D) {
+    return (
+      <div ref={rootRef} className="relative w-full">
+        {/* 01 HOME — Spatial Scroll Anchor & Semantic Landmark */}
+        <section id="section-arrival" data-zone="0" aria-label="Introduction" className="min-h-svh">
+          <div className="sr-only">
+            <h1>{BRAND_PROFILE.brand}</h1>
+            <p>{BRAND_PROFILE.name} — {BRAND_PROFILE.location}</p>
+            <p>{BRAND_PROFILE.title}</p>
+            <p>{BRAND_PROFILE.tagline}</p>
+          </div>
+        </section>
+
+        {/* 02 ABOUT — Spatial Scroll Anchor & Semantic Landmark */}
+        <section id="section-about" data-zone="1" aria-label="About" className="min-h-svh">
+          <div className="sr-only">
+            <h2>About — Building directly from an Android phone.</h2>
+            {BRAND_PROFILE.aboutParagraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
+            <dl>
+              {BRAND_PROFILE.aboutTraits.map((t) => (
+                <div key={t.label}>
+                  <dt>{t.label}</dt>
+                  <dd>{t.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* 03 SKILLS — Spatial Scroll Anchor & Semantic Landmark */}
+        <section id="section-skills" data-zone="2" aria-label="Skills and Stack" className="min-h-svh">
+          <div className="sr-only">
+            <h2>Languages &amp; Core Stack</h2>
+            <ul>
+              {SKILL_NODES.map((s) => (
+                <li key={s.id}>
+                  {s.name} — {s.levelLabel}: {s.description} ({s.usage})
+                  {s.progress !== undefined && (
+                    <div
+                      role="meter"
+                      aria-label={`${s.name} learning progress`}
+                      aria-valuenow={s.progress}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      {s.progress}%
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <ul>
+              {TECH_NODES.map((t) => (
+                <li key={t.id}>{t.name} — {t.role}: {t.description}</li>
+              ))}
+            </ul>
+            <ul>
+              {SERVICES.map((srv) => (
+                <li key={srv.id}>{srv.title}: {srv.summary}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 04 PROJECTS — Spatial Scroll Anchor & Semantic Landmark */}
+        <section id="section-projects" data-zone="3" aria-label="Selected Projects" className="min-h-svh">
+          <div className="sr-only">
+            <h2>Recent Web &amp; Tooling Builds</h2>
+            <ul>
+              {PROJECTS.map((p) => (
+                <li key={p.id}>
+                  <h3>{p.name}</h3>
+                  <p>{p.description} {p.details}</p>
+                  {p.githubUrl && <a href={p.githubUrl}>{p.name} GitHub</a>}
+                  {p.liveUrl && <a href={p.liveUrl}>{p.name} Live Demo</a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 05 JOURNEY — Spatial Scroll Anchor & Semantic Landmark */}
+        <section id="section-journey" data-zone="4" aria-label="Journey" className="min-h-svh">
+          <div className="sr-only">
+            <h2>Step by step, shipped in public</h2>
+            <ol>
+              {JOURNEY_STEPS.map((st) => (
+                <li key={st.id}>
+                  {st.phase}: {st.title} — {st.description}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* 06 CONTACT — Spatial Scroll Anchor & Semantic Landmark */}
+        <section id="section-contact" data-zone="5" aria-label="Contact" className="min-h-svh">
+          <div className="sr-only">
+            <h2>Have a project in mind? Let&apos;s talk.</h2>
+            <p>{BRAND_PROFILE.email}</p>
+            <ul>
+              {SOCIAL_CHANNELS.map((c) => (
+                <li key={c.id}>
+                  <a href={c.href}>{c.label}: {c.handle}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div ref={rootRef} className="relative w-full">

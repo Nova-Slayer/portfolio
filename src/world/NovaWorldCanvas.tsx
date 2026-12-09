@@ -3,17 +3,28 @@ import { Canvas } from '@react-three/fiber';
 import type { DeviceCapabilities } from '../lib/utils';
 import { CameraRig } from './CameraRig';
 import { LiquidChromeScene } from './LiquidChromeScene';
+import {
+  SpatialInfoWorld,
+  type SpatialSelectionState,
+  type SpatialWorldHandlers,
+} from './SpatialInfoWorld';
 
 interface NovaWorldCanvasProps {
   capabilities: DeviceCapabilities;
   onWorldReady: () => void;
   onContextLost: () => void;
+  modalOpen: boolean;
+  spatialSelection: SpatialSelectionState;
+  spatialHandlers: SpatialWorldHandlers;
 }
 
 const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
   capabilities,
   onWorldReady,
   onContextLost,
+  modalOpen,
+  spatialSelection,
+  spatialHandlers,
 }) => {
   const [hidden, setHidden] = useState(false);
   const unmountedRef = useRef(false);
@@ -33,7 +44,11 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+    <div
+      className={`${modalOpen ? 'pointer-events-none' : 'pointer-events-auto'} fixed inset-0 z-0`}
+      style={{ touchAction: 'pan-y' }}
+      aria-hidden="true"
+    >
       <Canvas
         dpr={capabilities.dpr}
         frameloop={hidden ? 'never' : 'always'}
@@ -75,6 +90,12 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
           particleCount={capabilities.particleCount}
           subdivisions={capabilities.meshSubdivisions}
           reducedMotion={capabilities.prefersReducedMotion}
+        />
+
+        <SpatialInfoWorld
+          isMobile={capabilities.isMobileViewport}
+          selection={spatialSelection}
+          handlers={spatialHandlers}
         />
       </Canvas>
     </div>

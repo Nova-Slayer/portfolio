@@ -1,8 +1,13 @@
 import * as THREE from 'three';
+import type { ProjectGroup } from '../data/portfolioData';
+
+export type SkillsSpatialTab = 'skills' | 'stack' | 'services';
+export type AboutSpatialTab = 'bio' | 'profile' | 'pillars';
+export type ProjectFilterKey = 'all' | ProjectGroup;
 
 /**
- * Shared spatial motion state synced with GSAP ScrollTrigger and pointer input.
- * Read directly inside R3F useFrame for zero React re-renders per frame.
+ * Shared spatial motion & selection state synced with GSAP ScrollTrigger, pointer input,
+ * HUD controls, and interactive 3D world objects for zero React re-renders inside useFrame.
  */
 export const worldMotion = {
   progress: 0,
@@ -16,6 +21,15 @@ export const worldMotion = {
   focusOffset: new THREE.Vector3(0, 0, 0),
   focusTargetOffset: new THREE.Vector3(0, 0, 0),
   focusActive: false,
+  aboutTab: 'bio' as AboutSpatialTab,
+  skillsTab: 'skills' as SkillsSpatialTab,
+  selectedSkillIndex: 0,
+  selectedTechIndex: 0,
+  selectedServiceIndex: 0,
+  projectFilter: 'all' as ProjectFilterKey,
+  selectedProjectIndex: 0,
+  selectedJourneyIndex: 0,
+  selectedContactIndex: 0,
 };
 
 let focusTimerId: number | null = null;
