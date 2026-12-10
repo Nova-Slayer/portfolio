@@ -148,6 +148,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const zoneLineMats = useRef<Array<THREE.LineBasicMaterial[]>>([[], [], [], [], [], []]);
   const frontLayerRefs = useRef<Array<THREE.Group | null>>([]);
   const backLayerRefs = useRef<Array<THREE.Group | null>>([]);
+  const tetherRefs = useRef<Array<THREE.Line | null>>([]);
+  const lobeBeaconRefs = useRef<Array<THREE.Mesh | null>>([]);
   const railGroupRef = useRef<THREE.Group>(null);
   const trackDotRef = useRef<THREE.Mesh>(null);
 
@@ -163,6 +165,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   // Reusable math scratch objects (zero per-frame allocations)
   const scratchForward = useMemo(() => new THREE.Vector3(), []);
   const scratchAnchor = useMemo(() => new THREE.Vector3(), []);
+  const scratchInvCamQuat = useMemo(() => new THREE.Quaternion(), []);
+  const scratchLobeLocal = useMemo(() => new THREE.Vector3(), []);
+  const scratchCoreLocal = useMemo(() => new THREE.Vector3(), []);
 
   // Chrome shaders matching the existing Liquid Chrome world
   const accentChromeMat = useMemo(() => createLiquidChromeMaterial(0.08), []);
@@ -237,12 +242,24 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     return geo;
   }, [selection.selectedSkillIndex, skillLocalCoords]);
 
-  // Persistent 3D vertical spatial rail line geometry
+  // Persistent 3D vertical spatial rail line geometry + per-zone optical tether lines
   const railLineGeo = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.85, 0, 0, -0.85, 0], 3));
     return geo;
   }, []);
+
+  const tetherGeos = useMemo(
+    () =>
+      [0, 1, 2, 3, 4, 5].map(() => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3));
+        return g;
+      }),
+    []
+  );
+
+  const lobeBeaconGeo = useMemo(() => new THREE.OctahedronGeometry(0.052, 0), []);
 
   useEffect(() => () => skillConnLineGeo.dispose(), [skillConnLineGeo]);
 
@@ -330,6 +347,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       crispChromeMat.dispose();
       journeyCurveGeo.tube.dispose();
       railLineGeo.dispose();
+      lobeBeaconGeo.dispose();
+      tetherGeos.forEach((g) => g.dispose());
       Object.values(geos).forEach((g) => g.dispose());
       bundles.home.texture.dispose();
       bundles.about.texture.dispose();
@@ -383,6 +402,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         mkLineMat('#9bb4ff', 0.14),
         mkLineMat('#ffffff', 0.14),
       ],
+      tetherMats: [0, 1, 2, 3, 4, 5].map(
+        () => new THREE.LineBasicMaterial({ color: '#9bb4ff', transparent: true, opacity: 0, fog: false })
+      ),
     };
 
     zonePlateMats.current = [
@@ -398,6 +420,11 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     return m;
   }, [bundles]);
 
+  const tetherLines = useMemo(
+    () => [0, 1, 2, 3, 4, 5].map((i) => new THREE.Line(tetherGeos[i], materials.tetherMats[i])),
+    [materials.tetherMats, tetherGeos]
+  );
+
   useEffect(() => {
     return () => {
       materials.home.dispose();
@@ -410,6 +437,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       materials.railLine.dispose();
       materials.lines.forEach((m) => m.dispose());
       materials.backLines.forEach((m) => m.dispose());
+      materials.tetherMats.forEach((m) => m.dispose());
     };
   }, [materials]);
 
@@ -454,16 +482,22 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     scratchAnchor.copy(camera.position).addScaledVector(scratchForward, dist);
     root.position.copy(scratchAnchor);
     root.quaternion.copy(camera.quaternion);
+    scratchInvCamQuat.copy(camera.quaternion).invert();
 
-    // Responsive card sizing: HUGE & crisp on both portrait phones (90% width!) and desktops (~46% width!)
-    const targetWidth = narrow ? halfW * 1.8 : Math.min(halfW * 0.96, 2.25);
+    // Responsive card sizing: crisp FHD on both portrait phones (90% width) and desktops (~46% width)
+    const targetWidth = narrow ? halfW * 1.82 : Math.min(halfW * 0.96, 2.25);
     const baseScale = targetWidth / CARD_W;
-    const restX = narrow ? 0 : -halfW * 0.38;
-    const restY = narrow ? -halfH * 0.24 : 0.04;
+    const restX = narrow ? 0 : -halfW * 0.36;
+    const restY = narrow ? -halfH * 0.17 : 0.04;
 
-    // Entry arrival slide forward from shutter opening
-    const entryZ = (1 - entry) * -1.4;
-    const entryY = (1 - entry) * -0.45;
+    // Live Planet Heart in stage-local coordinates (destination during exit shrink)
+    scratchCoreLocal
+      .copy(worldMotion.planetCoreWorldPos)
+      .sub(camera.position)
+      .applyQuaternion(scratchInvCamQuat);
+    const coreX = THREE.MathUtils.clamp(scratchCoreLocal.x, -halfW * 0.92, halfW * 0.92);
+    const coreY = THREE.MathUtils.clamp(scratchCoreLocal.y, -halfH * 0.85, halfH * 0.85);
+    const coreZ = THREE.MathUtils.clamp(scratchCoreLocal.z + dist, -3.2, 0.4);
 
     // Update persistent left vertical spatial progress rail & diamond cleanly inside viewport edge
     if (railGroupRef.current) {
@@ -478,43 +512,85 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     zoneGroupRefs.current.forEach((group, idx) => {
       if (!group) return;
       const { weight, delta: signedDelta } = getZoneWeightAndDelta(p, idx);
+      const tetherObj = tetherRefs.current[idx];
+      const beaconObj = lobeBeaconRefs.current[idx];
 
       if (weight <= 0.004 || entry <= 0.01) {
         zoneWeightsRef.current[idx] = 0;
         group.visible = false;
+        if (tetherObj) tetherObj.visible = false;
+        if (beaconObj) beaconObj.visible = false;
         return;
       }
       zoneWeightsRef.current[idx] = weight;
       group.visible = true;
+      if (tetherObj) tetherObj.visible = true;
+      if (beaconObj) beaconObj.visible = true;
 
-      // Clear Vertical 3D Conveyor:
-      // Scrolling DOWN brings incoming card smoothly UP from below/depth (delta < 0 -> y < 0)
-      // and glides outgoing card cleanly UP & away (delta > 0 -> y > 0).
-      // Scrolling UP reverses identically!
-      const conveyorY = signedDelta * halfH * 1.38;
-      const conveyorZ = -Math.abs(signedDelta) * 1.35 + (signedDelta < 0 ? signedDelta * 0.45 : 0);
-      const conveyorRotX = -signedDelta * 0.36;
+      // Live rotating Chrome Lobe origin in camera-stage coordinates
+      const lobeWorld = worldMotion.lobeWorldPositions[idx] ?? worldMotion.planetCoreWorldPos;
+      scratchLobeLocal.copy(lobeWorld).sub(camera.position).applyQuaternion(scratchInvCamQuat);
+      const lx = THREE.MathUtils.clamp(scratchLobeLocal.x, -halfW * 0.9, halfW * 0.9);
+      const ly = THREE.MathUtils.clamp(scratchLobeLocal.y, -halfH * 0.84, halfH * 0.84);
+      const lz = THREE.MathUtils.clamp(scratchLobeLocal.z + dist, -3.0, 0.5);
+
+      // Smooth bidirectional scroll curve:
+      // Approaching (signedDelta < 0): emerges from rotating Planet Lobe (scale 0.06 -> 1.00)
+      // Departing (signedDelta > 0): shrinks gracefully back toward Planet Heart (scale 1.00 -> 0.08)
+      // Reversing scroll up reverses every step identically!
+      const isEntering = signedDelta <= 0;
+      const morphT = isEntering
+        ? smoothstep01(1 + signedDelta)
+        : smoothstep01(1 - signedDelta);
+
+      const scaleEase = (0.06 + morphT * 0.94) * (0.1 + entry * 0.9);
+      const startX = isEntering ? lx : coreX;
+      const startY = isEntering ? ly : coreY;
+      const startZ = isEntering ? lz : coreZ;
+
+      const curX = THREE.MathUtils.lerp(startX, restX, morphT * entry);
+      const curY =
+        THREE.MathUtils.lerp(startY, restY, morphT * entry) +
+        Math.sin(morphT * Math.PI) * (isEntering ? -0.14 : 0.14);
+      const curZ = THREE.MathUtils.lerp(startZ, 0, morphT * entry);
 
       const pointerYaw = narrow ? 0 : worldMotion.pointerX * 0.065;
       const pointerPitch = narrow ? 0 : -worldMotion.pointerY * 0.045;
       const velTilt = THREE.MathUtils.clamp(vel * 0.045, -0.1, 0.1);
       const pulseLift = idx === worldMotion.activeZone ? pulse * 0.04 : 0;
       const pulsePitch = idx === worldMotion.activeZone ? pulse * 0.06 : 0;
+      const morphSpin = (1 - morphT) * (isEntering ? 0.45 : -0.38);
 
       group.position.set(
-        restX,
-        restY + conveyorY + entryY + pulseLift + Math.sin(t * 0.85 + idx) * 0.015,
-        conveyorZ + entryZ + pulse * 0.08
+        curX,
+        curY + pulseLift + Math.sin(t * 0.85 + idx) * 0.015,
+        curZ + pulse * 0.08
       );
       group.rotation.set(
-        conveyorRotX + pointerPitch + velTilt + pulsePitch,
-        (narrow ? 0 : 0.09) + pointerYaw,
+        (1 - morphT) * (isEntering ? 0.28 : -0.24) + pointerPitch + velTilt + pulsePitch,
+        (narrow ? 0 : 0.09) + pointerYaw + morphSpin,
         velTilt * -0.35
       );
-      group.scale.setScalar(baseScale * (0.82 + weight * 0.18) * (0.88 + entry * 0.12) * (1 + pulse * 0.025));
+      group.scale.setScalar(baseScale * scaleEase * (1 + pulse * 0.025));
+
+      // Update live Chrome Lobe Beacon & Glowing Optical Tether directly from rotating lobe -> card notch
+      if (beaconObj) {
+        beaconObj.position.set(lx, ly, lz);
+        beaconObj.rotation.y = t * 1.4 + idx;
+        beaconObj.scale.setScalar(weight * entry);
+      }
+      if (tetherObj) {
+        const posAttr = tetherGeos[idx].getAttribute('position') as THREE.BufferAttribute;
+        const attachX = curX + (narrow ? 0 : CARD_W * 0.44 * baseScale * scaleEase);
+        const attachY = curY + (narrow ? CARD_H * 0.42 * baseScale * scaleEase : 0);
+        posAttr.setXYZ(0, lx, ly, lz);
+        posAttr.setXYZ(1, attachX, attachY, curZ);
+        posAttr.needsUpdate = true;
+        materials.tetherMats[idx].opacity = weight * entry * 0.48;
+      }
 
       // Parallax & kinetic Z-layer separation between back blueprint grid, mid text slab & front corner brackets
-      const layerSpread = Math.abs(signedDelta) * 0.12 + pulse * 0.045;
+      const layerSpread = (1 - morphT) * 0.18 + pulse * 0.045;
       const frontL = frontLayerRefs.current[idx];
       const backL = backLayerRefs.current[idx];
       if (frontL) {
@@ -524,7 +600,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         backL.position.set(-worldMotion.pointerX * 0.035, -worldMotion.pointerY * 0.025, -0.09 - layerSpread);
       }
 
-      const alpha = weight * entry;
+      const alpha = Math.min(1, weight * 1.35) * entry;
       for (const pm of zonePlateMats.current[idx] ?? []) {
         pm.opacity = alpha * 0.96;
       }
@@ -642,6 +718,25 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
           <octahedronGeometry args={[0.04, 0]} />
         </mesh>
       </group>
+
+      {/* Per-zone Optical Tether Chord & Chrome Lobe Emission Nodes */}
+      {[0, 1, 2, 3, 4, 5].map((idx) => (
+        <React.Fragment key={`tether-${idx}`}>
+          <primitive
+            object={tetherLines[idx]}
+            ref={(el: THREE.Line | null) => {
+              tetherRefs.current[idx] = el;
+            }}
+          />
+          <mesh
+            ref={(el) => {
+              lobeBeaconRefs.current[idx] = el;
+            }}
+            geometry={lobeBeaconGeo}
+            material={accentChromeMat}
+          />
+        </React.Fragment>
+      ))}
 
       {/* 01 HOME — Chamfered Monolith + Orbiting Octahedron Beacon */}
       {renderZoneShell(

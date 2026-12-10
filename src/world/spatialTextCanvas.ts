@@ -345,6 +345,10 @@ export function drawAboutUnifiedPlate(bundle: SpatialCanvasBundle, tab: 'bio' | 
       ctx.font = `600 36px ${FONT_MONO}`;
       ctx.fillText('02 / 06  ·  ABOUT & WORKFLOW', 96, 122);
 
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+      ctx.font = `600 24px ${FONT_MONO}`;
+      ctx.fillText('VIEW: [ 01 BIO ]  ·  02 PROFILE', VIRTUAL_W - 600, 122);
+
       ctx.fillStyle = '#fafafa';
       ctx.font = `700 88px ${FONT_DISPLAY}`;
       ctx.fillText('Building directly from', 96, 246);
@@ -371,6 +375,10 @@ export function drawAboutUnifiedPlate(bundle: SpatialCanvasBundle, tab: 'bio' | 
       ctx.fillStyle = '#c4b5fd';
       ctx.font = `600 36px ${FONT_MONO}`;
       ctx.fillText('02 / 06  ·  DEVELOPER DOSSIER', 96, 122);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+      ctx.font = `600 24px ${FONT_MONO}`;
+      ctx.fillText('VIEW: 01 BIO  ·  [ 02 PROFILE ]', VIRTUAL_W - 600, 122);
 
       ctx.fillStyle = '#fafafa';
       ctx.font = `700 82px ${FONT_DISPLAY}`;
@@ -644,7 +652,16 @@ export function drawProjectPlate(
     ctx.font = `400 42px ${FONT_SANS}`;
     wrapText(ctx, project.details, 96, afterDesc + 24, VIRTUAL_W - 560, 58, 3);
 
-    drawPillRow(ctx, project.technologies, 96, VIRTUAL_H - 172, VIRTUAL_W - 220, project.accentColor);
+    drawPillRow(ctx, project.technologies, 96, VIRTUAL_H - 188, VIRTUAL_W - 220, project.accentColor);
+
+    // Subtle 4-project progress dots at bottom-left
+    const projIdx = PROJECTS.findIndex((p) => p.id === project.id);
+    for (let i = 0; i < PROJECTS.length; i += 1) {
+      const isCur = i === projIdx;
+      drawRoundedRect(ctx, 96 + i * 56, VIRTUAL_H - 72, isCur ? 42 : 18, 10, 5);
+      ctx.fillStyle = isCur ? '#ffffff' : 'rgba(255, 255, 255, 0.22)';
+      ctx.fill();
+    }
 
     ctx.fillStyle = '#9bb4ff';
     ctx.font = `600 28px ${FONT_MONO}`;

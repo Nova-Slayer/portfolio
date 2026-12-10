@@ -21,6 +21,8 @@ export const worldMotion = {
   focusOffset: new THREE.Vector3(0, 0, 0),
   focusTargetOffset: new THREE.Vector3(0, 0, 0),
   focusActive: false,
+  planetCoreWorldPos: new THREE.Vector3(0, 0, 0),
+  lobeWorldPositions: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, 0)),
   aboutTab: 'bio' as AboutSpatialTab,
   skillsTab: 'skills' as SkillsSpatialTab,
   selectedSkillIndex: 0,

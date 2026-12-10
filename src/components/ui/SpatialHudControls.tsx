@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -316,13 +317,20 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
                     onSelectAboutTab(tab);
                   }}
                   className={cn(
-                    'fluid-interactive rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase',
+                    'fluid-interactive relative rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase',
                     active
-                      ? 'bg-zinc-100 font-semibold text-[#030305]'
+                      ? 'font-semibold text-[#030305]'
                       : 'border border-white/12 text-zinc-300 hover:border-white/35 hover:text-white'
                   )}
                 >
-                  {tab === 'bio' ? 'Background Bio' : 'Quick Profile'}
+                  {active && (
+                    <motion.span
+                      layoutId="hud-about-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-zinc-100"
+                    />
+                  )}
+                  <span className="relative z-10">{tab === 'bio' ? 'Background Bio' : 'Quick Profile'}</span>
                 </button>
               );
             })}
@@ -426,25 +434,33 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
         {activeZone === 3 && (
           <>
             <div role="group" aria-label="Filter projects" className="flex items-center gap-1 rounded-full border border-white/10 p-0.5">
-              {PROJECT_FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={selection.projectFilter === f.id}
-                  onClick={() => {
-                    ambientAudio.playSelect();
-                    onSelectProjectFilter(f.id);
-                  }}
-                  className={cn(
-                    'rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors',
-                    selection.projectFilter === f.id
-                      ? 'bg-zinc-100 font-semibold text-[#030305]'
-                      : 'text-zinc-400 hover:text-white'
-                  )}
-                >
-                  {f.label}
-                </button>
-              ))}
+              {PROJECT_FILTERS.map((f) => {
+                const active = selection.projectFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      ambientAudio.playSelect();
+                      onSelectProjectFilter(f.id);
+                    }}
+                    className={cn(
+                      'relative rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors',
+                      active ? 'font-semibold text-[#030305]' : 'text-zinc-400 hover:text-white'
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="hud-proj-filter-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-zinc-100"
+                      />
+                    )}
+                    <span className="relative z-10">{f.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex items-center gap-1">

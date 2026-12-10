@@ -228,31 +228,36 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
       coreRef.current.scale.setScalar(
         THREE.MathUtils.damp(coreRef.current.scale.x, coreScale, 7, dt)
       );
-      coreRef.current.rotation.y = p * 2.4 + t * 0.18 + worldMotion.pointerX * 0.24;
-      coreRef.current.rotation.x = Math.sin(t * 0.4) * 0.14 - worldMotion.pointerY * 0.20;
+      coreRef.current.rotation.y = p * Math.PI * 2.5 + t * 0.18 + worldMotion.pointerX * 0.24;
+      coreRef.current.rotation.x = Math.sin(p * Math.PI * 2 + t * 0.4) * 0.2 - worldMotion.pointerY * 0.2;
       coreRef.current.position.x = THREE.MathUtils.damp(
         coreRef.current.position.x,
         portalAperture * 2.55,
         6,
         dt
       );
+      coreRef.current.getWorldPosition(worldMotion.planetCoreWorldPos);
     }
 
     LOBE_SEEDS.forEach((seed, idx) => {
       const lobe = lobeRefs.current[idx];
       if (!lobe) return;
-      const angleOffset = t * seed.orbitSpeed + seed.phase + p * 2.2;
-      const spread = 1.06 + split * 2.6 + portalAperture * 1.3;
-      const dx = seed.dir[0] * spread + Math.cos(angleOffset) * 0.48 * split;
-      const dy = seed.dir[1] * spread + Math.sin(angleOffset * 0.85) * 0.38 * split;
-      const dz = seed.dir[2] * spread * 0.88;
+      const isZoneLobe = worldMotion.activeZone === idx;
+      const planetAngle = p * Math.PI * 2.5;
+      const angleOffset = t * seed.orbitSpeed + seed.phase + planetAngle;
+      const spread = 1.08 + split * 2.5 + portalAperture * 1.25;
+      const dx = seed.dir[0] * spread + Math.cos(angleOffset) * (0.48 + split * 0.36);
+      const dy = seed.dir[1] * spread + Math.sin(angleOffset * 0.85) * (0.36 + split * 0.28);
+      const dz = seed.dir[2] * spread * 0.88 + Math.sin(angleOffset) * 0.24;
 
       lobe.position.x = THREE.MathUtils.damp(lobe.position.x, dx, 6, dt);
       lobe.position.y = THREE.MathUtils.damp(lobe.position.y, dy, 6, dt);
       lobe.position.z = THREE.MathUtils.damp(lobe.position.z, dz, 6, dt);
-      lobe.scale.setScalar(seed.radius * (0.64 + split * 0.44));
-      lobe.rotation.y += dt * (0.3 + split * 0.52);
-      lobe.rotation.x += dt * 0.2;
+      const targetLobeScale = seed.radius * (0.64 + split * 0.42) * (isZoneLobe ? 1.16 : 1.0);
+      lobe.scale.setScalar(THREE.MathUtils.damp(lobe.scale.x, targetLobeScale, 7, dt));
+      lobe.rotation.y += dt * (0.32 + split * 0.52);
+      lobe.rotation.x += dt * 0.22;
+      lobe.getWorldPosition(worldMotion.lobeWorldPositions[idx]);
     });
 
     if (ringARef.current) {
