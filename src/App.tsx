@@ -157,16 +157,31 @@ export function App() {
           setAboutTab(next);
           ambientAudio.playSelect();
         } else if (worldMotion.activeZone === 2) {
-          const next = (worldMotion.selectedSkillIndex + dir + SKILL_NODES.length) % SKILL_NODES.length;
-          worldMotion.skillsTab = 'skills';
-          worldMotion.selectedSkillIndex = next;
-          setSkillsTab('skills');
-          setSelectedSkillIndex(next);
+          if (worldMotion.skillsTab === 'stack') {
+            const next = (worldMotion.selectedTechIndex + dir + TECH_NODES.length) % TECH_NODES.length;
+            worldMotion.selectedTechIndex = next;
+            setSelectedTechIndex(next);
+          } else if (worldMotion.skillsTab === 'services') {
+            const next = (worldMotion.selectedServiceIndex + dir + SERVICES.length) % SERVICES.length;
+            worldMotion.selectedServiceIndex = next;
+            setSelectedServiceIndex(next);
+          } else {
+            const next = (worldMotion.selectedSkillIndex + dir + SKILL_NODES.length) % SKILL_NODES.length;
+            worldMotion.selectedSkillIndex = next;
+            setSelectedSkillIndex(next);
+          }
           ambientAudio.playSelect();
         } else if (worldMotion.activeZone === 3) {
-          const next = (worldMotion.selectedProjectIndex + dir + PROJECTS.length) % PROJECTS.length;
-          worldMotion.selectedProjectIndex = next;
-          setSelectedProjectIndex(next);
+          const activeFilter = worldMotion.projectFilter;
+          const filtered =
+            activeFilter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.group === activeFilter);
+          const pool = filtered.length > 0 ? filtered : PROJECTS;
+          const currentProj = PROJECTS[worldMotion.selectedProjectIndex] ?? pool[0];
+          const curInPool = Math.max(0, pool.findIndex((p) => p.id === currentProj.id));
+          const targetProj = pool[(curInPool + dir + pool.length) % pool.length] ?? PROJECTS[0];
+          const nextIdx = Math.max(0, PROJECTS.findIndex((p) => p.id === targetProj.id));
+          worldMotion.selectedProjectIndex = nextIdx;
+          setSelectedProjectIndex(nextIdx);
           ambientAudio.playSelect();
         } else if (worldMotion.activeZone === 4) {
           const next = (worldMotion.selectedJourneyIndex + dir + JOURNEY_STEPS.length) % JOURNEY_STEPS.length;

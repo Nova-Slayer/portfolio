@@ -357,7 +357,7 @@ export const PROJECTS: ProjectItem[] = [
       'Interactive web portfolio bringing together projects, technical exploration, and responsive 3D geometry built around mobile and desktop browsers.',
     technologies: ['TypeScript', 'React', 'Three.js'],
     githubUrl: 'https://github.com/Nova-Slayer/portfolio',
-    liveUrl: 'https://nvsl.netlify.app',
+    liveUrl: 'https://nvsl-one.vercel.app',
     accentColor: '#8b5cf6',
     sculpture: 'spatial-frame',
     position: [4.1, 2.1, -125],

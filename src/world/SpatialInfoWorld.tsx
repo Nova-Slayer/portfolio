@@ -759,8 +759,10 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         if (!node) return;
         const ch = SOCIAL_CHANNELS[idx];
         const angle = ch.angle + t * 0.24;
-        const r = narrow ? 0.58 : 0.7;
-        node.position.set(Math.cos(angle) * r, Math.sin(angle) * 0.35 + 0.85, Math.sin(angle) * 0.2);
+        const rx = narrow ? 0.54 : 0.68;
+        const ry = narrow ? 0.16 : 0.2;
+        const cy = narrow ? 0.94 : 0.96;
+        node.position.set(Math.cos(angle) * rx, Math.sin(angle) * ry + cy, Math.sin(angle) * 0.2);
       });
     }
   });
@@ -1101,8 +1103,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         />,
         undefined,
         <group ref={contactRingGroupRef}>
-          <mesh material={crispChromeMat} position={[0, 0.85, 0]} rotation={[Math.PI * 0.44, 0, 0]}>
-            <torusGeometry args={[0.64, 0.011, 10, 48]} />
+          <mesh material={crispChromeMat} position={[0, compactMode ? 0.94 : 0.96, 0]} rotation={[Math.PI * 0.44, 0, 0]}>
+            <torusGeometry args={[compactMode ? 0.54 : 0.64, 0.011, 10, 48]} />
           </mesh>
           {SOCIAL_CHANNELS.map((social, idx) => (
             <group

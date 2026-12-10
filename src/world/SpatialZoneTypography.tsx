@@ -242,14 +242,14 @@ export const AboutZoneTypography: React.FC<AboutTypographyProps> = ({
               ref={registerText(zoneIdx, 'about-p1', 0.96)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(44)}
-              lineHeight={1.34}
+              fontSize={toCardSize(42)}
+              lineHeight={1.31}
               maxWidth={toCardSize(1660)}
               color="#e4e4e7"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(408), 0]}
+              position={[toCardX(96), toCardY(398), 0]}
             >
               {BRAND_PROFILE.aboutParagraphs[0]}
             </Text>
@@ -257,14 +257,14 @@ export const AboutZoneTypography: React.FC<AboutTypographyProps> = ({
               ref={registerText(zoneIdx, 'about-p2', 0.88)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(40)}
-              lineHeight={1.34}
+              fontSize={toCardSize(39)}
+              lineHeight={1.32}
               maxWidth={toCardSize(1660)}
               color="#a1a1aa"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(636), 0]}
+              position={[toCardX(96), toCardY(648), 0]}
             >
               {BRAND_PROFILE.aboutParagraphs[1]}
             </Text>
@@ -1084,6 +1084,12 @@ export const ContactZoneTypography: React.FC<ContactTypographyProps> = ({
             e.stopPropagation();
             onCopyEmail();
           }}
+          onPointerOver={() => {
+            if (typeof document !== 'undefined') document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            if (typeof document !== 'undefined') document.body.style.cursor = '';
+          }}
         >
           {BRAND_PROFILE.email}
         </Text>
@@ -1111,6 +1117,7 @@ export const ChannelBadgeTypography: React.FC<ChannelBadgeTypographyProps> = ({
       material={baseMat}
       font={FONT_PATHS.display}
       fontSize={0.056}
+      maxWidth={0.56}
       color={active ? '#ffffff' : '#e4e4e7'}
       anchorX="left"
       anchorY="middle"
@@ -1123,7 +1130,8 @@ export const ChannelBadgeTypography: React.FC<ChannelBadgeTypographyProps> = ({
       ref={registerText(5, `ch-hdl-${social.id}`, 0.88)}
       material={baseMat}
       font={FONT_PATHS.mono}
-      fontSize={0.036}
+      fontSize={social.handle.length > 18 ? 0.0245 : 0.035}
+      maxWidth={0.56}
       color={active ? '#9bb4ff' : '#a1a1aa'}
       anchorX="left"
       anchorY="middle"
