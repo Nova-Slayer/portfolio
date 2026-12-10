@@ -76,6 +76,8 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
   const ringBRef = useRef<THREE.Mesh>(null);
   const ringCRef = useRef<THREE.Mesh>(null);
   const haloWireRef = useRef<THREE.LineSegments>(null);
+  const emitterHaloRef = useRef<THREE.Mesh>(null);
+  const beltRef = useRef<THREE.Points>(null);
   const lobeRefs = useRef<Array<THREE.Mesh | null>>([]);
   const particlesRef = useRef<THREE.Points>(null);
 
@@ -84,6 +86,10 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
   const ringMat = useMemo(() => createLiquidChromeMaterial(0.0), []);
   const haloWireMat = useMemo(
     () => new THREE.LineBasicMaterial({ color: '#9bb4ff', transparent: true, opacity: 0.18 }),
+    []
+  );
+  const emitterHaloMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: '#9bb4ff', transparent: true, opacity: 0.55 }),
     []
   );
 
@@ -116,6 +122,41 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
   const ringBGeo = useMemo(() => new THREE.TorusGeometry(3.18, 0.04, tubeSeg, torusSeg), [tubeSeg, torusSeg]);
   const ringCGeo = useMemo(() => new THREE.TorusGeometry(2.12, 0.022, 12, torusSeg), [torusSeg]);
   const haloWireGeo = useMemo(() => new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(3.85, 1)), []);
+  const emitterHaloGeo = useMemo(() => new THREE.TorusGeometry(0.74, 0.018, 10, 48), []);
+
+  const beltGeo = useMemo(() => {
+    const count = isLow ? 64 : 110;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const scales = new Float32Array(count);
+    const phases = new Float32Array(count);
+    const cSilver = new THREE.Color('#e4e4e7');
+    const cAccent = new THREE.Color('#9bb4ff');
+
+    for (let i = 0; i < count; i += 1) {
+      const i3 = i * 3;
+      const a = (i / count) * Math.PI * 2;
+      const s = Math.sin(i * 47.17) * 19381.4;
+      const jitter = s - Math.floor(s);
+      const radius = 3.45 + jitter * 0.55;
+      positions[i3] = Math.cos(a) * radius;
+      positions[i3 + 1] = (jitter - 0.5) * 0.22;
+      positions[i3 + 2] = Math.sin(a) * radius;
+      const col = i % 3 === 0 ? cAccent : cSilver;
+      colors[i3] = col.r;
+      colors[i3 + 1] = col.g;
+      colors[i3 + 2] = col.b;
+      scales[i] = 1.0 + jitter * 1.4;
+      phases[i] = a;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+    return geo;
+  }, [isLow]);
 
   const particleGeo = useMemo(() => {
     const positions = new Float32Array(particleCount * 3);
@@ -167,11 +208,14 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
       ringBGeo.dispose();
       ringCGeo.dispose();
       haloWireGeo.dispose();
+      emitterHaloGeo.dispose();
+      beltGeo.dispose();
       particleGeo.dispose();
       coreMat.dispose();
       lobeMat.dispose();
       ringMat.dispose();
       haloWireMat.dispose();
+      emitterHaloMat.dispose();
       particleMat.dispose();
     };
   }, [
@@ -181,11 +225,14 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
     ringBGeo,
     ringCGeo,
     haloWireGeo,
+    emitterHaloGeo,
+    beltGeo,
     particleGeo,
     coreMat,
     lobeMat,
     ringMat,
     haloWireMat,
+    emitterHaloMat,
     particleMat,
   ]);
 
@@ -287,6 +334,25 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
       haloWireMat.opacity = 0.09 + split * 0.12;
     }
 
+    if (emitterHaloRef.current) {
+      const activeLobe = lobeRefs.current[worldMotion.activeZone] ?? lobeRefs.current[0];
+      if (activeLobe) {
+        emitterHaloRef.current.position.lerp(activeLobe.position, Math.min(1, dt * 8));
+        const pulseScale = (activeLobe.scale.x * 1.45) * (1 + Math.sin(t * 2.4) * 0.08);
+        emitterHaloRef.current.scale.setScalar(
+          THREE.MathUtils.damp(emitterHaloRef.current.scale.x, pulseScale, 8, dt)
+        );
+      }
+      emitterHaloRef.current.rotation.x = t * 0.85 + p * Math.PI;
+      emitterHaloRef.current.rotation.y = t * 1.1;
+      emitterHaloMat.opacity = 0.32 + Math.sin(t * 2.6) * 0.14 + velocityRipple * 1.2;
+    }
+
+    if (beltRef.current) {
+      beltRef.current.rotation.y = t * 0.065 + p * 1.35;
+      beltRef.current.rotation.z = Math.sin(t * 0.18 + p) * 0.12;
+    }
+
     if (particlesRef.current) {
       particlesRef.current.rotation.y = t * 0.025 + p * 0.4;
     }
@@ -310,10 +376,16 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
         />
       ))}
 
+      {/* Active Lobe Emitter Halo Ring */}
+      <mesh ref={emitterHaloRef} geometry={emitterHaloGeo} material={emitterHaloMat} />
+
       {/* 3 Concentric Brushed Chrome Kinetic Gimbal Rings */}
       <mesh ref={ringARef} geometry={ringAGeo} material={ringMat} rotation={[Math.PI * 0.32, 0.2, 0]} />
       <mesh ref={ringBRef} geometry={ringBGeo} material={ringMat} rotation={[-0.3, 0.4, -Math.PI * 0.24]} />
       <mesh ref={ringCRef} geometry={ringCGeo} material={ringMat} rotation={[-0.56, 0, 0.25]} />
+
+      {/* Equatorial Chrome Orbital Dust Belt */}
+      <points ref={beltRef} geometry={beltGeo} material={particleMat} rotation={[0.38, 0, -0.22]} />
 
       {/* Subtle Outer Geodesic Wireframe Atmospheric Ring */}
       <lineSegments ref={haloWireRef} geometry={haloWireGeo} material={haloWireMat} />

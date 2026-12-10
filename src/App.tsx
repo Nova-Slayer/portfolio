@@ -131,9 +131,9 @@ export function App() {
   // Global Ctrl+K / Cmd+K / '/' shortcut for Quick Command Menu
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target;
       const inEditable = Boolean(
-        target?.closest('input, textarea, select, [contenteditable="true"]')
+        target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')
       );
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -146,6 +146,34 @@ export function App() {
       if (e.key === '/' && !inEditable && !inspectedProject && !commandOpen) {
         e.preventDefault();
         setCommandOpen(true);
+        return;
+      }
+
+      if (!inEditable && !inspectedProject && !commandOpen && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        const dir = e.key === 'ArrowRight' ? 1 : -1;
+        if (worldMotion.activeZone === 1) {
+          const next = worldMotion.aboutTab === 'bio' ? 'profile' : 'bio';
+          worldMotion.aboutTab = next;
+          setAboutTab(next);
+          ambientAudio.playSelect();
+        } else if (worldMotion.activeZone === 2) {
+          const next = (worldMotion.selectedSkillIndex + dir + SKILL_NODES.length) % SKILL_NODES.length;
+          worldMotion.skillsTab = 'skills';
+          worldMotion.selectedSkillIndex = next;
+          setSkillsTab('skills');
+          setSelectedSkillIndex(next);
+          ambientAudio.playSelect();
+        } else if (worldMotion.activeZone === 3) {
+          const next = (worldMotion.selectedProjectIndex + dir + PROJECTS.length) % PROJECTS.length;
+          worldMotion.selectedProjectIndex = next;
+          setSelectedProjectIndex(next);
+          ambientAudio.playSelect();
+        } else if (worldMotion.activeZone === 4) {
+          const next = (worldMotion.selectedJourneyIndex + dir + JOURNEY_STEPS.length) % JOURNEY_STEPS.length;
+          worldMotion.selectedJourneyIndex = next;
+          setSelectedJourneyIndex(next);
+          ambientAudio.playSelect();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -339,8 +367,12 @@ export function App() {
       onSelectJourneyIndex: handleSelectJourneyIndex,
       onSelectContact: handleSelectContact,
       onSelectAboutTab: handleSelectAboutTab,
+      onCopyEmail: () => {
+        void handleCopyEmail();
+      },
     }),
     [
+      handleCopyEmail,
       handleInspectProject,
       handleSelectAboutTab,
       handleSelectContact,

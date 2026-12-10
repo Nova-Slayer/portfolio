@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import type { DeviceCapabilities } from '../lib/utils';
 import { CameraRig } from './CameraRig';
@@ -96,13 +96,15 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
           reducedMotion={capabilities.prefersReducedMotion}
         />
 
-        <SpatialInfoWorld
-          isMobile={capabilities.isMobileViewport}
-          textureWidth={capabilities.textureWidth}
-          textureHeight={capabilities.textureHeight}
-          selection={spatialSelection}
-          handlers={spatialHandlers}
-        />
+        <Suspense fallback={null}>
+          <SpatialInfoWorld
+            isMobile={capabilities.isMobileViewport}
+            textureWidth={capabilities.textureWidth}
+            textureHeight={capabilities.textureHeight}
+            selection={spatialSelection}
+            handlers={spatialHandlers}
+          />
+        </Suspense>
       </Canvas>
     </div>
   );

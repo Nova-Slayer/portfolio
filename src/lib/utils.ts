@@ -62,7 +62,7 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
   const prefersReducedMotion = false;
   const cores = navigator.hardwareConcurrency || 4;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
-  const nativeDpr = Math.min(2, window.devicePixelRatio || 1.5);
+  const rawDpr = Math.min(3, window.devicePixelRatio || 1.5);
 
   let tier: QualityTier = 'high';
   if (isMobileViewport || isAndroid || cores <= 4 || memory <= 4) {
@@ -71,9 +71,11 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
     tier = 'balanced';
   }
 
-  const targetMaxDpr = isMobileViewport
-    ? Math.min(1.75, Math.max(1.35, nativeDpr))
-    : Math.min(2.0, Math.max(1.5, nativeDpr));
+  // Pixel-budget DPR: allow native 2.5x–3.0x on high-DPI phones so 3D SDF text stays Retina-sharp
+  // while keeping total WebGL pixel fill rate well within 60 FPS GPU budgets on large monitors.
+  const maxPixelBudget = isMobileViewport ? 2_900_000 : 4_600_000;
+  const budgetDpr = Math.sqrt(maxPixelBudget / area);
+  const targetMaxDpr = Math.max(1.5, Math.min(rawDpr, budgetDpr));
 
   return {
     webglAvailable,
@@ -85,7 +87,7 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
     dpr: [1, Number(targetMaxDpr.toFixed(2))],
     particleCount: tier === 'mobile' ? 75 : tier === 'balanced' ? 115 : 150,
     meshSubdivisions: tier === 'mobile' ? 40 : tier === 'balanced' ? 52 : 64,
-    textureWidth: tier === 'mobile' ? 1536 : 1920,
-    textureHeight: tier === 'mobile' ? 960 : 1200,
+    textureWidth: tier === 'mobile' ? 1536 : 2048,
+    textureHeight: tier === 'mobile' ? 960 : 1280,
   };
 }

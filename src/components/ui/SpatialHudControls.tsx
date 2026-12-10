@@ -233,7 +233,11 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
         aria-label="Interactive spatial section controls"
         className="chrome-surface pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl px-2.5 py-1.5 shadow-2xl sm:rounded-full"
       >
-        {activeZone === 0 && (
+        <div
+          key={`hud-zone-${activeZone}`}
+          className="swiss-panel-enter flex max-w-full flex-wrap items-center justify-center gap-1.5"
+        >
+          {activeZone === 0 && (
           <>
             <button
               type="button"
@@ -343,24 +347,32 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
         {activeZone === 2 && (
           <>
             <div className="flex items-center gap-1 rounded-full border border-white/10 p-0.5">
-              {(['skills', 'stack', 'services'] as SkillsSpatialTab[]).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => {
-                    ambientAudio.playSelect();
-                    onSelectSkillsTab(tab);
-                  }}
-                  className={cn(
-                    'rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors',
-                    selection.skillsTab === tab
-                      ? 'bg-zinc-100 font-semibold text-[#030305]'
-                      : 'text-zinc-400 hover:text-white'
-                  )}
-                >
-                  {tab}
-                </button>
-              ))}
+              {(['skills', 'stack', 'services'] as SkillsSpatialTab[]).map((tab) => {
+                const active = selection.skillsTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => {
+                      ambientAudio.playSelect();
+                      onSelectSkillsTab(tab);
+                    }}
+                    className={cn(
+                      'relative rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors',
+                      active ? 'font-semibold text-[#030305]' : 'text-zinc-400 hover:text-white'
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="hud-skills-tab-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-zinc-100"
+                      />
+                    )}
+                    <span className="relative z-10">{tab}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-1">
@@ -540,25 +552,35 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
 
         {activeZone === 4 && (
           <div className="flex flex-wrap items-center justify-center gap-1">
-            {JOURNEY_STEPS.map((step, idx) => (
-              <button
-                key={step.id}
-                type="button"
-                aria-pressed={idx === selection.selectedJourneyIndex}
-                onClick={() => {
-                  ambientAudio.playSelect();
-                  onSelectJourneyIndex(idx);
-                }}
-                className={cn(
-                  'rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors',
-                  idx === selection.selectedJourneyIndex
-                    ? 'bg-zinc-100 font-semibold text-[#030305]'
-                    : 'border border-white/10 text-zinc-400 hover:border-white/35 hover:text-white'
-                )}
-              >
-                0{idx + 1} · {step.title.split(' ')[0]}
-              </button>
-            ))}
+            {JOURNEY_STEPS.map((step, idx) => {
+              const active = idx === selection.selectedJourneyIndex;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    ambientAudio.playSelect();
+                    onSelectJourneyIndex(idx);
+                  }}
+                  className={cn(
+                    'relative rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors',
+                    active
+                      ? 'font-semibold text-[#030305]'
+                      : 'border border-white/10 text-zinc-400 hover:border-white/35 hover:text-white'
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="hud-journey-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-zinc-100"
+                    />
+                  )}
+                  <span className="relative z-10">0{idx + 1} · {step.title.split(' ')[0]}</span>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -631,6 +653,7 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   );

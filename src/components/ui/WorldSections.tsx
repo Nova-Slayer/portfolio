@@ -85,6 +85,38 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
       }, 90);
     };
 
+    const syncProgress = (progress: number, velocityPxPerSec?: number) => {
+      const clamped = Math.max(0, Math.min(1, progress));
+      worldMotion.progress = clamped;
+      if (velocityPxPerSec !== undefined) {
+        const targetVel = Math.max(-2.5, Math.min(2.5, velocityPxPerSec / 1600));
+        worldMotion.velocity += (targetVel - worldMotion.velocity) * 0.25;
+        scheduleVelocityDecay();
+      }
+
+      let nextZone = WORLD_ZONES.length - 1;
+      for (let i = 0; i < WORLD_ZONES.length; i += 1) {
+        if (clamped <= WORLD_ZONES[i].progressRange[1]) {
+          nextZone = i;
+          break;
+        }
+      }
+
+      if (nextZone !== lastZoneRef.current) {
+        lastZoneRef.current = nextZone;
+        worldMotion.activeZone = nextZone;
+        onZoneChange(nextZone);
+        ambientAudio.playZoneShift(nextZone);
+      }
+    };
+
+    const onNativeScroll = () => {
+      const maxY = Math.max(1, root.offsetHeight - window.innerHeight);
+      const top = -root.getBoundingClientRect().top;
+      syncProgress(top / maxY);
+    };
+    window.addEventListener('scroll', onNativeScroll, { passive: true });
+
     const ctx = gsap.context(() => {
       // Master ScrollTrigger driving existing 3D background trajectory & zone tracking
       ScrollTrigger.create({
@@ -94,25 +126,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
         scrub: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          worldMotion.progress = self.progress;
-          const targetVel = Math.max(-2.5, Math.min(2.5, self.getVelocity() / 1600));
-          worldMotion.velocity += (targetVel - worldMotion.velocity) * 0.25;
-          scheduleVelocityDecay();
-
-          let nextZone = WORLD_ZONES.length - 1;
-          for (let i = 0; i < WORLD_ZONES.length; i += 1) {
-            if (self.progress <= WORLD_ZONES[i].progressRange[1]) {
-              nextZone = i;
-              break;
-            }
-          }
-
-          if (nextZone !== lastZoneRef.current) {
-            lastZoneRef.current = nextZone;
-            worldMotion.activeZone = nextZone;
-            onZoneChange(nextZone);
-            ambientAudio.playZoneShift(nextZone);
-          }
+          syncProgress(self.progress, self.getVelocity());
         },
       });
 
@@ -440,6 +454,7 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      window.removeEventListener('scroll', onNativeScroll);
       window.clearTimeout(timer);
       window.clearTimeout(decayTimer);
       if (decayRaf) cancelAnimationFrame(decayRaf);
