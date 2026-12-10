@@ -179,6 +179,11 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const aboutFlipPulseRef = useRef(0);
   const projectSwapPulseRef = useRef(0);
   const hasMountedRef = useRef(false);
+  const contactHoveredIdxRef = useRef<number | null>(null);
+  const orbitSpeedRef = useRef(0.24);
+  const contactOrbitPhaseRef = useRef(0);
+  const tapOriginRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const tapDedupeRef = useRef<Map<string, number>>(new Map());
 
   // Per-zone material, layer & SDF text maps (mutated cleanly in useFrame without React renders)
   const zonePlateMats = useRef<Array<THREE.MeshBasicMaterial[]>>([[], [], [], [], [], []]);
@@ -236,6 +241,63 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       }),
     []
   );
+  const hitProxyMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    []
+  );
+
+  // Touch-tolerant tap helper so mobile finger jitter (<=18px) never drops 3D link taps
+  // while deduplicating pointerup + click to fire strictly once per tap.
+  const makeTapHandlers = useCallback(
+    (zoneIdx: number, key: string, action: () => void, hoverSocialIdx?: number) => ({
+      onPointerDown: (e: { stopPropagation: () => void; clientX?: number; clientY?: number }) => {
+        if (zoneWeightsRef.current[zoneIdx] < 0.35) return;
+        e.stopPropagation();
+        if (hoverSocialIdx !== undefined) contactHoveredIdxRef.current = hoverSocialIdx;
+        tapOriginRef.current.set(key, { x: e.clientX ?? 0, y: e.clientY ?? 0 });
+      },
+      onPointerUp: (e: { stopPropagation: () => void; clientX?: number; clientY?: number }) => {
+        if (zoneWeightsRef.current[zoneIdx] < 0.35) return;
+        e.stopPropagation();
+        const origin = tapOriginRef.current.get(key);
+        tapOriginRef.current.delete(key);
+        if (origin) {
+          const dx = (e.clientX ?? origin.x) - origin.x;
+          const dy = (e.clientY ?? origin.y) - origin.y;
+          if (Math.hypot(dx, dy) > 18) return;
+        }
+        tapDedupeRef.current.set(key, performance.now());
+        action();
+      },
+      onClick: (e: { stopPropagation: () => void }) => {
+        if (zoneWeightsRef.current[zoneIdx] < 0.35) return;
+        e.stopPropagation();
+        const last = tapDedupeRef.current.get(key) ?? 0;
+        if (performance.now() - last < 360) return;
+        tapDedupeRef.current.set(key, performance.now());
+        action();
+      },
+      onPointerOver: (e: { stopPropagation: () => void }) => {
+        if (zoneWeightsRef.current[zoneIdx] < 0.35) return;
+        e.stopPropagation();
+        if (hoverSocialIdx !== undefined) contactHoveredIdxRef.current = hoverSocialIdx;
+        setCursorPointer(true);
+      },
+      onPointerOut: () => {
+        if (hoverSocialIdx !== undefined && contactHoveredIdxRef.current === hoverSocialIdx) {
+          contactHoveredIdxRef.current = null;
+        }
+        setCursorPointer(false);
+      },
+    }),
+    []
+  );
 
   // Cached stable callback ref factory so React never re-detaches refs unnecessarily
   const registerText = useCallback<RegisterZoneTextFn>(
@@ -286,6 +348,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     return {
       cardPlane: new THREE.PlaneGeometry(CARD_W, CARD_H),
       channelPlane: new THREE.PlaneGeometry(0.66, 0.22),
+      channelHitPlane: new THREE.PlaneGeometry(0.86, 0.34),
       frontBrackets: buildCornerBracketGeometry(CARD_W, CARD_H),
       backBlueprint: buildBackBlueprintGeometry(CARD_W, CARD_H),
       channelFrame: new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.66, 0.22)),
@@ -418,6 +481,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       accentChromeMat.dispose();
       crispChromeMat.dispose();
       sdfBaseMat.dispose();
+      hitProxyMat.dispose();
       journeyCurveGeo.tube.dispose();
       railLineGeo.dispose();
       lobeBeaconGeo.dispose();
@@ -436,6 +500,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     accentChromeMat,
     crispChromeMat,
     sdfBaseMat,
+    hitProxyMat,
     journeyCurveGeo,
     railLineGeo,
     lobeBeaconGeo,
@@ -840,21 +905,30 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     }
 
     if (zoneGroupRefs.current[5]?.visible) {
+      const targetSpeed = contactHoveredIdxRef.current !== null ? 0 : 0.24;
+      orbitSpeedRef.current = THREE.MathUtils.damp(orbitSpeedRef.current, targetSpeed, 7.5, dt);
+      contactOrbitPhaseRef.current += dt * orbitSpeedRef.current;
+
       contactNodeRefs.current.forEach((node, idx) => {
         if (!node) return;
         const ch = SOCIAL_CHANNELS[idx];
-        const angle = ch.angle + t * 0.24;
+        const angle = ch.angle + contactOrbitPhaseRef.current;
         const rx = narrow ? 0.54 : 0.68;
         const ry = narrow ? 0.16 : 0.2;
         const cy = narrow ? 0.94 : 0.96;
+        const isHovered = contactHoveredIdxRef.current === idx;
         const isChosen = idx === worldMotion.selectedContactIndex;
         node.position.set(
           Math.cos(angle) * rx,
           Math.sin(angle) * ry + cy,
-          Math.sin(angle) * 0.2 + (isChosen ? 0.04 : 0)
+          Math.sin(angle) * 0.2 + (isHovered ? 0.08 : isChosen ? 0.04 : 0)
         );
-        node.scale.setScalar(THREE.MathUtils.damp(node.scale.x, isChosen ? 1.12 : 1.0, 8, dt));
+        node.scale.setScalar(
+          THREE.MathUtils.damp(node.scale.x, isHovered ? 1.16 : isChosen ? 1.1 : 1.0, 9, dt)
+        );
       });
+    } else if (contactHoveredIdxRef.current !== null) {
+      contactHoveredIdxRef.current = null;
     }
   });
 
@@ -865,7 +939,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     zoneIdx: number,
     plateMat: THREE.MeshBasicMaterial,
     typographyNode: React.ReactNode,
-    onClick?: () => void,
+    onTap?: () => void,
     children?: React.ReactNode
   ) => (
     <group
@@ -873,16 +947,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       ref={(el) => {
         zoneGroupRefs.current[zoneIdx] = el;
       }}
-      onClick={
-        onClick
-          ? (e) => {
-              e.stopPropagation();
-              onClick();
-            }
-          : undefined
-      }
-      onPointerOver={onClick ? () => setCursorPointer(true) : undefined}
-      onPointerOut={onClick ? () => setCursorPointer(false) : undefined}
+      {...(onTap ? makeTapHandlers(zoneIdx, `zone-${zoneIdx}`, onTap) : {})}
     >
       {/* Layer 0: Blueprint CAD Grid & Calibration Frame */}
       <group
@@ -1063,12 +1128,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
                     skillNodeRefs.current[idx] = el;
                   }}
                   material={accentChromeMat}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlers.onSelectSkillIndex(idx);
-                  }}
-                  onPointerOver={() => setCursorPointer(true)}
-                  onPointerOut={() => setCursorPointer(false)}
+                  {...makeTapHandlers(2, `skill-node-${idx}`, () => handlers.onSelectSkillIndex(idx))}
                 >
                   {skill.shape === 'helix' && <torusKnotGeometry args={[0.085, 0.026, 40, 10]} />}
                   {skill.shape === 'prism' && <octahedronGeometry args={[0.11, 0]} />}
@@ -1169,12 +1229,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
                 }}
                 position={[pt.x, pt.y, pt.z]}
                 material={accentChromeMat}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handlers.onSelectJourneyIndex(idx);
-                }}
-                onPointerOver={() => setCursorPointer(true)}
-                onPointerOut={() => setCursorPointer(false)}
+                {...makeTapHandlers(4, `journey-node-${idx}`, () => handlers.onSelectJourneyIndex(idx))}
               >
                 <octahedronGeometry args={[0.085, 1]} />
               </mesh>
@@ -1212,13 +1267,15 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
               ref={(el) => {
                 contactNodeRefs.current[idx] = el;
               }}
-              onClick={(e) => {
-                e.stopPropagation();
-                handlers.onSelectContact(social);
-              }}
-              onPointerOver={() => setCursorPointer(true)}
-              onPointerOut={() => setCursorPointer(false)}
+              {...makeTapHandlers(
+                5,
+                `contact-pod-${social.id}`,
+                () => handlers.onSelectContact(social),
+                idx
+              )}
             >
+              {/* Generous invisible hit proxy plane so orbiting links tap reliably on touch screens */}
+              <mesh geometry={geos.channelHitPlane} material={hitProxyMat} position={[0, 0, -0.005]} />
               <mesh geometry={geos.channelPlane} material={materials.channelTags[idx]} />
               <lineSegments geometry={geos.channelFrame} material={materials.lines[5]} position={[0, 0, 0.01]} />
               <ChannelBadgeTypography

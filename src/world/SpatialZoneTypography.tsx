@@ -1131,7 +1131,7 @@ export const ChannelBadgeTypography: React.FC<ChannelBadgeTypographyProps> = ({
       material={baseMat}
       font={FONT_PATHS.mono}
       fontSize={social.handle.length > 18 ? 0.0245 : 0.035}
-      maxWidth={0.56}
+      maxWidth={0.5}
       color={active ? '#9bb4ff' : '#a1a1aa'}
       anchorX="left"
       anchorY="middle"
@@ -1139,6 +1139,19 @@ export const ChannelBadgeTypography: React.FC<ChannelBadgeTypographyProps> = ({
       position={[-0.275, -0.042, 0]}
     >
       {social.handle}
+    </Text>
+    <Text
+      ref={registerText(5, `ch-arrow-${social.id}`, active ? 0.96 : 0.6)}
+      material={baseMat}
+      font={FONT_PATHS.mono}
+      fontSize={social.id === 'email' ? 0.024 : 0.042}
+      color={active ? '#ffffff' : '#9bb4ff'}
+      anchorX="right"
+      anchorY="middle"
+      sdfGlyphSize={64}
+      position={[0.285, 0.036, 0]}
+    >
+      {social.id === 'email' ? 'COPY' : '↗'}
     </Text>
   </group>
 );

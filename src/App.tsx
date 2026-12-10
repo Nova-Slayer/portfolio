@@ -330,18 +330,35 @@ export function App() {
     setSelectedJourneyIndex(clamped);
   }, []);
 
+  const handleHighlightContact = useCallback((social: SocialChannel) => {
+    const idx = SOCIAL_CHANNELS.findIndex((c) => c.id === social.id);
+    if (idx >= 0) worldMotion.selectedContactIndex = idx;
+    setSelectedContactId(social.id);
+  }, []);
+
   const handleSelectContact = useCallback(
     (social: SocialChannel) => {
-      const idx = SOCIAL_CHANNELS.findIndex((c) => c.id === social.id);
-      if (idx >= 0) worldMotion.selectedContactIndex = idx;
-      setSelectedContactId(social.id);
+      handleHighlightContact(social);
       if (social.id === 'email') {
         void handleCopyEmail();
-      } else if (social.href.startsWith('http')) {
-        window.open(social.href, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (social.href.startsWith('http')) {
+        ambientAudio.playSelect();
+        const opened = window.open(social.href, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          // Reliable fallback if mobile popup blocker intercepts synthetic WebGL tap
+          const a = document.createElement('a');
+          a.href = social.href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
       }
     },
-    [handleCopyEmail]
+    [handleCopyEmail, handleHighlightContact]
   );
 
   const spatialSelection = useMemo<SpatialSelectionState>(
@@ -476,7 +493,7 @@ export function App() {
             onSelectProjectIndex={handleSelectProjectIndex}
             onInspectProject={handleInspectProject}
             onSelectJourneyIndex={handleSelectJourneyIndex}
-            onSelectContact={handleSelectContact}
+            onHighlightContact={handleHighlightContact}
             onCopyEmail={handleCopyEmail}
           />
         )}

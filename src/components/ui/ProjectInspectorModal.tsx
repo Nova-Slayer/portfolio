@@ -330,6 +330,13 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                   </a>
                 )}
 
+                {project.isCurrentSite && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#9bb4ff]/35 bg-[#9bb4ff]/10 px-4 py-2 font-mono text-xs font-medium text-[#9bb4ff]">
+                    <span aria-hidden="true" className="hud-pulse-dot h-1.5 w-1.5 rounded-full bg-[#9bb4ff]" />
+                    <span>Active Here</span>
+                  </span>
+                )}
+
                 <button
                   type="button"
                   onClick={handleCloseButton}

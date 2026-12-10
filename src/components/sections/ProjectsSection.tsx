@@ -306,6 +306,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
                               </a>
                             )}
+
+                            {project.isCurrentSite && (
+                              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#9bb4ff]/35 bg-[#9bb4ff]/10 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#9bb4ff]">
+                                <span aria-hidden="true" className="hud-pulse-dot h-1.5 w-1.5 rounded-full bg-[#9bb4ff]" />
+                                <span>Active Here</span>
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>

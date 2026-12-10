@@ -80,7 +80,7 @@ interface SpatialHudControlsProps {
   onSelectProjectIndex: (idx: number) => void;
   onInspectProject: (project: ProjectItem) => void;
   onSelectJourneyIndex: (idx: number) => void;
-  onSelectContact: (social: SocialChannel) => void;
+  onHighlightContact: (social: SocialChannel) => void;
   onCopyEmail: () => void;
 }
 
@@ -103,7 +103,7 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
   onSelectProjectIndex,
   onInspectProject,
   onSelectJourneyIndex,
-  onSelectContact,
+  onHighlightContact,
   onCopyEmail,
 }) => {
   const [copied, setCopied] = useState(false);
@@ -117,6 +117,8 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
       : PROJECTS.filter((p) => p.group === selection.projectFilter);
 
   const activeProject = PROJECTS[selection.selectedProjectIndex] ?? PROJECTS[0];
+  const selectedSocial =
+    SOCIAL_CHANNELS.find((s) => s.id === selection.selectedContactId) ?? SOCIAL_CHANNELS[0];
 
   const handleCopy = () => {
     onCopyEmail();
@@ -273,7 +275,7 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
 
             <span aria-hidden="true" className="hidden h-4 w-px bg-white/15 sm:inline-block" />
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {SOCIAL_CHANNELS.map((social) => {
                 const isExternal = social.href.startsWith('http');
                 return (
@@ -285,7 +287,7 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
                     aria-label={`${social.label}: ${social.handle}`}
                     title={`${social.label} — ${social.handle}`}
                     onClick={() => ambientAudio.playSelect()}
-                    className="fluid-interactive inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 text-zinc-300 hover:border-white/35 hover:text-white"
+                    className="fluid-interactive inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-white/[0.02] text-zinc-300 hover:border-white/40 hover:text-white"
                   >
                     {renderSocialMark(social.kind)}
                   </a>
@@ -548,6 +550,13 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
             )}
+
+            {activeProject.isCurrentSite && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9bb4ff]/30 bg-[#9bb4ff]/10 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.12em] text-[#9bb4ff] uppercase">
+                <span aria-hidden="true" className="hud-pulse-dot h-1.5 w-1.5 rounded-full bg-[#9bb4ff]" />
+                <span>Live Here</span>
+              </span>
+            )}
           </>
         )}
 
@@ -623,9 +632,22 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
               <span>Quick Draft</span>
             </button>
 
+            {selectedSocial.href.startsWith('http') && (
+              <a
+                href={selectedSocial.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => ambientAudio.playSelect()}
+                className="fluid-interactive inline-flex items-center gap-1 rounded-full border border-[#9bb4ff]/45 bg-[#9bb4ff]/12 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#9bb4ff] uppercase hover:border-[#9bb4ff] hover:text-white"
+              >
+                <span>Open {selectedSocial.label}</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+
             <span aria-hidden="true" className="hidden h-4 w-px bg-white/15 sm:inline-block" />
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {SOCIAL_CHANNELS.map((social) => {
                 const isExternal = social.href.startsWith('http');
                 return (
@@ -638,13 +660,13 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
                     title={`${social.label} — ${social.handle}`}
                     onClick={() => {
                       ambientAudio.playSelect();
-                      onSelectContact(social);
+                      onHighlightContact(social);
                     }}
                     className={cn(
-                      'fluid-interactive inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors',
+                      'fluid-interactive inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9',
                       selection.selectedContactId === social.id
-                        ? 'border-white/45 bg-white/12 text-white'
-                        : 'border-white/10 text-zinc-300 hover:border-white/35 hover:text-white'
+                        ? 'border-white/55 bg-white/15 text-white'
+                        : 'border-white/12 bg-white/[0.02] text-zinc-300 hover:border-white/40 hover:text-white'
                     )}
                   >
                     {renderSocialMark(social.kind)}

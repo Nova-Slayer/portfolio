@@ -48,6 +48,7 @@ export interface ProjectItem {
   technologies: string[];
   githubUrl?: string;
   liveUrl?: string;
+  isCurrentSite?: boolean;
   accentColor: string;
   sculpture: 'bot-core' | 'pocket-cubes' | 'cyber-shield' | 'spatial-frame' | 'store-towers' | 'builder-forge';
   position: [number, number, number];
@@ -357,7 +358,7 @@ export const PROJECTS: ProjectItem[] = [
       'Interactive web portfolio bringing together projects, technical exploration, and responsive 3D geometry built around mobile and desktop browsers.',
     technologies: ['TypeScript', 'React', 'Three.js'],
     githubUrl: 'https://github.com/Nova-Slayer/portfolio',
-    liveUrl: 'https://nvsl-one.vercel.app',
+    isCurrentSite: true,
     accentColor: '#8b5cf6',
     sculpture: 'spatial-frame',
     position: [4.1, 2.1, -125],
