@@ -173,7 +173,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const zoneGroupRefs = useRef<Array<THREE.Group | null>>([]);
   const zoneWeightsRef = useRef<number[]>([1, 0, 0, 0, 0, 0]);
   const smoothedProgress = useRef(worldMotion.progress);
-  const smoothedEntry = useRef(worldMotion.entered ? 1 : 0);
+  const smoothedEntry = useRef(worldMotion.entered ? 1 : 0.45);
   const smoothedVelRef = useRef(0);
   const selectionPulseRef = useRef(0);
   const aboutFlipPulseRef = useRef(0);
@@ -235,6 +235,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const sdfBaseMat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
+        transparent: true,
         fog: false,
         depthWrite: false,
         toneMapped: false,
@@ -246,6 +247,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       new THREE.MeshBasicMaterial({
         transparent: true,
         opacity: 0,
+        colorWrite: false,
         depthWrite: false,
         side: THREE.DoubleSide,
       }),
@@ -314,6 +316,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
           return;
         }
         const mesh = el as TroikaTextMesh;
+        mesh.renderOrder = 12;
         map.set(key, { mesh, baseFill, baseOutline });
       };
       textRefCallbacks.current.set(cacheKey, cb);
@@ -606,8 +609,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     const p = THREE.MathUtils.damp(smoothedProgress.current, targetP, 6.8, dt);
     smoothedProgress.current = p;
 
-    const entryTarget = worldMotion.entered ? 1 : 0;
-    const entry = THREE.MathUtils.damp(smoothedEntry.current, entryTarget, 4.8, dt);
+    const entryTarget = worldMotion.entered ? 1 : 0.45;
+    const entry = THREE.MathUtils.damp(smoothedEntry.current, entryTarget, 5.2, dt);
     smoothedEntry.current = entry;
 
     const vel = THREE.MathUtils.damp(smoothedVelRef.current, worldMotion.velocity, 7.5, dt);
@@ -634,12 +637,12 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
 
     // Positioned cleanly ahead of Chrome Gimbal Rings so planet elements never clip through card faces
     const persp = camera as THREE.PerspectiveCamera;
-    const dist = 2.86;
+    const narrow = isMobile || (viewport.aspect || 1) < 0.92;
+    const dist = narrow ? 2.72 : 2.8;
     const fovRad = THREE.MathUtils.degToRad(persp.fov || 40);
     const halfH = dist * Math.tan(fovRad / 2);
     const aspect = viewport.aspect || 1;
     const halfW = halfH * aspect;
-    const narrow = isMobile || aspect < 0.92;
 
     scratchForward.set(0, 0, -1).applyQuaternion(camera.quaternion);
     scratchAnchor.copy(camera.position).addScaledVector(scratchForward, dist);
@@ -647,10 +650,10 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     root.quaternion.copy(camera.quaternion);
     scratchInvCamQuat.copy(camera.quaternion).invert();
 
-    const targetWidth = narrow ? halfW * 1.84 : Math.min(halfW * 0.98, 2.28);
+    const targetWidth = narrow ? halfW * 1.88 : Math.min(halfW * 1.04, 2.38);
     const baseScale = targetWidth / CARD_W;
-    const restX = narrow ? 0 : -halfW * 0.35;
-    const restY = narrow ? -halfH * 0.14 : 0.03;
+    const restX = narrow ? 0 : -halfW * 0.34;
+    const restY = narrow ? -halfH * 0.07 : 0.03;
 
     scratchCoreLocal
       .copy(worldMotion.planetCoreWorldPos)
@@ -706,7 +709,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
 
       const invT = 1 - morphT;
       const arcSin = Math.sin(morphT * Math.PI);
-      const scaleEase = (0.06 + morphT * 0.94) * (0.1 + entry * 0.9);
+      const scaleEase = (0.28 + morphT * 0.72) * (0.42 + entry * 0.58);
       const startX = isEntering ? lx : coreX;
       const startY = isEntering ? ly : coreY;
       const startZ = (isEntering ? lz : coreZ) + choreo.extraZ * invT;
@@ -802,9 +805,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         );
       }
 
-      const alpha = Math.min(1, weight * 1.38) * entry;
+      const alpha = Math.min(1, weight * 1.55) * entry;
       for (const pm of zonePlateMats.current[idx] ?? []) {
-        pm.opacity = alpha * 0.95;
+        pm.opacity = alpha * 0.98;
       }
       for (const lm of zoneLineMats.current[idx] ?? []) {
         const baseOp = (lm.userData.baseOpacity as number | undefined) ?? 0.5;
@@ -813,7 +816,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       // Update all GPU SDF typography uniform opacities directly in-frame with zero GC
       const textMap = zoneTextMaps.current[idx];
       if (textMap) {
-        const textFade = Math.min(1, weight * 1.48) * entry;
+        const textFade = Math.min(1, weight * 1.65) * entry;
         textMap.forEach((entryObj) => {
           entryObj.mesh.fillOpacity = entryObj.baseFill * textFade;
           if (entryObj.baseOutline > 0) {
@@ -956,20 +959,22 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         }}
         position={[0, 0, -0.095]}
       >
-        <lineSegments geometry={geos.backBlueprint} material={materials.backLines[zoneIdx]} />
+        <lineSegments geometry={geos.backBlueprint} material={materials.backLines[zoneIdx]} renderOrder={8} />
       </group>
 
       {/* Layer 1: Chamfered Obsidian Chassis + Extruded 3D Metallic Bezel Bars */}
-      <mesh geometry={geos.cardPlane} material={plateMat} />
+      <mesh geometry={geos.cardPlane} material={plateMat} renderOrder={10} />
       <mesh
         geometry={geos.chromeSpineBar}
         material={crispChromeMat}
         position={[-CARD_W / 2 + 0.048, 0, 0.012]}
+        renderOrder={11}
       />
       <mesh
         geometry={geos.chromeHeaderBar}
         material={crispChromeMat}
         position={[CARD_W * 0.2, CARD_H / 2 - 0.016, 0.012]}
+        renderOrder={11}
       />
 
       {/* Layer 2 & 3: Razor-Sharp GPU SDF 3D Typography */}
@@ -982,7 +987,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         }}
         position={[0, 0, 0.11]}
       >
-        <lineSegments geometry={geos.frontBrackets} material={materials.lines[zoneIdx]} />
+        <lineSegments geometry={geos.frontBrackets} material={materials.lines[zoneIdx]} renderOrder={14} />
         {children}
       </group>
     </group>
@@ -1276,8 +1281,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
             >
               {/* Generous invisible hit proxy plane so orbiting links tap reliably on touch screens */}
               <mesh geometry={geos.channelHitPlane} material={hitProxyMat} position={[0, 0, -0.005]} />
-              <mesh geometry={geos.channelPlane} material={materials.channelTags[idx]} />
-              <lineSegments geometry={geos.channelFrame} material={materials.lines[5]} position={[0, 0, 0.01]} />
+              <mesh geometry={geos.channelPlane} material={materials.channelTags[idx]} renderOrder={15} />
+              <lineSegments geometry={geos.channelFrame} material={materials.lines[5]} position={[0, 0, 0.01]} renderOrder={15} />
               <ChannelBadgeTypography
                 social={social}
                 active={selection.selectedContactId === social.id}

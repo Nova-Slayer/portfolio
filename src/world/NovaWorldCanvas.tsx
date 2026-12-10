@@ -67,6 +67,7 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
           antialias: capabilities.antialias,
           powerPreference: 'default',
           alpha: true,
+          preserveDrawingBuffer: true,
           stencil: false,
         }}
         onCreated={({ gl }) => {

@@ -70,25 +70,25 @@ export const HomeZoneTypography: React.FC<HomeTypographyProps> = ({
   <>
     <group ref={midRef} position={[0, 0, 0.032]}>
       <Text
-        ref={registerText(zoneIdx, 'home-eyebrow', 0.96)}
+        ref={registerText(zoneIdx, 'home-eyebrow', 0.98)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(32)}
-        color="#9bb4ff"
+        fontSize={toCardSize(36)}
+        color="#b4c6ff"
         letterSpacing={0.04}
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(96), toCardY(90), 0]}
+        position={[toCardX(96), toCardY(82), 0]}
       >
         {`01 / 06  ·  ${BRAND_PROFILE.name.toUpperCase()}`}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'home-coords', 0.34)}
+        ref={registerText(zoneIdx, 'home-coords', 0.78)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(21)}
-        color="#e4e4e7"
+        fontSize={toCardSize(28)}
+        color="#cbd5e1"
         letterSpacing={0.05}
         anchorX="right"
         anchorY="top"
@@ -98,40 +98,41 @@ export const HomeZoneTypography: React.FC<HomeTypographyProps> = ({
         28.61°N  77.20°E
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'home-loc', 0.85)}
+        ref={registerText(zoneIdx, 'home-loc', 0.92)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(28)}
-        color="#a1a1aa"
+        fontSize={toCardSize(33)}
+        color="#cbd5e1"
         letterSpacing={0.04}
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(96), toCardY(144), 0]}
+        position={[toCardX(96), toCardY(142), 0]}
       >
         {BRAND_PROFILE.location.toUpperCase()}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'home-tagline', 0.95)}
+        ref={registerText(zoneIdx, 'home-tagline', 0.97)}
         material={baseMat}
         font={FONT_PATHS.sans}
-        fontSize={toCardSize(48)}
-        lineHeight={1.36}
+        fontSize={toCardSize(52)}
+        lineHeight={1.34}
         maxWidth={toCardSize(1560)}
-        color="#d4d4d8"
+        color="#f1f5f9"
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(96), toCardY(548), 0]}
+        position={[toCardX(96), toCardY(544), 0]}
       >
         {BRAND_PROFILE.tagline}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'home-tags', 0.94)}
+        ref={registerText(zoneIdx, 'home-tags', 0.96)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(30)}
-        letterSpacing={0.045}
+        fontSize={toCardSize(34)}
+        maxWidth={toCardSize(1680)}
+        letterSpacing={0.04}
         color="#e4e4e7"
         anchorX="left"
         anchorY="top"
@@ -141,16 +142,16 @@ export const HomeZoneTypography: React.FC<HomeTypographyProps> = ({
         {`[ 0${PROJECTS.length} OPEN BUILDS ]    [ ANDROID-FIRST RIG ]    [ NODE.JS & WEB ]`}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'home-scroll', 0.92)}
+        ref={registerText(zoneIdx, 'home-scroll', 0.96)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(26)}
+        fontSize={toCardSize(31)}
         letterSpacing={0.05}
-        color="#9bb4ff"
+        color="#b4c6ff"
         anchorX="right"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(1816), toCardY(1126), 0]}
+        position={[toCardX(1816), toCardY(1122), 0]}
       >
         SCROLL TO EXPLORE  ↓
       </Text>
@@ -208,30 +209,30 @@ export const AboutZoneTypography: React.FC<AboutTypographyProps> = ({
     <>
       <group ref={midRef} position={[0, 0, 0.032]}>
         <Text
-          ref={registerText(zoneIdx, 'about-eyebrow', 0.96)}
+          ref={registerText(zoneIdx, 'about-eyebrow', 0.98)}
           material={baseMat}
           font={FONT_PATHS.mono}
-          fontSize={toCardSize(32)}
-          color={isBio ? '#9bb4ff' : '#c4b5fd'}
+          fontSize={toCardSize(36)}
+          color={isBio ? '#b4c6ff' : '#c4b5fd'}
           letterSpacing={0.04}
           anchorX="left"
           anchorY="top"
           sdfGlyphSize={64}
-          position={[toCardX(96), toCardY(90), 0]}
+          position={[toCardX(96), toCardY(84), 0]}
         >
           {isBio ? '02 / 06  ·  ABOUT & WORKFLOW' : '02 / 06  ·  DEVELOPER DOSSIER'}
         </Text>
         <Text
-          ref={registerText(zoneIdx, 'about-mode', 0.72)}
+          ref={registerText(zoneIdx, 'about-mode', 0.85)}
           material={baseMat}
           font={FONT_PATHS.mono}
-          fontSize={toCardSize(23)}
-          color="#d4d4d8"
+          fontSize={toCardSize(28)}
+          color="#e2e8f0"
           letterSpacing={0.04}
           anchorX="right"
           anchorY="top"
           sdfGlyphSize={64}
-          position={[toCardX(1600), toCardY(94), 0]}
+          position={[toCardX(1600), toCardY(90), 0]}
         >
           {isBio ? 'VIEW: [ 01 BIO ]  ·  02 PROFILE' : 'VIEW: 01 BIO  ·  [ 02 PROFILE ]'}
         </Text>
@@ -239,46 +240,47 @@ export const AboutZoneTypography: React.FC<AboutTypographyProps> = ({
         {isBio ? (
           <>
             <Text
-              ref={registerText(zoneIdx, 'about-p1', 0.96)}
+              ref={registerText(zoneIdx, 'about-p1', 0.98)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(42)}
-              lineHeight={1.31}
+              fontSize={toCardSize(46)}
+              lineHeight={1.28}
               maxWidth={toCardSize(1660)}
-              color="#e4e4e7"
+              color="#f4f4f5"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(398), 0]}
+              position={[toCardX(96), toCardY(396), 0]}
             >
               {BRAND_PROFILE.aboutParagraphs[0]}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'about-p2', 0.88)}
+              ref={registerText(zoneIdx, 'about-p2', 0.94)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(39)}
-              lineHeight={1.32}
+              fontSize={toCardSize(42)}
+              lineHeight={1.28}
               maxWidth={toCardSize(1660)}
-              color="#a1a1aa"
+              color="#cbd5e1"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(648), 0]}
+              position={[toCardX(96), toCardY(646), 0]}
             >
               {BRAND_PROFILE.aboutParagraphs[1]}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'about-tags', 0.92)}
+              ref={registerText(zoneIdx, 'about-tags', 0.96)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(27)}
+              fontSize={toCardSize(31)}
+              maxWidth={toCardSize(1680)}
               letterSpacing={0.04}
-              color="#9bb4ff"
+              color="#b4c6ff"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(1028), 0]}
+              position={[toCardX(96), toCardY(1024), 0]}
             >
               [ ANDROID RIG ]   [ DISCORD AUTOMATION ]   [ OFFLINE WEB TOOLS ]   [ GAMING ]
             </Text>
@@ -289,12 +291,12 @@ export const AboutZoneTypography: React.FC<AboutTypographyProps> = ({
             return (
               <React.Fragment key={trait.label}>
                 <Text
-                  ref={registerText(zoneIdx, `about-k-${idx}`, 0.85)}
+                  ref={registerText(zoneIdx, `about-k-${idx}`, 0.92)}
                   material={baseMat}
                   font={FONT_PATHS.mono}
-                  fontSize={toCardSize(29)}
+                  fontSize={toCardSize(33)}
                   letterSpacing={0.04}
-                  color="#71717a"
+                  color="#94a3b8"
                   anchorX="left"
                   anchorY="top"
                   sdfGlyphSize={64}
@@ -306,8 +308,8 @@ export const AboutZoneTypography: React.FC<AboutTypographyProps> = ({
                   ref={registerText(zoneIdx, `about-v-${idx}`, 0.98)}
                   material={baseMat}
                   font={FONT_PATHS.sansSemi}
-                  fontSize={toCardSize(44)}
-                  color="#fafafa"
+                  fontSize={toCardSize(46)}
+                  color="#ffffff"
                   anchorX="left"
                   anchorY="top"
                   sdfGlyphSize={64}
@@ -411,25 +413,25 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
         {skillsTab === 'skills' && (
           <>
             <Text
-              ref={registerText(zoneIdx, 'sk-eyebrow', 0.96)}
+              ref={registerText(zoneIdx, 'sk-eyebrow', 0.98)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(32)}
-              color="#9bb4ff"
+              fontSize={toCardSize(36)}
+              color="#b4c6ff"
               letterSpacing={0.04}
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(90), 0]}
+              position={[toCardX(96), toCardY(84), 0]}
             >
               {`03 / 06  ·  SKILLS  ·  ${skill.category.toUpperCase()}`}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sk-level', 0.96)}
+              ref={registerText(zoneIdx, 'sk-level', 0.98)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(36)}
-              color="#9bb4ff"
+              fontSize={toCardSize(38)}
+              color="#b4c6ff"
               letterSpacing={0.04}
               anchorX="left"
               anchorY="top"
@@ -439,70 +441,70 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
               {skill.levelLabel.toUpperCase()}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sk-desc', 0.96)}
+              ref={registerText(zoneIdx, 'sk-desc', 0.98)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(42)}
-              lineHeight={1.34}
+              fontSize={toCardSize(46)}
+              lineHeight={1.3}
               maxWidth={toCardSize(1210)}
-              color="#e4e4e7"
+              color="#f4f4f5"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(skill.progress !== undefined ? 434 : 386), 0]}
+              position={[toCardX(96), toCardY(skill.progress !== undefined ? 430 : 386), 0]}
             >
               {skill.description}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sk-use-lbl', 0.85)}
+              ref={registerText(zoneIdx, 'sk-use-lbl', 0.92)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(28)}
+              fontSize={toCardSize(32)}
               letterSpacing={0.045}
-              color="#71717a"
+              color="#94a3b8"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(668), 0]}
+              position={[toCardX(96), toCardY(666), 0]}
             >
               EVERYDAY USAGE
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sk-use', 0.92)}
+              ref={registerText(zoneIdx, 'sk-use', 0.96)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(38)}
-              lineHeight={1.32}
+              fontSize={toCardSize(42)}
+              lineHeight={1.3}
               maxWidth={toCardSize(1210)}
-              color="#d4d4d8"
+              color="#e2e8f0"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(720), 0]}
+              position={[toCardX(96), toCardY(718), 0]}
             >
               {skill.usage}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sk-links', 0.95)}
+              ref={registerText(zoneIdx, 'sk-links', 0.96)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(28)}
+              fontSize={toCardSize(32)}
               letterSpacing={0.04}
               color={skill.color}
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(1028), 0]}
+              position={[toCardX(96), toCardY(1024), 0]}
             >
               {linkedText}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sk-gauge-sub', 0.95)}
+              ref={registerText(zoneIdx, 'sk-gauge-sub', 0.96)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(24)}
+              fontSize={toCardSize(29)}
               letterSpacing={0.05}
-              color="#9bb4ff"
+              color="#b4c6ff"
               anchorX="center"
               anchorY="middle"
               sdfGlyphSize={64}
@@ -516,25 +518,25 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
         {skillsTab === 'stack' && (
           <>
             <Text
-              ref={registerText(zoneIdx, 'st-eyebrow', 0.96)}
+              ref={registerText(zoneIdx, 'st-eyebrow', 0.98)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(32)}
-              color="#9bb4ff"
+              fontSize={toCardSize(36)}
+              color="#b4c6ff"
               letterSpacing={0.04}
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(90), 0]}
+              position={[toCardX(96), toCardY(84), 0]}
             >
               03 / 06  ·  WORKFLOW ESSENTIALS
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'st-role', 0.96)}
+              ref={registerText(zoneIdx, 'st-role', 0.98)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(38)}
-              color="#9bb4ff"
+              fontSize={toCardSize(40)}
+              color="#b4c6ff"
               letterSpacing={0.04}
               anchorX="left"
               anchorY="top"
@@ -544,13 +546,13 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
               {tech.role.toUpperCase()}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'st-desc', 0.96)}
+              ref={registerText(zoneIdx, 'st-desc', 0.98)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(48)}
-              lineHeight={1.38}
+              fontSize={toCardSize(50)}
+              lineHeight={1.36}
               maxWidth={toCardSize(1660)}
-              color="#e4e4e7"
+              color="#f4f4f5"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
@@ -559,18 +561,18 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
               {tech.description}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'st-all', 0.9)}
+              ref={registerText(zoneIdx, 'st-all', 0.94)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(26)}
+              fontSize={toCardSize(31)}
               letterSpacing={0.035}
               maxWidth={toCardSize(1720)}
-              lineHeight={1.45}
-              color="#a1a1aa"
+              lineHeight={1.4}
+              color="#cbd5e1"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(1002), 0]}
+              position={[toCardX(96), toCardY(1000), 0]}
             >
               {TECH_NODES.map((t) => `[ ${t.name.toUpperCase()} ]`).join('   ')}
             </Text>
@@ -580,25 +582,25 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
         {skillsTab === 'services' && (
           <>
             <Text
-              ref={registerText(zoneIdx, 'sv-eyebrow', 0.96)}
+              ref={registerText(zoneIdx, 'sv-eyebrow', 0.98)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(32)}
-              color="#9bb4ff"
+              fontSize={toCardSize(36)}
+              color="#b4c6ff"
               letterSpacing={0.04}
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
-              position={[toCardX(96), toCardY(90), 0]}
+              position={[toCardX(96), toCardY(84), 0]}
             >
               {`03 / 06  ·  WHAT I BUILD  ·  ${service.index}`}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sv-stack', 0.95)}
+              ref={registerText(zoneIdx, 'sv-stack', 0.97)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(34)}
-              color="#9bb4ff"
+              fontSize={toCardSize(37)}
+              color="#b4c6ff"
               letterSpacing={0.04}
               anchorX="left"
               anchorY="top"
@@ -608,13 +610,13 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
               {service.stackNote.toUpperCase()}
             </Text>
             <Text
-              ref={registerText(zoneIdx, 'sv-sum', 0.95)}
+              ref={registerText(zoneIdx, 'sv-sum', 0.97)}
               material={baseMat}
               font={FONT_PATHS.sans}
-              fontSize={toCardSize(44)}
-              lineHeight={1.34}
+              fontSize={toCardSize(46)}
+              lineHeight={1.32}
               maxWidth={toCardSize(1660)}
-              color="#d4d4d8"
+              color="#e2e8f0"
               anchorX="left"
               anchorY="top"
               sdfGlyphSize={64}
@@ -625,13 +627,13 @@ export const SkillsZoneTypography: React.FC<SkillsTypographyProps> = ({
             {service.deliverables.map((deliv, i) => (
               <Text
                 key={deliv}
-                ref={registerText(zoneIdx, `sv-deliv-${i}`, 0.94)}
+                ref={registerText(zoneIdx, `sv-deliv-${i}`, 0.96)}
                 material={baseMat}
                 font={FONT_PATHS.sans}
-                fontSize={toCardSize(40)}
+                fontSize={toCardSize(43)}
                 lineHeight={1.3}
                 maxWidth={toCardSize(1620)}
-                color="#f4f4f5"
+                color="#f8fafc"
                 anchorX="left"
                 anchorY="top"
                 sdfGlyphSize={64}
@@ -739,41 +741,41 @@ export const ProjectsZoneTypography: React.FC<ProjectsTypographyProps> = ({
   <>
     <group ref={midRef} position={[0, 0, 0.032]}>
       <Text
-        ref={registerText(zoneIdx, 'pr-eyebrow', 0.96)}
+        ref={registerText(zoneIdx, 'pr-eyebrow', 0.98)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(32)}
-        color="#9bb4ff"
+        fontSize={toCardSize(36)}
+        color="#b4c6ff"
         letterSpacing={0.04}
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(96), toCardY(90), 0]}
+        position={[toCardX(96), toCardY(84), 0]}
       >
         {`04 / 06  ·  PROJECT ${project.index}  ·  ${project.category.toUpperCase()}`}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'pr-status', 0.95)}
+        ref={registerText(zoneIdx, 'pr-status', 0.96)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(30)}
+        fontSize={toCardSize(33)}
         letterSpacing={0.04}
-        color={project.status === 'Live' ? '#9bb4ff' : '#d4d4d8'}
+        color={project.status === 'Live' ? '#b4c6ff' : '#e2e8f0'}
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(96), toCardY(146), 0]}
+        position={[toCardX(96), toCardY(144), 0]}
       >
         {`● ${project.status.toUpperCase()}`}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'pr-desc', 0.97)}
+        ref={registerText(zoneIdx, 'pr-desc', 0.98)}
         material={baseMat}
         font={FONT_PATHS.sans}
-        fontSize={toCardSize(46)}
-        lineHeight={1.34}
+        fontSize={toCardSize(49)}
+        lineHeight={1.3}
         maxWidth={toCardSize(1290)}
-        color="#e4e4e7"
+        color="#f4f4f5"
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
@@ -782,46 +784,46 @@ export const ProjectsZoneTypography: React.FC<ProjectsTypographyProps> = ({
         {project.description}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'pr-details', 0.88)}
+        ref={registerText(zoneIdx, 'pr-details', 0.94)}
         material={baseMat}
         font={FONT_PATHS.sans}
-        fontSize={toCardSize(40)}
-        lineHeight={1.34}
+        fontSize={toCardSize(43)}
+        lineHeight={1.3}
         maxWidth={toCardSize(1290)}
-        color="#a1a1aa"
+        color="#cbd5e1"
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(96), toCardY(608), 0]}
+        position={[toCardX(96), toCardY(614), 0]}
       >
         {project.details}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'pr-tech', 0.94)}
+        ref={registerText(zoneIdx, 'pr-tech', 0.96)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(28)}
+        fontSize={toCardSize(32)}
         letterSpacing={0.04}
         maxWidth={toCardSize(1710)}
         color="#e4e4e7"
         anchorX="left"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(96), toCardY(998), 0]}
+        position={[toCardX(96), toCardY(996), 0]}
       >
         {project.technologies.map((t) => `[ ${t.toUpperCase()} ]`).join('   ')}
       </Text>
       <Text
-        ref={registerText(zoneIdx, 'pr-cta', 0.96)}
+        ref={registerText(zoneIdx, 'pr-cta', 0.98)}
         material={baseMat}
         font={FONT_PATHS.mono}
-        fontSize={toCardSize(26)}
+        fontSize={toCardSize(30)}
         letterSpacing={0.045}
-        color="#9bb4ff"
+        color="#b4c6ff"
         anchorX="right"
         anchorY="top"
         sdfGlyphSize={64}
-        position={[toCardX(1820), toCardY(1122), 0]}
+        position={[toCardX(1820), toCardY(1120), 0]}
       >
         TAP CARD FOR FULL INSPECTOR  ↗
       </Text>
@@ -871,47 +873,47 @@ export const JourneyZoneTypography: React.FC<JourneyTypographyProps> = ({
     <>
       <group ref={midRef} position={[0, 0, 0.032]}>
         <Text
-          ref={registerText(zoneIdx, 'jr-eyebrow', 0.96)}
+          ref={registerText(zoneIdx, 'jr-eyebrow', 0.98)}
           material={baseMat}
           font={FONT_PATHS.mono}
-          fontSize={toCardSize(32)}
-          color="#9bb4ff"
+          fontSize={toCardSize(36)}
+          color="#b4c6ff"
           letterSpacing={0.04}
           anchorX="left"
           anchorY="top"
           sdfGlyphSize={64}
-          position={[toCardX(96), toCardY(90), 0]}
+          position={[toCardX(96), toCardY(84), 0]}
         >
           {`05 / 06  ·  JOURNEY  ·  ${step.phase} OF 0${JOURNEY_STEPS.length}`}
         </Text>
         {(step.highlight || isLatest) && (
           <Text
-            ref={registerText(zoneIdx, 'jr-badge', 0.95)}
+            ref={registerText(zoneIdx, 'jr-badge', 0.96)}
             material={baseMat}
             font={FONT_PATHS.mono}
-            fontSize={toCardSize(32)}
+            fontSize={toCardSize(34)}
             letterSpacing={0.04}
-            color={step.highlight ? '#ffffff' : '#9bb4ff'}
+            color={step.highlight ? '#ffffff' : '#b4c6ff'}
             anchorX="left"
             anchorY="top"
             sdfGlyphSize={64}
-            position={[toCardX(96), toCardY(150), 0]}
+            position={[toCardX(96), toCardY(148), 0]}
           >
             {step.highlight ? `★ ${step.highlight.toUpperCase()}` : '● CURRENT ACTIVE STAGE'}
           </Text>
         )}
         <Text
-          ref={registerText(zoneIdx, 'jr-desc', 0.96)}
+          ref={registerText(zoneIdx, 'jr-desc', 0.98)}
           material={baseMat}
           font={FONT_PATHS.sans}
-          fontSize={toCardSize(47)}
-          lineHeight={1.36}
+          fontSize={toCardSize(50)}
+          lineHeight={1.34}
           maxWidth={toCardSize(1660)}
-          color="#d4d4d8"
+          color="#f4f4f5"
           anchorX="left"
           anchorY="top"
           sdfGlyphSize={64}
-          position={[toCardX(96), toCardY(486), 0]}
+          position={[toCardX(96), toCardY(484), 0]}
         >
           {step.description}
         </Text>
@@ -921,11 +923,11 @@ export const JourneyZoneTypography: React.FC<JourneyTypographyProps> = ({
           return (
             <Text
               key={`jr-pip-${i}`}
-              ref={registerText(zoneIdx, `jr-pip-${i}`, active ? 0.98 : 0.65)}
+              ref={registerText(zoneIdx, `jr-pip-${i}`, active ? 1.0 : 0.78)}
               material={baseMat}
               font={FONT_PATHS.mono}
-              fontSize={toCardSize(28)}
-              color={active ? '#ffffff' : '#71717a'}
+              fontSize={toCardSize(32)}
+              color={active ? '#ffffff' : '#94a3b8'}
               anchorX="center"
               anchorY="top"
               sdfGlyphSize={64}
@@ -982,55 +984,55 @@ export const ContactZoneTypography: React.FC<ContactTypographyProps> = ({
     <>
       <group ref={midRef} position={[0, 0, 0.032]}>
         <Text
-          ref={registerText(zoneIdx, 'ct-eyebrow', 0.96)}
+          ref={registerText(zoneIdx, 'ct-eyebrow', 0.98)}
           material={baseMat}
           font={FONT_PATHS.mono}
-          fontSize={toCardSize(32)}
-          color="#9bb4ff"
+          fontSize={toCardSize(36)}
+          color="#b4c6ff"
           letterSpacing={0.04}
           anchorX="left"
           anchorY="top"
           sdfGlyphSize={64}
-          position={[toCardX(96), toCardY(90), 0]}
+          position={[toCardX(96), toCardY(84), 0]}
         >
           {`06 / 06  ·  CONTACT  ·  NEW DELHI ${istTime.toUpperCase()} IST`}
         </Text>
         <Text
-          ref={registerText(zoneIdx, 'ct-copy', 0.95)}
+          ref={registerText(zoneIdx, 'ct-copy', 0.97)}
           material={baseMat}
           font={FONT_PATHS.sans}
-          fontSize={toCardSize(46)}
-          lineHeight={1.36}
+          fontSize={toCardSize(49)}
+          lineHeight={1.34}
           maxWidth={toCardSize(1620)}
-          color="#d4d4d8"
+          color="#f4f4f5"
           anchorX="left"
           anchorY="top"
           sdfGlyphSize={64}
-          position={[toCardX(96), toCardY(444), 0]}
+          position={[toCardX(96), toCardY(442), 0]}
         >
           Open to custom Discord bot development, responsive websites, and collaborative web builds.
         </Text>
         <Text
-          ref={registerText(zoneIdx, 'ct-email-lbl', 0.82)}
+          ref={registerText(zoneIdx, 'ct-email-lbl', 0.92)}
           material={baseMat}
           font={FONT_PATHS.mono}
-          fontSize={toCardSize(28)}
+          fontSize={toCardSize(32)}
           letterSpacing={0.05}
-          color="#71717a"
+          color="#94a3b8"
           anchorX="left"
           anchorY="top"
           sdfGlyphSize={64}
-          position={[toCardX(96), toCardY(932), 0]}
+          position={[toCardX(96), toCardY(930), 0]}
         >
           DIRECT EMAIL (TAP TO COPY)
         </Text>
         <Text
-          ref={registerText(zoneIdx, 'ct-channel', 0.95)}
+          ref={registerText(zoneIdx, 'ct-channel', 0.98)}
           material={baseMat}
           font={FONT_PATHS.mono}
-          fontSize={toCardSize(32)}
+          fontSize={toCardSize(35)}
           letterSpacing={0.04}
-          color="#9bb4ff"
+          color="#b4c6ff"
           anchorX="left"
           anchorY="top"
           sdfGlyphSize={64}

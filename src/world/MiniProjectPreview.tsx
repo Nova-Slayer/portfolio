@@ -65,7 +65,7 @@ const MiniProjectPreview: React.FC<MiniProjectPreviewProps> = ({
     <Canvas
       dpr={[1, 1.5]}
       camera={{ position: [0, 0.25, 4.0], fov: 40 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'default' }}
+      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'default' }}
     >
       <MiniSculpture kind={kind} color={color} reducedMotion={reducedMotion} />
     </Canvas>

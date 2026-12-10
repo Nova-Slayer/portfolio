@@ -132,18 +132,32 @@ function drawArchitecturalBackdrop(
   traceChamferedPath(ctx, pad, pad, w, h);
 
   const bg = ctx.createLinearGradient(0, 0, VIRTUAL_W, VIRTUAL_H);
-  bg.addColorStop(0, highlighted ? 'rgba(13, 16, 26, 0.90)' : 'rgba(9, 11, 18, 0.84)');
-  bg.addColorStop(0.48, 'rgba(6, 7, 13, 0.92)');
-  bg.addColorStop(1, 'rgba(3, 4, 8, 0.95)');
+  bg.addColorStop(0, highlighted ? 'rgba(26, 33, 52, 0.96)' : 'rgba(20, 25, 40, 0.92)');
+  bg.addColorStop(0.5, highlighted ? 'rgba(17, 22, 37, 0.97)' : 'rgba(14, 18, 30, 0.95)');
+  bg.addColorStop(1, 'rgba(10, 14, 24, 0.98)');
   ctx.fillStyle = bg;
   ctx.fill();
   ctx.clip();
 
+  // Top studio metallic glass header band & brushed diagonal reflection sweep
+  const headerSheen = ctx.createLinearGradient(0, pad, 0, 210);
+  headerSheen.addColorStop(0, 'rgba(255, 255, 255, 0.085)');
+  headerSheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = headerSheen;
+  ctx.fillRect(pad, pad, w, 195);
+
+  const diagSheen = ctx.createLinearGradient(0, 0, VIRTUAL_W * 0.85, VIRTUAL_H * 0.72);
+  diagSheen.addColorStop(0, 'rgba(255, 255, 255, 0.055)');
+  diagSheen.addColorStop(0.35, 'rgba(155, 180, 255, 0.035)');
+  diagSheen.addColorStop(0.62, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = diagSheen;
+  ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+
   // Crisp blueprint dot-matrix lattice
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
   for (let gx = 76; gx < VIRTUAL_W - 40; gx += 72) {
     for (let gy = 76; gy < VIRTUAL_H - 40; gy += 72) {
-      ctx.fillRect(gx, gy, 2.2, 2.2);
+      ctx.fillRect(gx, gy, 2.8, 2.8);
     }
   }
 
@@ -154,9 +168,10 @@ function drawArchitecturalBackdrop(
     24,
     VIRTUAL_W * 0.16,
     VIRTUAL_H * 0.18,
-    VIRTUAL_W * 0.72
+    VIRTUAL_W * 0.74
   );
-  glow.addColorStop(0, hexToRgba(accent, highlighted ? 0.20 : 0.10));
+  glow.addColorStop(0, hexToRgba(accent, highlighted ? 0.3 : 0.18));
+  glow.addColorStop(0.55, hexToRgba(accent, highlighted ? 0.09 : 0.04));
   glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
@@ -215,9 +230,9 @@ function drawArchitecturalBackdrop(
     12,
     VIRTUAL_W * 0.88,
     VIRTUAL_H * 0.88,
-    VIRTUAL_W * 0.42
+    VIRTUAL_W * 0.44
   );
-  rimGlow.addColorStop(0, 'rgba(142, 124, 246, 0.09)');
+  rimGlow.addColorStop(0, 'rgba(142, 124, 246, 0.16)');
   rimGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = rimGlow;
   ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
@@ -225,38 +240,48 @@ function drawArchitecturalBackdrop(
   // Upper-right circular docking aperture reticle
   const cx = VIRTUAL_W - 156;
   const cy = 156;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.arc(cx, cy, 78, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = hexToRgba(accent, 0.45);
+  ctx.strokeStyle = hexToRgba(accent, 0.62);
   ctx.setLineDash([6, 10]);
   ctx.beginPath();
   ctx.arc(cx, cy, 98, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
 
+  // Fine inset inner bezel border for crisp structural separation
+  traceChamferedPath(ctx, pad + 14, pad + 14, w - 28, h - 28, 22, 102, 28, 82);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
   // Luminous left chrome vertical spine bar
   const spineGrad = ctx.createLinearGradient(0, 96, 0, VIRTUAL_H - 110);
   spineGrad.addColorStop(0, '#ffffff');
   spineGrad.addColorStop(0.45, accent);
-  spineGrad.addColorStop(1, 'rgba(255, 255, 255, 0.14)');
+  spineGrad.addColorStop(1, 'rgba(255, 255, 255, 0.28)');
   ctx.fillStyle = spineGrad;
-  ctx.fillRect(pad + 32, 96, 7, VIRTUAL_H - 210);
+  ctx.fillRect(pad + 32, 96, 9, VIRTUAL_H - 210);
 
   ctx.restore();
 
-  // Sharp outer metallic chrome rim
+  // Soft outer metallic rim + sharp main chrome border (clearly visible even at mobile scale)
   traceChamferedPath(ctx, pad, pad, w, h);
+  ctx.strokeStyle = hexToRgba(accent, highlighted ? 0.28 : 0.16);
+  ctx.lineWidth = highlighted ? 12 : 8;
+  ctx.stroke();
+
   const borderGrad = ctx.createLinearGradient(0, 0, VIRTUAL_W, VIRTUAL_H);
-  borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
-  borderGrad.addColorStop(0.36, hexToRgba(accent, 0.65));
-  borderGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.28)');
-  borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.62)');
+  borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+  borderGrad.addColorStop(0.36, hexToRgba(accent, 0.85));
+  borderGrad.addColorStop(0.7, 'rgba(228, 228, 231, 0.45)');
+  borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.82)');
   ctx.strokeStyle = borderGrad;
-  ctx.lineWidth = highlighted ? 4 : 2.5;
+  ctx.lineWidth = highlighted ? 6.5 : 4.5;
   ctx.stroke();
 }
 
@@ -550,10 +575,16 @@ export function drawChannelTagPlate(
   ctx.save();
   ctx.scale(width / 512, height / 172);
   traceChamferedPath(ctx, 6, 6, 500, 160, 14, 34, 14, 28);
-  ctx.fillStyle = active ? 'rgba(20, 25, 42, 0.96)' : 'rgba(9, 11, 18, 0.90)';
+  ctx.fillStyle = active ? 'rgba(30, 38, 62, 0.98)' : 'rgba(18, 24, 40, 0.95)';
   ctx.fill();
-  ctx.strokeStyle = active ? '#ffffff' : hexToRgba(social.color, 0.62);
-  ctx.lineWidth = active ? 3.5 : 2.2;
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = active ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.04)';
+  ctx.fillRect(6, 6, 500, 44);
+  ctx.restore();
+  traceChamferedPath(ctx, 6, 6, 500, 160, 14, 34, 14, 28);
+  ctx.strokeStyle = active ? '#ffffff' : hexToRgba(social.color, 0.8);
+  ctx.lineWidth = active ? 4.5 : 3;
   ctx.stroke();
   ctx.restore();
   bundle.texture.needsUpdate = true;
