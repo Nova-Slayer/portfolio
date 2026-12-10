@@ -74,6 +74,8 @@ export interface SpatialWorldHandlers {
 
 interface SpatialInfoWorldProps {
   isMobile: boolean;
+  textureWidth: number;
+  textureHeight: number;
   selection: SpatialSelectionState;
   handlers: SpatialWorldHandlers;
 }
@@ -125,10 +127,13 @@ function buildBackBlueprintGeometry(w: number, h: number): THREE.BufferGeometry 
  */
 export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   isMobile,
+  textureWidth,
+  textureHeight,
   selection,
   handlers,
 }) => {
-  const { camera, viewport } = useThree();
+  const { camera, viewport, gl } = useThree();
+  const maxAnisotropy = useMemo(() => Math.min(8, gl.capabilities.getMaxAnisotropy()), [gl]);
 
   const stageRootRef = useRef<THREE.Group>(null);
   const zoneGroupRefs = useRef<Array<THREE.Group | null>>([]);
@@ -163,15 +168,15 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const accentChromeMat = useMemo(() => createLiquidChromeMaterial(0.08), []);
   const crispChromeMat = useMemo(() => createLiquidChromeMaterial(0.0), []);
 
-  // Crisp 1120x700 CanvasTexture bundles
+  // FHD 1920x1200 (desktop) / 1536x960 (mobile) CanvasTexture bundles with max anisotropy
   const bundles = useMemo(() => {
-    const home = createSpatialCanvas(1120, 700);
-    const about = createSpatialCanvas(1120, 700);
-    const skillDetail = createSpatialCanvas(1120, 700);
-    const projectHero = createSpatialCanvas(1120, 700);
-    const journeyStage = createSpatialCanvas(1120, 700);
-    const contactTotem = createSpatialCanvas(1120, 700);
-    const channelTags = SOCIAL_CHANNELS.map(() => createSpatialCanvas(320, 108));
+    const home = createSpatialCanvas(textureWidth, textureHeight, maxAnisotropy);
+    const about = createSpatialCanvas(textureWidth, textureHeight, maxAnisotropy);
+    const skillDetail = createSpatialCanvas(textureWidth, textureHeight, maxAnisotropy);
+    const projectHero = createSpatialCanvas(textureWidth, textureHeight, maxAnisotropy);
+    const journeyStage = createSpatialCanvas(textureWidth, textureHeight, maxAnisotropy);
+    const contactTotem = createSpatialCanvas(textureWidth, textureHeight, maxAnisotropy);
+    const channelTags = SOCIAL_CHANNELS.map(() => createSpatialCanvas(512, 172, maxAnisotropy));
 
     return {
       home,
@@ -182,7 +187,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       contactTotem,
       channelTags,
     };
-  }, []);
+  }, [maxAnisotropy, textureHeight, textureWidth]);
 
   // 3-layer geometric frames & track geometries
   const geos = useMemo(() => {

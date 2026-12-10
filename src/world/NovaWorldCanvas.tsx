@@ -59,7 +59,7 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
         shadows={false}
         camera={{
           position: [-1.85, 0.25, 6.2],
-          fov: capabilities.isMobileViewport ? 54 : 40,
+          fov: capabilities.isMobileViewport ? 52 : 40,
           near: 0.15,
           far: 80,
         }}
@@ -98,6 +98,8 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
 
         <SpatialInfoWorld
           isMobile={capabilities.isMobileViewport}
+          textureWidth={capabilities.textureWidth}
+          textureHeight={capabilities.textureHeight}
           selection={spatialSelection}
           handlers={spatialHandlers}
         />

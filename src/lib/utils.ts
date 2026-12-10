@@ -17,6 +17,8 @@ export interface DeviceCapabilities {
   dpr: [number, number];
   particleCount: number;
   meshSubdivisions: number;
+  textureWidth: number;
+  textureHeight: number;
 }
 
 export function detectWebGLSupport(): boolean {
@@ -43,8 +45,10 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
       antialias: true,
       tier: 'balanced',
       dpr: [1, 1.75],
-      particleCount: 100,
+      particleCount: 110,
       meshSubdivisions: 48,
+      textureWidth: 1600,
+      textureHeight: 1000,
     };
   }
 
@@ -68,18 +72,20 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
   }
 
   const targetMaxDpr = isMobileViewport
-    ? Math.min(1.5, Math.max(1.25, nativeDpr))
-    : Math.min(1.85, Math.max(1.4, nativeDpr));
+    ? Math.min(1.75, Math.max(1.35, nativeDpr))
+    : Math.min(2.0, Math.max(1.5, nativeDpr));
 
   return {
     webglAvailable,
     isMobileViewport,
     isFinePointer,
     prefersReducedMotion,
-    antialias: area <= 3_600_000,
+    antialias: area <= 3_800_000,
     tier,
     dpr: [1, Number(targetMaxDpr.toFixed(2))],
-    particleCount: tier === 'mobile' ? 55 : tier === 'balanced' ? 90 : 120,
-    meshSubdivisions: tier === 'mobile' ? 36 : tier === 'balanced' ? 48 : 60,
+    particleCount: tier === 'mobile' ? 75 : tier === 'balanced' ? 115 : 150,
+    meshSubdivisions: tier === 'mobile' ? 40 : tier === 'balanced' ? 52 : 64,
+    textureWidth: tier === 'mobile' ? 1536 : 1920,
+    textureHeight: tier === 'mobile' ? 960 : 1200,
   };
 }
