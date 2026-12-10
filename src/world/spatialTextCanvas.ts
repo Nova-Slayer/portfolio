@@ -178,12 +178,12 @@ function drawArchitecturalBackdrop(
   // Crisp outer metallic perimeter rim
   traceChamferedPath(ctx, pad, pad, w, h);
   const borderGrad = ctx.createLinearGradient(0, 0, width, height);
-  borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
-  borderGrad.addColorStop(0.35, hexToRgba(accent, 0.42));
-  borderGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.16)');
-  borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.38)');
+  borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+  borderGrad.addColorStop(0.35, hexToRgba(accent, 0.56));
+  borderGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.24)');
+  borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.52)');
   ctx.strokeStyle = borderGrad;
-  ctx.lineWidth = highlighted ? 2.4 : 1.5;
+  ctx.lineWidth = highlighted ? 2.8 : 1.8;
   ctx.stroke();
 
   // Inner technical corner hairline tick

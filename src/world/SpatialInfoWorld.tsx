@@ -135,6 +135,8 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const zoneWeightsRef = useRef<number[]>([1, 0, 0, 0, 0, 0]);
   const smoothedProgress = useRef(worldMotion.progress);
   const smoothedEntry = useRef(worldMotion.entered ? 1 : 0);
+  const smoothedVelRef = useRef(0);
+  const selectionPulseRef = useRef(0);
 
   // Per-zone material arrays & 3-layer parallax layer refs
   const zonePlateMats = useRef<Array<THREE.MeshBasicMaterial[]>>([[], [], [], [], [], []]);
@@ -250,6 +252,19 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     };
   }, [bundles.home]);
 
+  useEffect(() => {
+    selectionPulseRef.current = 1;
+  }, [
+    selection.aboutTab,
+    selection.skillsTab,
+    selection.selectedSkillIndex,
+    selection.selectedTechIndex,
+    selection.selectedServiceIndex,
+    selection.selectedProjectIndex,
+    selection.selectedJourneyIndex,
+    selection.projectFilter,
+  ]);
+
   // Repaint About plate whenever tab (bio/profile) toggles
   useEffect(() => {
     const tab = selection.aboutTab === 'profile' ? 'profile' : 'bio';
@@ -329,10 +344,11 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         transparent: true,
         opacity: 0,
         depthWrite: false,
+        fog: false,
         side: THREE.DoubleSide,
       });
     const mkLineMat = (color: string, baseOpacity = 0.5) => {
-      const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0 });
+      const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0, fog: false });
       m.userData.baseOpacity = baseOpacity;
       return m;
     };
@@ -345,7 +361,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       journeyStage: mkPlateMat(bundles.journeyStage.texture),
       contactTotem: mkPlateMat(bundles.contactTotem.texture),
       channelTags: bundles.channelTags.map((b) => mkPlateMat(b.texture)),
-      railLine: new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.16 }),
+      railLine: new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.22, fog: false }),
       lines: [
         mkLineMat('#9bb4ff', 0.58),
         mkLineMat('#638cff', 0.55),
@@ -392,17 +408,23 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     };
   }, [materials]);
 
-  // Synchronize Spatial Information Stage after CameraRig (priority +1)
+  // Synchronize Spatial Information Stage after CameraRig (priority 0 preserves R3F auto-render!)
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const targetP = THREE.MathUtils.clamp(worldMotion.progress, 0, 1);
-    const p = THREE.MathUtils.damp(smoothedProgress.current, targetP, 6.5, dt);
+    const p = THREE.MathUtils.damp(smoothedProgress.current, targetP, 6.8, dt);
     smoothedProgress.current = p;
 
     const entryTarget = worldMotion.entered ? 1 : 0;
-    const entry = THREE.MathUtils.damp(smoothedEntry.current, entryTarget, 4.2, dt);
+    const entry = THREE.MathUtils.damp(smoothedEntry.current, entryTarget, 4.8, dt);
     smoothedEntry.current = entry;
+
+    const vel = THREE.MathUtils.damp(smoothedVelRef.current, worldMotion.velocity, 7.5, dt);
+    smoothedVelRef.current = vel;
+
+    const pulse = THREE.MathUtils.damp(selectionPulseRef.current, 0, 7.2, dt);
+    selectionPulseRef.current = pulse;
 
     // Drive shared liquid chrome shader uniforms smoothly
     accentChromeMat.uniforms.uTime.value = t;
@@ -470,27 +492,31 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
 
       const pointerYaw = narrow ? 0 : worldMotion.pointerX * 0.065;
       const pointerPitch = narrow ? 0 : -worldMotion.pointerY * 0.045;
+      const velTilt = THREE.MathUtils.clamp(vel * 0.045, -0.1, 0.1);
+      const pulseLift = idx === worldMotion.activeZone ? pulse * 0.04 : 0;
+      const pulsePitch = idx === worldMotion.activeZone ? pulse * 0.06 : 0;
 
       group.position.set(
         restX,
-        restY + conveyorY + entryY + Math.sin(t * 0.85 + idx) * 0.015,
-        conveyorZ + entryZ
+        restY + conveyorY + entryY + pulseLift + Math.sin(t * 0.85 + idx) * 0.015,
+        conveyorZ + entryZ + pulse * 0.08
       );
       group.rotation.set(
-        conveyorRotX + pointerPitch,
+        conveyorRotX + pointerPitch + velTilt + pulsePitch,
         (narrow ? 0 : 0.09) + pointerYaw,
-        0
+        velTilt * -0.35
       );
-      group.scale.setScalar(baseScale * (0.82 + weight * 0.18) * (0.88 + entry * 0.12));
+      group.scale.setScalar(baseScale * (0.82 + weight * 0.18) * (0.88 + entry * 0.12) * (1 + pulse * 0.025));
 
-      // Parallax drift between back blueprint grid, mid text slab & front corner brackets
+      // Parallax & kinetic Z-layer separation between back blueprint grid, mid text slab & front corner brackets
+      const layerSpread = Math.abs(signedDelta) * 0.12 + pulse * 0.045;
       const frontL = frontLayerRefs.current[idx];
       const backL = backLayerRefs.current[idx];
       if (frontL) {
-        frontL.position.set(worldMotion.pointerX * 0.03, worldMotion.pointerY * 0.02, 0.085);
+        frontL.position.set(worldMotion.pointerX * 0.03, worldMotion.pointerY * 0.02, 0.085 + layerSpread);
       }
       if (backL) {
-        backL.position.set(-worldMotion.pointerX * 0.035, -worldMotion.pointerY * 0.025, -0.09);
+        backL.position.set(-worldMotion.pointerX * 0.035, -worldMotion.pointerY * 0.025, -0.09 - layerSpread);
       }
 
       const alpha = weight * entry;
@@ -549,7 +575,7 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         node.position.set(Math.cos(angle) * r, Math.sin(angle) * 0.34 + 0.84, Math.sin(angle) * 0.18);
       });
     }
-  }, 1);
+  });
 
   const activeProject = PROJECTS[selection.selectedProjectIndex] ?? PROJECTS[0];
   const compactMode = isMobile || viewport.aspect < 0.92;
