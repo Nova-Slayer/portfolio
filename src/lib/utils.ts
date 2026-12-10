@@ -71,9 +71,9 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
     tier = 'balanced';
   }
 
-  // Pixel-budget DPR: allow native 2.5x–3.0x on high-DPI phones so 3D SDF text stays Retina-sharp
-  // while keeping total WebGL pixel fill rate well within 60 FPS GPU budgets on large monitors.
-  const maxPixelBudget = isMobileViewport ? 2_900_000 : 4_600_000;
+  // Balanced Retina DPR + zero-lag GPU fillrate across mobile and desktop:
+  // SDF typography uses shader fragment AA, so mobile skips heavy 4x MSAA overhead at high DPR.
+  const maxPixelBudget = isMobileViewport ? 2_250_000 : 4_200_000;
   const budgetDpr = Math.sqrt(maxPixelBudget / area);
   const targetMaxDpr = Math.max(1.5, Math.min(rawDpr, budgetDpr));
 
@@ -82,10 +82,10 @@ export function detectDeviceCapabilities(): DeviceCapabilities {
     isMobileViewport,
     isFinePointer,
     prefersReducedMotion,
-    antialias: area <= 3_800_000,
+    antialias: !isMobileViewport && area <= 3_200_000,
     tier,
     dpr: [1, Number(targetMaxDpr.toFixed(2))],
-    particleCount: tier === 'mobile' ? 75 : tier === 'balanced' ? 115 : 150,
+    particleCount: tier === 'mobile' ? 72 : tier === 'balanced' ? 115 : 150,
     meshSubdivisions: tier === 'mobile' ? 40 : tier === 'balanced' ? 52 : 64,
     textureWidth: tier === 'mobile' ? 1536 : 2048,
     textureHeight: tier === 'mobile' ? 960 : 1280,

@@ -141,7 +141,7 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
       )}
     >
       {/* Spatial Journey Compass: Always shows where section came from & what comes next */}
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-[#07080d]/85 px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase shadow-lg">
+      <div className="chrome-surface pointer-events-auto flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase">
         {prevZone ? (
           <button
             type="button"
@@ -157,7 +157,8 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
           <span className="text-zinc-600">START</span>
         )}
         <span className="text-zinc-700">/</span>
-        <span className="font-semibold text-zinc-100 tabular-nums">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-100 tabular-nums">
+          <span aria-hidden="true" className="hud-pulse-dot h-1.5 w-1.5 rounded-full bg-[#9bb4ff]" />
           {currentZone.code} {currentZone.navLabel}
         </span>
         <span className="text-zinc-700">/</span>

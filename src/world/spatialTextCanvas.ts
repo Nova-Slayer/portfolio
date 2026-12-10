@@ -112,14 +112,17 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+type ChassisVariant = 'home' | 'about' | 'skills' | 'projects' | 'journey' | 'contact';
+
 /**
- * Pure geometric obsidian architectural backdrop (no rasterized text;
- * all typography is rendered separately in GPU SDF vector 3D space).
+ * Pure geometric obsidian architectural backdrop with zone-specific technical cues
+ * (zero rasterized text; all typography renders in GPU SDF vector 3D space).
  */
 function drawArchitecturalBackdrop(
   ctx: CanvasRenderingContext2D,
   accent = '#9bb4ff',
-  highlighted = true
+  highlighted = true,
+  variant: ChassisVariant = 'home'
 ): void {
   const pad = 16;
   const w = VIRTUAL_W - pad * 2;
@@ -129,15 +132,15 @@ function drawArchitecturalBackdrop(
   traceChamferedPath(ctx, pad, pad, w, h);
 
   const bg = ctx.createLinearGradient(0, 0, VIRTUAL_W, VIRTUAL_H);
-  bg.addColorStop(0, highlighted ? 'rgba(13, 16, 26, 0.89)' : 'rgba(9, 11, 18, 0.84)');
-  bg.addColorStop(0.48, 'rgba(6, 7, 13, 0.91)');
+  bg.addColorStop(0, highlighted ? 'rgba(13, 16, 26, 0.90)' : 'rgba(9, 11, 18, 0.84)');
+  bg.addColorStop(0.48, 'rgba(6, 7, 13, 0.92)');
   bg.addColorStop(1, 'rgba(3, 4, 8, 0.95)');
   ctx.fillStyle = bg;
   ctx.fill();
   ctx.clip();
 
   // Crisp blueprint dot-matrix lattice
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   for (let gx = 76; gx < VIRTUAL_W - 40; gx += 72) {
     for (let gy = 76; gy < VIRTUAL_H - 40; gy += 72) {
       ctx.fillRect(gx, gy, 2.2, 2.2);
@@ -153,10 +156,57 @@ function drawArchitecturalBackdrop(
     VIRTUAL_H * 0.18,
     VIRTUAL_W * 0.72
   );
-  glow.addColorStop(0, hexToRgba(accent, highlighted ? 0.19 : 0.10));
+  glow.addColorStop(0, hexToRgba(accent, highlighted ? 0.20 : 0.10));
   glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+
+  // Zone-specific architectural geometric motifs
+  if (variant === 'home') {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(VIRTUAL_W * 0.84, VIRTUAL_H * 0.68, 220, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(VIRTUAL_W * 0.84, VIRTUAL_H * 0.68, 320, Math.PI * 0.8, Math.PI * 1.65);
+    ctx.stroke();
+  } else if (variant === 'about') {
+    ctx.strokeStyle = hexToRgba(accent, 0.16);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(VIRTUAL_W - 74, 240);
+    ctx.lineTo(VIRTUAL_W - 74, VIRTUAL_H - 250);
+    ctx.stroke();
+  } else if (variant === 'projects') {
+    // Architectural viewfinder crop ticks framing top-right & bottom-right
+    ctx.strokeStyle = hexToRgba(accent, 0.28);
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(136, VIRTUAL_H - 128);
+    ctx.lineTo(96, VIRTUAL_H - 128);
+    ctx.lineTo(96, VIRTUAL_H - 168);
+    ctx.stroke();
+  } else if (variant === 'journey') {
+    // Rising altitude diagonals reflecting step progression
+    ctx.strokeStyle = 'rgba(155, 180, 255, 0.07)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(VIRTUAL_W - 420 + i * 70, VIRTUAL_H - 240);
+      ctx.lineTo(VIRTUAL_W - 110, VIRTUAL_H - 540 + i * 70);
+      ctx.stroke();
+    }
+  } else if (variant === 'contact') {
+    // Atmospheric signal arcs radiating toward top-right beacon
+    ctx.strokeStyle = hexToRgba(accent, 0.14);
+    ctx.lineWidth = 2;
+    for (const r of [140, 220, 300]) {
+      ctx.beginPath();
+      ctx.arc(VIRTUAL_W - 120, 120, r, Math.PI * 0.55, Math.PI * 0.96);
+      ctx.stroke();
+    }
+  }
 
   // Subtle lower-right cool rim reflection
   const rimGlow = ctx.createRadialGradient(
@@ -213,7 +263,7 @@ function drawArchitecturalBackdrop(
 export function drawHomeIdentityPlate(bundle: SpatialCanvasBundle): void {
   withVirtualFHD(bundle, () => {
     const { ctx } = bundle;
-    drawArchitecturalBackdrop(ctx, '#9bb4ff', true);
+    drawArchitecturalBackdrop(ctx, '#9bb4ff', true, 'home');
 
     // Sleek bottom divider rule above the 3D SDF telemetry bar
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
@@ -234,7 +284,7 @@ export function drawHomeIdentityPlate(bundle: SpatialCanvasBundle): void {
 export function drawAboutUnifiedPlate(bundle: SpatialCanvasBundle, tab: 'bio' | 'profile'): void {
   withVirtualFHD(bundle, () => {
     const { ctx } = bundle;
-    drawArchitecturalBackdrop(ctx, tab === 'bio' ? '#638cff' : '#8e7cf6', true);
+    drawArchitecturalBackdrop(ctx, tab === 'bio' ? '#638cff' : '#8e7cf6', true, 'about');
 
     if (tab === 'bio') {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -271,7 +321,7 @@ export function drawSkillDetailPlate(
   withVirtualFHD(bundle, () => {
     const { ctx } = bundle;
     const accent = tab === 'skills' ? skill.color : tab === 'stack' ? tech.color : service.color;
-    drawArchitecturalBackdrop(ctx, accent, true);
+    drawArchitecturalBackdrop(ctx, accent, true, 'skills');
 
     if (tab === 'skills') {
       // Right-column bespoke Radial Arc Progress Meter (numbers rendered crisp in 3D SDF!)
@@ -400,7 +450,7 @@ export function drawProjectPlate(
 ): void {
   withVirtualFHD(bundle, () => {
     const { ctx } = bundle;
-    drawArchitecturalBackdrop(ctx, project.accentColor, focused);
+    drawArchitecturalBackdrop(ctx, project.accentColor, focused, 'projects');
     drawProjectSchematic(ctx, project.sculpture, project.accentColor);
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -430,7 +480,7 @@ export function drawJourneyStagePlate(
   withVirtualFHD(bundle, () => {
     const { ctx } = bundle;
     const isLatest = stepIdx === JOURNEY_STEPS.length - 1;
-    drawArchitecturalBackdrop(ctx, isLatest ? '#9bb4ff' : '#638cff', true);
+    drawArchitecturalBackdrop(ctx, isLatest ? '#9bb4ff' : '#638cff', true, 'journey');
 
     // Visual Milestone Pipeline Track along bottom
     const trackY = VIRTUAL_H - 150;
@@ -479,7 +529,7 @@ export function drawContactTotemPlate(
   void istTime;
   withVirtualFHD(bundle, () => {
     const { ctx } = bundle;
-    drawArchitecturalBackdrop(ctx, selectedSocial.color, true);
+    drawArchitecturalBackdrop(ctx, selectedSocial.color, true, 'contact');
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.lineWidth = 2.4;

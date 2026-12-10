@@ -27,6 +27,7 @@ export const ScrollProgressBar: React.FC<ScrollProgressBarProps> = ({
       }`}
     >
       <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="hud-pulse-dot h-1.5 w-1.5 rounded-full bg-[#9bb4ff]" />
         <span key={zone.code} className="swiss-panel-enter text-zinc-200 tabular-nums">
           {zone.code}
         </span>

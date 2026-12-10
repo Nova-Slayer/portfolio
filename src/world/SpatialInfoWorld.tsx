@@ -49,6 +49,30 @@ import {
 const ZONE_CENTERS = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
 const ZONE_HALF_SPANS = [0.19, 0.19, 0.19, 0.19, 0.19, 0.19];
 
+interface ZoneChoreographyProfile {
+  arcX: number;
+  arcY: number;
+  extraZ: number;
+  enterRot: [number, number, number];
+  exitRot: [number, number, number];
+}
+
+// Per-section signature 3D entrance & exit choreography (smoothly reversible on scroll-up)
+const ZONE_CHOREOGRAPHY: ZoneChoreographyProfile[] = [
+  // 01 Home: Helical rise & chrome crown unfold
+  { arcX: 0.0, arcY: -0.16, extraZ: 0.0, enterRot: [0.22, -0.44, 0.08], exitRot: [-0.24, 0.36, -0.06] },
+  // 02 About: Architectural pitch-hinge turn from right chrome lobe
+  { arcX: 0.24, arcY: -0.1, extraZ: -0.25, enterRot: [-0.68, 0.26, 0.04], exitRot: [0.52, -0.34, -0.04] },
+  // 03 Skills: Wide horizontal fan-arc sweep with constellation roll
+  { arcX: -0.3, arcY: 0.08, extraZ: -0.35, enterRot: [0.14, 0.66, -0.2], exitRot: [-0.16, -0.56, 0.16] },
+  // 04 Projects: Deep portal Z-launch out of parted chrome rings
+  { arcX: 0.1, arcY: 0.16, extraZ: -1.35, enterRot: [0.42, -0.48, 0.14], exitRot: [-0.36, 0.42, -0.12] },
+  // 05 Journey: Diagonal staircase ascension up toward center stage
+  { arcX: -0.24, arcY: -0.32, extraZ: -0.45, enterRot: [0.26, 0.38, -0.12], exitRot: [-0.26, -0.32, 0.1] },
+  // 06 Contact: Serene zenith Saturn-crown descent from upper space
+  { arcX: 0.0, arcY: 0.36, extraZ: -0.4, enterRot: [-0.34, 0.18, 0.0], exitRot: [0.24, -0.22, 0.0] },
+];
+
 function smoothstep01(x: number): number {
   const t = THREE.MathUtils.clamp(x, 0, 1);
   return t * t * (3 - 2 * t);
@@ -152,6 +176,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   const smoothedEntry = useRef(worldMotion.entered ? 1 : 0);
   const smoothedVelRef = useRef(0);
   const selectionPulseRef = useRef(0);
+  const aboutFlipPulseRef = useRef(0);
+  const projectSwapPulseRef = useRef(0);
+  const hasMountedRef = useRef(false);
 
   // Per-zone material, layer & SDF text maps (mutated cleanly in useFrame without React renders)
   const zonePlateMats = useRef<Array<THREE.MeshBasicMaterial[]>>([[], [], [], [], [], []]);
@@ -178,12 +205,15 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
 
   // Zone sculpture refs
   const homeOrbRef = useRef<THREE.Mesh>(null);
+  const homeRingBRef = useRef<THREE.Mesh>(null);
   const homeMoonRef = useRef<THREE.Mesh>(null);
   const aboutTwinRef = useRef<THREE.Group>(null);
   const skillNodeRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const skillHaloRingRef = useRef<THREE.Mesh>(null);
   const projectSculptRef = useRef<THREE.Mesh>(null);
   const projectGyroRef = useRef<THREE.Mesh>(null);
   const journeyNodeRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const journeyActiveHaloRef = useRef<THREE.Mesh>(null);
   const contactRingGroupRef = useRef<THREE.Group>(null);
   const contactNodeRefs = useRef<Array<THREE.Group | null>>([]);
 
@@ -343,6 +373,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   useEffect(() => {
     const tab = selection.aboutTab === 'profile' ? 'profile' : 'bio';
     drawAboutUnifiedPlate(bundles.about, tab);
+    if (hasMountedRef.current) {
+      aboutFlipPulseRef.current = 1;
+    }
   }, [bundles.about, selection.aboutTab]);
 
   useEffect(() => {
@@ -361,6 +394,10 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
   useEffect(() => {
     const proj = PROJECTS[selection.selectedProjectIndex] ?? PROJECTS[0];
     drawProjectPlate(bundles.projectHero, proj, true);
+    if (hasMountedRef.current) {
+      projectSwapPulseRef.current = 1;
+    }
+    hasMountedRef.current = true;
   }, [bundles.projectHero, selection.selectedProjectIndex]);
 
   useEffect(() => {
@@ -514,6 +551,12 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
     const pulse = THREE.MathUtils.damp(selectionPulseRef.current, 0, 7.2, dt);
     selectionPulseRef.current = pulse;
 
+    const aboutFlip = THREE.MathUtils.damp(aboutFlipPulseRef.current, 0, 6.2, dt);
+    aboutFlipPulseRef.current = aboutFlip;
+
+    const projSwap = THREE.MathUtils.damp(projectSwapPulseRef.current, 0, 6.0, dt);
+    projectSwapPulseRef.current = projSwap;
+
     // Drive shared liquid chrome shader uniforms
     accentChromeMat.uniforms.uTime.value = t;
     accentChromeMat.uniforms.uLightAngle.value = 0.35 + p * 3.4;
@@ -589,39 +632,46 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       const ly = THREE.MathUtils.clamp(scratchLobeLocal.y, -halfH * 0.84, halfH * 0.84);
       const lz = THREE.MathUtils.clamp(scratchLobeLocal.z + dist, -3.2, 0.45);
 
-      // Bidirectional scroll-linked planet-lobe emission (0.06 -> 1.00) and core return (1.00 -> 0.06)
+      // Per-zone signature 3D entrance & exit choreography driven deterministically from morphT
+      const choreo = ZONE_CHOREOGRAPHY[idx] ?? ZONE_CHOREOGRAPHY[0];
       const isEntering = signedDelta <= 0;
       const morphT = isEntering
         ? smoothstep01(1 + signedDelta)
         : smoothstep01(1 - signedDelta);
 
+      const invT = 1 - morphT;
+      const arcSin = Math.sin(morphT * Math.PI);
       const scaleEase = (0.06 + morphT * 0.94) * (0.1 + entry * 0.9);
       const startX = isEntering ? lx : coreX;
       const startY = isEntering ? ly : coreY;
-      const startZ = isEntering ? lz : coreZ;
+      const startZ = (isEntering ? lz : coreZ) + choreo.extraZ * invT;
 
-      const curX = THREE.MathUtils.lerp(startX, restX, morphT * entry);
+      const curX =
+        THREE.MathUtils.lerp(startX, restX, morphT * entry) +
+        arcSin * choreo.arcX * (isEntering ? 1 : -0.75);
       const curY =
         THREE.MathUtils.lerp(startY, restY, morphT * entry) +
-        Math.sin(morphT * Math.PI) * (isEntering ? -0.14 : 0.14);
+        arcSin * choreo.arcY * (isEntering ? 1 : -0.8);
       const curZ = THREE.MathUtils.lerp(startZ, 0, morphT * entry);
 
+      const rotSet = isEntering ? choreo.enterRot : choreo.exitRot;
       const pointerYaw = narrow ? 0 : worldMotion.pointerX * 0.075;
       const pointerPitch = narrow ? 0 : -worldMotion.pointerY * 0.05;
       const velTilt = THREE.MathUtils.clamp(vel * 0.052, -0.11, 0.11);
       const pulseLift = idx === worldMotion.activeZone ? pulse * 0.042 : 0;
       const pulsePitch = idx === worldMotion.activeZone ? pulse * 0.065 : 0;
-      const morphSpin = (1 - morphT) * (isEntering ? 0.48 : -0.4);
+      const aboutTurn = idx === 1 ? Math.sin(aboutFlip * Math.PI) * 0.42 : 0;
+      const projTurn = idx === 3 ? Math.sin(projSwap * Math.PI) * -0.34 : 0;
 
       group.position.set(
         curX,
         curY + pulseLift + Math.sin(t * 0.85 + idx) * 0.014,
-        curZ + pulse * 0.085
+        curZ + pulse * 0.085 + (idx === 3 ? projSwap * 0.14 : 0)
       );
       group.rotation.set(
-        (1 - morphT) * (isEntering ? 0.3 : -0.25) + pointerPitch + velTilt + pulsePitch,
-        (narrow ? 0 : 0.085) + pointerYaw + morphSpin,
-        velTilt * -0.35
+        invT * rotSet[0] + pointerPitch + velTilt + pulsePitch,
+        (narrow ? 0 : 0.085) + invT * rotSet[1] + pointerYaw + aboutTurn + projTurn,
+        invT * rotSet[2] + velTilt * -0.35
       );
       group.scale.setScalar(baseScale * scaleEase * (1 + pulse * 0.025));
 
@@ -713,13 +763,17 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
       homeOrbRef.current.rotation.y = t * 0.62;
       homeOrbRef.current.rotation.x = Math.sin(t * 0.6) * 0.24;
     }
+    if (homeRingBRef.current && zoneGroupRefs.current[0]?.visible) {
+      homeRingBRef.current.rotation.z = -t * 0.72;
+      homeRingBRef.current.rotation.y = Math.cos(t * 0.5) * 0.35;
+    }
     if (homeMoonRef.current && zoneGroupRefs.current[0]?.visible) {
       const ma = t * 1.45;
       homeMoonRef.current.position.set(Math.cos(ma) * 0.21, Math.sin(ma) * 0.14, Math.sin(ma) * 0.12);
     }
 
     if (aboutTwinRef.current && zoneGroupRefs.current[1]?.visible) {
-      const targetRotY = t * 0.42 + (worldMotion.aboutTab === 'profile' ? Math.PI : 0);
+      const targetRotY = t * 0.42 + (worldMotion.aboutTab === 'profile' ? Math.PI : 0) + aboutFlip * Math.PI * 1.5;
       aboutTwinRef.current.rotation.y = targetRotY;
       aboutTwinRef.current.rotation.z = Math.sin(t * 0.72) * 0.16;
     }
@@ -730,17 +784,41 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         const selected = idx === worldMotion.selectedSkillIndex;
         const targetS = selected ? 1.52 : 0.85;
         node.scale.setScalar(THREE.MathUtils.damp(node.scale.x, targetS, 7, dt));
-        node.rotation.y += dt * (selected ? 1.05 : 0.32);
+        node.position.y = Math.sin(t * 1.45 + idx * 1.25) * 0.028;
+        node.rotation.y += dt * (selected ? 1.15 : 0.34);
         node.rotation.x += dt * 0.24;
       });
+      if (skillHaloRingRef.current) {
+        const targetCoord = skillLocalCoords[worldMotion.selectedSkillIndex] ?? skillLocalCoords[0];
+        skillHaloRingRef.current.position.x = THREE.MathUtils.damp(
+          skillHaloRingRef.current.position.x,
+          targetCoord.x,
+          9,
+          dt
+        );
+        skillHaloRingRef.current.position.y = THREE.MathUtils.damp(
+          skillHaloRingRef.current.position.y,
+          targetCoord.y,
+          9,
+          dt
+        );
+        skillHaloRingRef.current.position.z = THREE.MathUtils.damp(
+          skillHaloRingRef.current.position.z,
+          targetCoord.z,
+          9,
+          dt
+        );
+        skillHaloRingRef.current.rotation.z = t * 1.2;
+        skillHaloRingRef.current.rotation.x = 0.65 + Math.sin(t * 0.9) * 0.25;
+      }
     }
 
     if (projectSculptRef.current && zoneGroupRefs.current[3]?.visible) {
-      projectSculptRef.current.rotation.y += dt * 0.78;
+      projectSculptRef.current.rotation.y += dt * (0.78 + projSwap * 4.2);
       projectSculptRef.current.rotation.x = Math.sin(t * 0.68) * 0.22;
     }
     if (projectGyroRef.current && zoneGroupRefs.current[3]?.visible) {
-      projectGyroRef.current.rotation.z -= dt * 0.55;
+      projectGyroRef.current.rotation.z -= dt * (0.55 + projSwap * 3.0);
       projectGyroRef.current.rotation.x = 0.52 + Math.cos(t * 0.8) * 0.18;
     }
 
@@ -752,6 +830,13 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         node.scale.setScalar(THREE.MathUtils.damp(node.scale.x, targetS, 7, dt));
         node.rotation.y += dt * (isCurrent ? 0.95 : 0.3);
       });
+      if (journeyActiveHaloRef.current) {
+        const pt =
+          journeyCurveGeo.points[worldMotion.selectedJourneyIndex] ?? journeyCurveGeo.points[0];
+        journeyActiveHaloRef.current.position.lerp(pt, Math.min(1, dt * 8.5));
+        journeyActiveHaloRef.current.rotation.x = t * 1.1;
+        journeyActiveHaloRef.current.rotation.y = t * 0.85;
+      }
     }
 
     if (zoneGroupRefs.current[5]?.visible) {
@@ -762,7 +847,13 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
         const rx = narrow ? 0.54 : 0.68;
         const ry = narrow ? 0.16 : 0.2;
         const cy = narrow ? 0.94 : 0.96;
-        node.position.set(Math.cos(angle) * rx, Math.sin(angle) * ry + cy, Math.sin(angle) * 0.2);
+        const isChosen = idx === worldMotion.selectedContactIndex;
+        node.position.set(
+          Math.cos(angle) * rx,
+          Math.sin(angle) * ry + cy,
+          Math.sin(angle) * 0.2 + (isChosen ? 0.04 : 0)
+        );
+        node.scale.setScalar(THREE.MathUtils.damp(node.scale.x, isChosen ? 1.12 : 1.0, 8, dt));
       });
     }
   });
@@ -891,6 +982,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
           <mesh material={crispChromeMat} rotation={[Math.PI / 3, 0.4, 0]}>
             <torusGeometry args={[0.21, 0.014, 12, 42]} />
           </mesh>
+          <mesh ref={homeRingBRef} material={crispChromeMat} rotation={[-Math.PI / 4, 0.2, 0.6]}>
+            <torusGeometry args={[0.175, 0.009, 10, 36]} />
+          </mesh>
           <mesh ref={homeMoonRef} material={accentChromeMat}>
             <octahedronGeometry args={[0.028, 0]} />
           </mesh>
@@ -955,6 +1049,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
           <lineSegments geometry={skillConnLineGeo} material={materials.lines[2]} />
           <mesh material={crispChromeMat} rotation={[0.18, 0.12, 0]}>
             <torusGeometry args={[0.52, 0.012, 10, 48]} />
+          </mesh>
+          <mesh ref={skillHaloRingRef} material={crispChromeMat}>
+            <torusGeometry args={[0.17, 0.01, 8, 32]} />
           </mesh>
           {SKILL_NODES.map((skill, idx) => {
             const pos = skillLocalCoords[idx];
@@ -1059,6 +1156,9 @@ export const SpatialInfoWorld: React.FC<SpatialInfoWorldProps> = ({
           scale={compactMode ? 0.56 : 1}
         >
           <mesh geometry={journeyCurveGeo.tube} material={crispChromeMat} />
+          <mesh ref={journeyActiveHaloRef} material={crispChromeMat}>
+            <torusGeometry args={[0.155, 0.011, 8, 32]} />
+          </mesh>
           {JOURNEY_STEPS.map((step, idx) => {
             const pt = journeyCurveGeo.points[idx];
             return (

@@ -104,15 +104,21 @@
 /* Fluid Swiss UI interactive transitions (compositor properties only) */
 .fluid-interactive {
   transition:
-    transform 0.45s var(--ease-spring),
-    background-color 0.24s ease-out,
-    border-color 0.24s ease-out,
-    color 0.24s ease-out,
-    opacity 0.24s ease-out;
+    transform 0.42s var(--ease-spring),
+    background-color 0.22s ease-out,
+    border-color 0.22s ease-out,
+    color 0.22s ease-out,
+    opacity 0.22s ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fluid-interactive:hover {
+    transform: translate3d(0, -1px, 0);
+  }
 }
 
 .fluid-interactive:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 /* Compositor-thread Swiss editorial entrance animations */
@@ -354,8 +360,28 @@
 
 /* Monochrome architectural surface strictly for modals, drawers & focused overlays */
 .chrome-surface {
-  background: linear-gradient(160deg, rgba(16, 17, 23, 0.96) 0%, rgba(7, 7, 10, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  position: relative;
+  background: linear-gradient(162deg, rgba(18, 20, 30, 0.94) 0%, rgba(7, 8, 13, 0.97) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72);
+}
+
+@keyframes hudPulseDot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+
+.hud-pulse-dot {
+  animation: hudPulseDot 2.2s ease-in-out infinite;
 }
 
 /* Modern Obsidian Studio Bento card + pointer-tracked metallic spotlight sheen */
