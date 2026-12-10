@@ -26,7 +26,7 @@ const FONT_DISPLAY = '"Space Grotesk", ui-sans-serif, system-ui, sans-serif';
 const FONT_SANS = '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
 const FONT_MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
 
-export function createSpatialCanvas(width: number, height: number): SpatialCanvasBundle {
+export function createSpatialCanvas(width = 1120, height = 700): SpatialCanvasBundle {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -37,6 +37,55 @@ export function createSpatialCanvas(width: number, height: number): SpatialCanva
   texture.magFilter = THREE.LinearFilter;
   texture.anisotropy = 4;
   return { texture, canvas, ctx, width, height };
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return `rgba(155, 180, 255, ${alpha})`;
+  const n = parseInt(clean, 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/**
+ * Draws an asymmetric diagonal-chamfered studio monolith card silhouette
+ * with stepped edge notch, micro-blueprint grid, left sapphire chrome spine,
+ * and corner alignment ticks — leaving the upper-right cutout cleanly framed.
+ */
+function traceChamferedPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  cutTL = 18,
+  cutTR = 68,
+  cutBR = 22,
+  cutBL = 54
+): void {
+  const notchW = 148;
+  const notchH = 12;
+  ctx.beginPath();
+  ctx.moveTo(x + cutTL, y);
+  // Top stepped notch accent
+  ctx.lineTo(x + w * 0.56, y);
+  ctx.lineTo(x + w * 0.56 + 14, y + notchH);
+  ctx.lineTo(x + w * 0.56 + notchW, y + notchH);
+  ctx.lineTo(x + w * 0.56 + notchW + 14, y);
+  ctx.lineTo(x + w - cutTR, y);
+  // Diagonal chamfer top-right
+  ctx.lineTo(x + w, y + cutTR);
+  // Bottom-right cut
+  ctx.lineTo(x + w, y + h - cutBR);
+  ctx.lineTo(x + w - cutBR, y + h);
+  // Bottom edge
+  ctx.lineTo(x + cutBL, y + h);
+  // Diagonal chamfer bottom-left
+  ctx.lineTo(x, y + h - cutBL);
+  ctx.lineTo(x, y + cutTL);
+  ctx.closePath();
 }
 
 function drawRoundedRect(
@@ -61,57 +110,89 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function drawObsidianBackdrop(
+function drawArchitecturalBackdrop(
   bundle: SpatialCanvasBundle,
   accent = '#9bb4ff',
-  highlighted = false
+  highlighted = true
 ): void {
   const { ctx, width, height } = bundle;
   ctx.clearRect(0, 0, width, height);
 
-  drawRoundedRect(ctx, 4, 4, width - 8, height - 8, 28);
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, highlighted ? 'rgba(18, 20, 30, 0.92)' : 'rgba(11, 12, 18, 0.88)');
-  bg.addColorStop(0.55, 'rgba(6, 7, 11, 0.90)');
-  bg.addColorStop(1, 'rgba(3, 3, 6, 0.94)');
-  ctx.fillStyle = bg;
-  ctx.fill();
-
-  // Subtle upper chrome catchlight gradient
-  const sheen = ctx.createLinearGradient(0, 0, width, 0);
-  sheen.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  sheen.addColorStop(0.5, highlighted ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.22)');
-  sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.strokeStyle = highlighted ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.14)';
-  ctx.lineWidth = highlighted ? 2.5 : 1.5;
-  ctx.stroke();
+  const pad = 10;
+  const w = width - pad * 2;
+  const h = height - pad * 2;
 
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(width * 0.12, 6);
-  ctx.lineTo(width * 0.88, 6);
-  ctx.strokeStyle = sheen;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.restore();
+  traceChamferedPath(ctx, pad, pad, w, h);
 
-  // Delicate ambient corner tint inside panel
-  const glow = ctx.createRadialGradient(width * 0.18, height * 0.15, 10, width * 0.18, height * 0.15, width * 0.72);
-  glow.addColorStop(0, hexToRgba(accent, highlighted ? 0.14 : 0.07));
+  // Translucent dark smoked glass fill so liquid chrome glints softly behind card
+  const bg = ctx.createLinearGradient(0, 0, width, height);
+  bg.addColorStop(0, highlighted ? 'rgba(13, 15, 24, 0.84)' : 'rgba(9, 10, 16, 0.78)');
+  bg.addColorStop(0.55, 'rgba(6, 7, 12, 0.86)');
+  bg.addColorStop(1, 'rgba(3, 3, 7, 0.90)');
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.clip();
+
+  // Subtle architectural blueprint dot-matrix / crosshairs inside clip
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+  for (let gx = 48; gx < width - 30; gx += 44) {
+    for (let gy = 48; gy < height - 30; gy += 44) {
+      ctx.fillRect(gx, gy, 1.5, 1.5);
+    }
+  }
+
+  // Ambient subtle top-left corner radial tint
+  const glow = ctx.createRadialGradient(width * 0.16, height * 0.18, 20, width * 0.16, height * 0.18, width * 0.7);
+  glow.addColorStop(0, hexToRgba(accent, highlighted ? 0.16 : 0.08));
   glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
-  drawRoundedRect(ctx, 4, 4, width - 8, height - 8, 28);
-  ctx.fill();
-}
+  ctx.fillRect(0, 0, width, height);
 
-function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return `rgba(155, 180, 255, ${alpha})`;
-  const n = parseInt(clean, 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  // Upper-right circular sculpture docking reticle
+  const cx = width - 96;
+  const cy = 96;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = hexToRgba(accent, 0.35);
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 58, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Left vertical glowing chrome accent spine
+  const spineGrad = ctx.createLinearGradient(0, 56, 0, height - 72);
+  spineGrad.addColorStop(0, '#ffffff');
+  spineGrad.addColorStop(0.45, accent);
+  spineGrad.addColorStop(1, 'rgba(255, 255, 255, 0.12)');
+  ctx.fillStyle = spineGrad;
+  ctx.fillRect(pad + 18, 56, 4, height - 130);
+
+  ctx.restore();
+
+  // Crisp outer metallic perimeter rim
+  traceChamferedPath(ctx, pad, pad, w, h);
+  const borderGrad = ctx.createLinearGradient(0, 0, width, height);
+  borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+  borderGrad.addColorStop(0.35, hexToRgba(accent, 0.42));
+  borderGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.16)');
+  borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.38)');
+  ctx.strokeStyle = borderGrad;
+  ctx.lineWidth = highlighted ? 2.4 : 1.5;
+  ctx.stroke();
+
+  // Inner technical corner hairline tick
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad + w - 98, pad + 26);
+  ctx.lineTo(pad + w - 42, pad + 26);
+  ctx.stroke();
 }
 
 function wrapText(
@@ -121,7 +202,7 @@ function wrapText(
   y: number,
   maxWidth: number,
   lineHeight: number,
-  maxLines = 8
+  maxLines = 6
 ): number {
   const words = text.split(/\s+/);
   let line = '';
@@ -137,7 +218,6 @@ function wrapText(
       currentY += lineHeight;
       line = words[i];
       if (lineCount >= maxLines - 1) {
-        // Draw final truncated line cleanly
         const rest = words.slice(i).join(' ');
         let clipped = rest;
         while (ctx.measureText(`${clipped}…`).width > maxWidth && clipped.length > 4) {
@@ -162,147 +242,151 @@ function drawPillRow(
   pills: string[],
   startX: number,
   y: number,
-  maxWidth: number
+  maxWidth: number,
+  accent = '#9bb4ff'
 ): void {
-  ctx.font = `500 18px ${FONT_MONO}`;
+  ctx.font = `600 22px ${FONT_MONO}`;
   let x = startX;
   let cy = y;
   for (const label of pills) {
-    const textW = ctx.measureText(label.toUpperCase()).width;
-    const pillW = textW + 28;
+    const upper = label.toUpperCase();
+    const textW = ctx.measureText(upper).width;
+    const pillW = textW + 34;
     if (x + pillW > startX + maxWidth) {
       x = startX;
-      cy += 42;
+      cy += 50;
     }
-    drawRoundedRect(ctx, x, cy, pillW, 32, 16);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+    drawRoundedRect(ctx, x, cy, pillW, 40, 20);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = hexToRgba(accent, 0.34);
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#d4d4d8';
-    ctx.fillText(label.toUpperCase(), x + 14, cy + 22);
-    x += pillW + 10;
+    ctx.fillStyle = '#e4e4e7';
+    ctx.fillText(upper, x + 17, cy + 27);
+    x += pillW + 12;
   }
 }
 
 export function drawHomeIdentityPlate(bundle: SpatialCanvasBundle): void {
-  const { ctx, width } = bundle;
-  drawObsidianBackdrop(bundle, '#9bb4ff', true);
+  const { ctx, width, height } = bundle;
+  drawArchitecturalBackdrop(bundle, '#9bb4ff', true);
 
-  // Top zone eyebrow
+  // Zone Header
+  ctx.fillStyle = '#9bb4ff';
+  ctx.font = `600 23px ${FONT_MONO}`;
+  ctx.fillText(`01 / 06  ·  ${BRAND_PROFILE.name.toUpperCase()}`, 56, 72);
+
   ctx.fillStyle = '#a1a1aa';
   ctx.font = `500 20px ${FONT_MONO}`;
-  ctx.fillText(`01  —  ${BRAND_PROFILE.name.toUpperCase()}  ·  ${BRAND_PROFILE.location.toUpperCase()}`, 44, 64);
+  ctx.fillText(BRAND_PROFILE.location.toUpperCase(), 56, 104);
 
-  // Monumental NOVA SLAYER display heading with silver/sapphire shimmer
-  const titleGrad = ctx.createLinearGradient(44, 90, width * 0.85, 190);
+  // Giant NOVA SLAYER Title
+  const titleGrad = ctx.createLinearGradient(56, 140, width * 0.84, 290);
   titleGrad.addColorStop(0, '#ffffff');
-  titleGrad.addColorStop(0.55, '#e4e4e7');
-  titleGrad.addColorStop(0.82, '#9bb4ff');
+  titleGrad.addColorStop(0.58, '#e4e4e7');
+  titleGrad.addColorStop(0.84, '#9bb4ff');
   titleGrad.addColorStop(1, '#ffffff');
   ctx.fillStyle = titleGrad;
-  ctx.font = `700 84px ${FONT_DISPLAY}`;
-  ctx.fillText('NOVA SLAYER', 42, 162);
+  ctx.font = `700 108px ${FONT_DISPLAY}`;
+  ctx.fillText('NOVA SLAYER', 52, 232);
 
-  // Role subtitle
-  ctx.fillStyle = '#e4e4e7';
-  ctx.font = `600 32px ${FONT_DISPLAY}`;
-  ctx.fillText(BRAND_PROFILE.title, 44, 218);
+  // Role
+  ctx.fillStyle = '#f4f4f5';
+  ctx.font = `600 42px ${FONT_DISPLAY}`;
+  ctx.fillText(BRAND_PROFILE.title, 56, 304);
 
-  // Personal tagline
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = `400 24px ${FONT_SANS}`;
-  wrapText(ctx, BRAND_PROFILE.tagline, 44, 266, width - 88, 34, 3);
+  // Tagline (Big crisp type!)
+  ctx.fillStyle = '#d4d4d8';
+  ctx.font = `400 32px ${FONT_SANS}`;
+  wrapText(ctx, BRAND_PROFILE.tagline, 56, 370, width - 160, 44, 3);
 
-  // Divider line
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  // Architectural separator
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(44, 356);
-  ctx.lineTo(width - 44, 356);
+  ctx.moveTo(56, height - 154);
+  ctx.lineTo(width - 68, height - 154);
   ctx.stroke();
 
   drawPillRow(
     ctx,
     [`${PROJECTS.length} Open Builds`, 'Android-First Rig', 'Node.js & Web'],
-    44,
-    378,
-    width - 88
+    56,
+    height - 122,
+    width - 130
   );
+
+  // Scroll guidance caption bottom right
+  ctx.fillStyle = '#71717a';
+  ctx.font = `500 18px ${FONT_MONO}`;
+  ctx.fillText('SCROLL TO EXPLORE  ↓', width - 290, height - 34);
 
   bundle.texture.needsUpdate = true;
 }
 
-export function drawAboutBioPlate(bundle: SpatialCanvasBundle, focused: boolean): void {
-  const { ctx, width } = bundle;
-  drawObsidianBackdrop(bundle, '#638cff', focused);
+export function drawAboutUnifiedPlate(bundle: SpatialCanvasBundle, tab: 'bio' | 'profile'): void {
+  const { ctx, width, height } = bundle;
+  drawArchitecturalBackdrop(bundle, tab === 'bio' ? '#638cff' : '#8e7cf6', true);
 
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = `500 18px ${FONT_MONO}`;
-  ctx.fillText('02  —  ABOUT / BACKGROUND', 40, 56);
+  if (tab === 'bio') {
+    ctx.fillStyle = '#9bb4ff';
+    ctx.font = `600 23px ${FONT_MONO}`;
+    ctx.fillText('02 / 06  ·  ABOUT & WORKFLOW', 56, 72);
 
-  ctx.fillStyle = '#9bb4ff';
-  ctx.font = `600 17px ${FONT_MONO}`;
-  ctx.fillText(BRAND_PROFILE.status.toUpperCase(), width - 140, 56);
+    ctx.fillStyle = '#fafafa';
+    ctx.font = `700 52px ${FONT_DISPLAY}`;
+    ctx.fillText('Building directly from', 56, 146);
+    ctx.fillStyle = '#9bb4ff';
+    ctx.fillText('an Android phone.', 56, 206);
 
-  ctx.fillStyle = '#fafafa';
-  ctx.font = `700 42px ${FONT_DISPLAY}`;
-  ctx.fillText('Building directly from an', 40, 114);
-  ctx.fillStyle = '#9bb4ff';
-  ctx.fillText('Android phone.', 40, 164);
+    ctx.fillStyle = '#e4e4e7';
+    ctx.font = `400 30px ${FONT_SANS}`;
+    const nextY = wrapText(ctx, BRAND_PROFILE.aboutParagraphs[0], 56, 272, width - 140, 42, 4);
 
-  ctx.fillStyle = '#d4d4d8';
-  ctx.font = `400 22px ${FONT_SANS}`;
-  let nextY = wrapText(ctx, BRAND_PROFILE.aboutParagraphs[0], 40, 216, width - 80, 31, 4);
-  ctx.fillStyle = '#a1a1aa';
-  wrapText(ctx, BRAND_PROFILE.aboutParagraphs[1], 40, nextY + 12, width - 80, 31, 4);
+    ctx.fillStyle = '#a1a1aa';
+    ctx.font = `400 28px ${FONT_SANS}`;
+    wrapText(ctx, BRAND_PROFILE.aboutParagraphs[1], 56, nextY + 18, width - 140, 40, 4);
 
-  drawPillRow(
-    ctx,
-    ['Android Workflow', 'Discord Automation', 'Offline Web Utilities', 'Gaming'],
-    40,
-    bundle.height - 74,
-    width - 80
-  );
+    drawPillRow(
+      ctx,
+      ['Android Rig', 'Discord Automation', 'Offline Web Utilities', 'Gaming'],
+      56,
+      height - 96,
+      width - 120,
+      '#638cff'
+    );
+  } else {
+    ctx.fillStyle = '#a78bfa';
+    ctx.font = `600 23px ${FONT_MONO}`;
+    ctx.fillText('02 / 06  ·  PROFILE SPECIFICATION', 56, 72);
 
-  bundle.texture.needsUpdate = true;
-}
+    ctx.fillStyle = '#fafafa';
+    ctx.font = `700 48px ${FONT_DISPLAY}`;
+    ctx.fillText('Developer Dossier', 56, 140);
 
-export function drawAboutProfilePlate(bundle: SpatialCanvasBundle, focused: boolean): void {
-  const { ctx, width } = bundle;
-  drawObsidianBackdrop(bundle, '#8e7cf6', focused);
+    let y = 208;
+    BRAND_PROFILE.aboutTraits.forEach((trait, idx) => {
+      ctx.fillStyle = '#71717a';
+      ctx.font = `600 21px ${FONT_MONO}`;
+      ctx.fillText(trait.label.toUpperCase(), 56, y);
 
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = `500 18px ${FONT_MONO}`;
-  ctx.fillText('QUICK PROFILE  ·  SPECIFICATION', 40, 56);
+      ctx.fillStyle = '#f4f4f5';
+      ctx.font = `600 30px ${FONT_SANS}`;
+      ctx.fillText(trait.value, 340, y);
 
-  let y = 104;
-  BRAND_PROFILE.aboutTraits.forEach((trait, idx) => {
-    ctx.fillStyle = '#71717a';
-    ctx.font = `500 16px ${FONT_MONO}`;
-    ctx.fillText(trait.label.toUpperCase(), 40, y);
-
-    ctx.fillStyle = '#f4f4f5';
-    ctx.font = `600 22px ${FONT_SANS}`;
-    ctx.fillText(trait.value, 240, y);
-
-    if (idx < BRAND_PROFILE.aboutTraits.length - 1) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(40, y + 18);
-      ctx.lineTo(width - 40, y + 18);
-      ctx.stroke();
-    }
-    y += 56;
-  });
-
-  // Bottom highlight strip
-  ctx.fillStyle = '#9bb4ff';
-  ctx.font = `500 17px ${FONT_MONO}`;
-  ctx.fillText('NEW DELHI · BOTS, TOOLS & WEB', 40, bundle.height - 34);
+      if (idx < BRAND_PROFILE.aboutTraits.length - 1) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(56, y + 24);
+        ctx.lineTo(width - 68, y + 24);
+        ctx.stroke();
+      }
+      y += 74;
+    });
+  }
 
   bundle.texture.needsUpdate = true;
 }
@@ -316,103 +400,102 @@ export function drawSkillDetailPlate(
 ): void {
   const { ctx, width, height } = bundle;
   const accent = tab === 'skills' ? skill.color : tab === 'stack' ? tech.color : service.color;
-  drawObsidianBackdrop(bundle, accent, true);
+  drawArchitecturalBackdrop(bundle, accent, true);
 
   if (tab === 'skills') {
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = `500 18px ${FONT_MONO}`;
-    ctx.fillText(`03  —  SKILLS & CORE STACK  ·  ${skill.category.toUpperCase()}`, 40, 54);
+    ctx.fillStyle = '#9bb4ff';
+    ctx.font = `600 23px ${FONT_MONO}`;
+    ctx.fillText(`03 / 06  ·  SKILLS  ·  ${skill.category.toUpperCase()}`, 56, 72);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = `700 46px ${FONT_DISPLAY}`;
-    ctx.fillText(skill.name, 40, 114);
+    ctx.font = `700 64px ${FONT_DISPLAY}`;
+    ctx.fillText(skill.name, 56, 154);
 
     ctx.fillStyle = '#9bb4ff';
-    ctx.font = `600 20px ${FONT_MONO}`;
-    ctx.fillText(skill.levelLabel.toUpperCase(), 40, 150);
+    ctx.font = `600 26px ${FONT_MONO}`;
+    ctx.fillText(skill.levelLabel.toUpperCase(), 56, 198);
 
-    // Optional progress bar gauge for Python (56%)
-    let textStartY = 198;
+    let textStartY = 258;
     if (skill.progress !== undefined) {
-      drawRoundedRect(ctx, 40, 174, width - 80, 10, 5);
-      ctx.fillStyle = 'rgba(255,255,255,0.09)';
-      ctx.fill();
-
-      drawRoundedRect(ctx, 40, 174, ((width - 80) * skill.progress) / 100, 10, 5);
-      const barGrad = ctx.createLinearGradient(40, 0, width - 40, 0);
-      barGrad.addColorStop(0, '#9bb4ff');
-      barGrad.addColorStop(1, '#ffffff');
-      ctx.fillStyle = barGrad;
-      ctx.fill();
-      textStartY = 224;
+      // Segmented chamfered progress meter (Python 56%)
+      const totalSegs = 20;
+      const activeSegs = Math.round((skill.progress / 100) * totalSegs);
+      const segW = (width - 180) / totalSegs - 6;
+      for (let s = 0; s < totalSegs; s += 1) {
+        ctx.fillStyle = s < activeSegs ? '#9bb4ff' : 'rgba(255,255,255,0.08)';
+        ctx.fillRect(56 + s * (segW + 6), 226, segW, 14);
+      }
+      textStartY = 294;
     }
 
-    ctx.fillStyle = '#d4d4d8';
-    ctx.font = `400 22px ${FONT_SANS}`;
-    const afterDesc = wrapText(ctx, skill.description, 40, textStartY, width - 80, 32, 3);
+    ctx.fillStyle = '#e4e4e7';
+    ctx.font = `400 30px ${FONT_SANS}`;
+    const afterDesc = wrapText(ctx, skill.description, 56, textStartY, width - 130, 42, 3);
 
     ctx.fillStyle = '#71717a';
-    ctx.font = `500 16px ${FONT_MONO}`;
-    ctx.fillText('EVERYDAY USAGE', 40, afterDesc + 16);
+    ctx.font = `600 20px ${FONT_MONO}`;
+    ctx.fillText('EVERYDAY USAGE', 56, afterDesc + 24);
 
-    ctx.fillStyle = '#e4e4e7';
-    ctx.font = `400 20px ${FONT_SANS}`;
-    wrapText(ctx, skill.usage, 40, afterDesc + 48, width - 80, 28, 2);
+    ctx.fillStyle = '#d4d4d8';
+    ctx.font = `400 28px ${FONT_SANS}`;
+    wrapText(ctx, skill.usage, 56, afterDesc + 64, width - 130, 38, 2);
 
     const linkedNames = skill.connections
       .map((id) => SKILL_NODES.find((s) => s.id === id)?.name)
       .filter(Boolean)
       .map((n) => `↔ ${n}`);
-    drawPillRow(ctx, linkedNames, 40, height - 64, width - 80);
+    drawPillRow(ctx, linkedNames, 56, height - 92, width - 120, accent);
   } else if (tab === 'stack') {
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = `500 18px ${FONT_MONO}`;
-    ctx.fillText('03  —  WORKFLOW ESSENTIALS  ·  TOOLS & PLATFORMS', 40, 54);
+    ctx.fillStyle = '#9bb4ff';
+    ctx.font = `600 23px ${FONT_MONO}`;
+    ctx.fillText('03 / 06  ·  WORKFLOW ESSENTIALS', 56, 72);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = `700 46px ${FONT_DISPLAY}`;
-    ctx.fillText(tech.name, 40, 118);
+    ctx.font = `700 64px ${FONT_DISPLAY}`;
+    ctx.fillText(tech.name, 56, 158);
 
     ctx.fillStyle = '#9bb4ff';
-    ctx.font = `600 20px ${FONT_MONO}`;
-    ctx.fillText(tech.role.toUpperCase(), 40, 156);
+    ctx.font = `600 26px ${FONT_MONO}`;
+    ctx.fillText(tech.role.toUpperCase(), 56, 206);
 
-    ctx.fillStyle = '#d4d4d8';
-    ctx.font = `400 23px ${FONT_SANS}`;
-    wrapText(ctx, tech.description, 40, 212, width - 80, 34, 4);
+    ctx.fillStyle = '#e4e4e7';
+    ctx.font = `400 32px ${FONT_SANS}`;
+    wrapText(ctx, tech.description, 56, 280, width - 130, 44, 4);
 
     drawPillRow(
       ctx,
       TECH_NODES.map((t) => t.name),
-      40,
-      height - 96,
-      width - 80
+      56,
+      height - 124,
+      width - 120,
+      accent
     );
   } else {
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = `500 18px ${FONT_MONO}`;
-    ctx.fillText(`03  —  WHAT I BUILD  ·  ${service.index}`, 40, 54);
+    ctx.fillStyle = '#9bb4ff';
+    ctx.font = `600 23px ${FONT_MONO}`;
+    ctx.fillText(`03 / 06  ·  WHAT I BUILD  ·  ${service.index}`, 56, 72);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = `700 40px ${FONT_DISPLAY}`;
-    ctx.fillText(service.title, 40, 112);
+    ctx.font = `700 52px ${FONT_DISPLAY}`;
+    ctx.fillText(service.title, 56, 150);
 
     ctx.fillStyle = '#9bb4ff';
-    ctx.font = `500 18px ${FONT_MONO}`;
-    ctx.fillText(service.stackNote.toUpperCase(), 40, 146);
+    ctx.font = `600 24px ${FONT_MONO}`;
+    ctx.fillText(service.stackNote.toUpperCase(), 56, 194);
 
     ctx.fillStyle = '#d4d4d8';
-    ctx.font = `400 22px ${FONT_SANS}`;
-    wrapText(ctx, service.summary, 40, 194, width - 80, 30, 2);
+    ctx.font = `400 30px ${FONT_SANS}`;
+    wrapText(ctx, service.summary, 56, 256, width - 130, 40, 2);
 
-    let y = 266;
+    let y = 348;
     for (const deliv of service.deliverables) {
       ctx.fillStyle = '#9bb4ff';
-      ctx.fillText('•', 42, y);
-      ctx.fillStyle = '#e4e4e7';
-      ctx.font = `400 19px ${FONT_SANS}`;
-      wrapText(ctx, deliv, 64, y, width - 104, 26, 2);
-      y += 46;
+      ctx.font = `700 28px ${FONT_SANS}`;
+      ctx.fillText('›', 56, y);
+      ctx.fillStyle = '#f4f4f5';
+      ctx.font = `400 26px ${FONT_SANS}`;
+      wrapText(ctx, deliv, 86, y, width - 150, 34, 2);
+      y += 66;
     }
   }
 
@@ -425,35 +508,35 @@ export function drawProjectPlate(
   focused: boolean
 ): void {
   const { ctx, width, height } = bundle;
-  drawObsidianBackdrop(bundle, project.accentColor, focused);
+  drawArchitecturalBackdrop(bundle, project.accentColor, focused);
 
-  // Header index + category + status
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = `500 18px ${FONT_MONO}`;
-  ctx.fillText(`${project.index}  ·  ${project.category.toUpperCase()}`, 38, 52);
+  ctx.fillStyle = '#9bb4ff';
+  ctx.font = `600 23px ${FONT_MONO}`;
+  ctx.fillText(`04 / 06  ·  PROJECT ${project.index}  ·  ${project.category.toUpperCase()}`, 56, 72);
 
   ctx.fillStyle = project.status === 'Live' ? '#9bb4ff' : '#d4d4d8';
-  ctx.font = `600 16px ${FONT_MONO}`;
-  const statusLabel = project.status.toUpperCase();
-  const sw = ctx.measureText(statusLabel).width;
-  ctx.fillText(statusLabel, width - sw - 38, 52);
+  ctx.font = `600 21px ${FONT_MONO}`;
+  ctx.fillText(`● ${project.status.toUpperCase()}`, 56, 112);
 
-  // Project Name
+  // Big clear title
   ctx.fillStyle = '#ffffff';
-  ctx.font = `700 44px ${FONT_DISPLAY}`;
-  ctx.fillText(project.name, 38, 114);
+  ctx.font = `700 66px ${FONT_DISPLAY}`;
+  ctx.fillText(project.name, 56, 192);
 
-  // Description + architectural details
-  ctx.fillStyle = '#d4d4d8';
-  ctx.font = `400 21px ${FONT_SANS}`;
-  const afterDesc = wrapText(ctx, project.description, 38, 162, width - 76, 30, 3);
+  // Large readable copy
+  ctx.fillStyle = '#e4e4e7';
+  ctx.font = `400 30px ${FONT_SANS}`;
+  const afterDesc = wrapText(ctx, project.description, 56, 258, width - 130, 42, 3);
 
   ctx.fillStyle = '#a1a1aa';
-  ctx.font = `400 18px ${FONT_SANS}`;
-  wrapText(ctx, project.details, 38, afterDesc + 10, width - 76, 26, 3);
+  ctx.font = `400 26px ${FONT_SANS}`;
+  wrapText(ctx, project.details, 56, afterDesc + 16, width - 130, 36, 3);
 
-  // Tech pills
-  drawPillRow(ctx, project.technologies, 38, height - 74, width - 76);
+  drawPillRow(ctx, project.technologies, 56, height - 102, width - 120, project.accentColor);
+
+  ctx.fillStyle = '#71717a';
+  ctx.font = `500 18px ${FONT_MONO}`;
+  ctx.fillText('TAP CARD FOR FULL INSPECTOR  ↗', width - 405, height - 34);
 
   bundle.texture.needsUpdate = true;
 }
@@ -465,42 +548,62 @@ export function drawJourneyStagePlate(
 ): void {
   const { ctx, width, height } = bundle;
   const isLatest = stepIdx === JOURNEY_STEPS.length - 1;
-  drawObsidianBackdrop(bundle, isLatest ? '#9bb4ff' : '#638cff', true);
+  drawArchitecturalBackdrop(bundle, isLatest ? '#9bb4ff' : '#638cff', true);
 
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = `500 18px ${FONT_MONO}`;
-  ctx.fillText(`05  —  JOURNEY  ·  ${step.phase} / 0${JOURNEY_STEPS.length}`, 40, 54);
+  ctx.fillStyle = '#9bb4ff';
+  ctx.font = `600 23px ${FONT_MONO}`;
+  ctx.fillText(`05 / 06  ·  JOURNEY  ·  ${step.phase} OF 0${JOURNEY_STEPS.length}`, 56, 72);
 
   if (step.highlight) {
-    ctx.fillStyle = '#9bb4ff';
-    ctx.font = `600 17px ${FONT_MONO}`;
-    const hw = ctx.measureText(step.highlight.toUpperCase()).width;
-    ctx.fillText(step.highlight.toUpperCase(), width - hw - 40, 54);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `600 22px ${FONT_MONO}`;
+    ctx.fillText(`★ ${step.highlight.toUpperCase()}`, 56, 112);
   } else if (isLatest) {
     ctx.fillStyle = '#9bb4ff';
-    ctx.font = `600 17px ${FONT_MONO}`;
-    ctx.fillText('● ACTIVE', width - 130, 54);
+    ctx.font = `600 22px ${FONT_MONO}`;
+    ctx.fillText('● CURRENT ACTIVE STAGE', 56, 112);
   }
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `700 40px ${FONT_DISPLAY}`;
-  wrapText(ctx, step.title, 40, 114, width - 80, 48, 2);
+  ctx.font = `700 54px ${FONT_DISPLAY}`;
+  const afterTitle = wrapText(ctx, step.title, 56, 186, width - 150, 64, 2);
 
   ctx.fillStyle = '#d4d4d8';
-  ctx.font = `400 22px ${FONT_SANS}`;
-  wrapText(ctx, step.description, 40, 214, width - 80, 32, 4);
+  ctx.font = `400 31px ${FONT_SANS}`;
+  wrapText(ctx, step.description, 56, afterTitle + 24, width - 130, 44, 4);
 
-  // Compact step breadcrumb bar along bottom
-  ctx.font = `500 15px ${FONT_MONO}`;
-  let bx = 40;
+  // Connected visual timeline rail across bottom of card
+  const trackY = height - 86;
+  const startX = 68;
+  const endX = width - 92;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(startX, trackY);
+  ctx.lineTo(endX, trackY);
+  ctx.stroke();
+
+  const span = endX - startX;
+  const activeRatio = stepIdx / (JOURNEY_STEPS.length - 1);
+  ctx.strokeStyle = '#9bb4ff';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(startX, trackY);
+  ctx.lineTo(startX + span * activeRatio, trackY);
+  ctx.stroke();
+
   for (let i = 0; i < JOURNEY_STEPS.length; i += 1) {
+    const cx = startX + (span * i) / (JOURNEY_STEPS.length - 1);
     const active = i === stepIdx;
-    drawRoundedRect(ctx, bx, height - 58, 72, 26, 13);
-    ctx.fillStyle = active ? '#f4f4f5' : 'rgba(255,255,255,0.05)';
+    const passed = i <= stepIdx;
+    ctx.beginPath();
+    ctx.arc(cx, trackY, active ? 13 : 8, 0, Math.PI * 2);
+    ctx.fillStyle = active ? '#ffffff' : passed ? '#9bb4ff' : '#27272a';
     ctx.fill();
-    ctx.fillStyle = active ? '#030305' : '#71717a';
-    ctx.fillText(`STG 0${i + 1}`, bx + 11, height - 40);
-    bx += 82;
+
+    ctx.fillStyle = active ? '#ffffff' : '#71717a';
+    ctx.font = `${active ? '700' : '500'} 18px ${FONT_MONO}`;
+    ctx.fillText(`0${i + 1}`, cx - 12, trackY + 34);
   }
 
   bundle.texture.needsUpdate = true;
@@ -512,69 +615,67 @@ export function drawContactTotemPlate(
   selectedSocial: SocialChannel
 ): void {
   const { ctx, width, height } = bundle;
-  drawObsidianBackdrop(bundle, selectedSocial.color, true);
-
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = `500 18px ${FONT_MONO}`;
-  ctx.fillText('06  —  CONTACT & CHANNELS', 40, 54);
+  drawArchitecturalBackdrop(bundle, selectedSocial.color, true);
 
   ctx.fillStyle = '#9bb4ff';
-  ctx.font = `500 17px ${FONT_MONO}`;
-  const timeText = `NEW DELHI · ${istTime.toUpperCase()} IST`;
-  const tw = ctx.measureText(timeText).width;
-  ctx.fillText(timeText, width - tw - 40, 54);
+  ctx.font = `600 23px ${FONT_MONO}`;
+  ctx.fillText(`06 / 06  ·  CONTACT  ·  NEW DELHI ${istTime.toUpperCase()} IST`, 56, 72);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `700 44px ${FONT_DISPLAY}`;
-  ctx.fillText('Have a project in mind?', 40, 116);
+  ctx.font = `700 60px ${FONT_DISPLAY}`;
+  ctx.fillText('Have a project in mind?', 56, 158);
   ctx.fillStyle = '#9bb4ff';
-  ctx.fillText("Let's talk.", 40, 166);
+  ctx.fillText("Let's talk.", 56, 224);
 
   ctx.fillStyle = '#d4d4d8';
-  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.font = `400 30px ${FONT_SANS}`;
   wrapText(
     ctx,
-    'Open to custom Discord bot development, responsive websites, and collaborative web builds. Send a message anytime.',
-    40,
-    214,
-    width - 80,
-    30,
+    'Open to custom Discord bot development, responsive websites, and collaborative web builds.',
+    56,
+    296,
+    width - 130,
+    42,
     3
   );
 
-  // Highlight selected channel + email
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(40, height - 118);
-  ctx.lineTo(width - 40, height - 118);
+  ctx.moveTo(56, height - 180);
+  ctx.lineTo(width - 68, height - 180);
   ctx.stroke();
 
   ctx.fillStyle = '#71717a';
-  ctx.font = `500 16px ${FONT_MONO}`;
-  ctx.fillText('DIRECT EMAIL', 40, height - 88);
-  ctx.fillStyle = '#fafafa';
-  ctx.font = `500 20px ${FONT_MONO}`;
-  ctx.fillText(BRAND_PROFILE.email, 40, height - 58);
+  ctx.font = `600 19px ${FONT_MONO}`;
+  ctx.fillText('DIRECT EMAIL', 56, height - 138);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `600 30px ${FONT_MONO}`;
+  ctx.fillText(BRAND_PROFILE.email, 56, height - 96);
 
   ctx.fillStyle = '#9bb4ff';
-  ctx.font = `500 16px ${FONT_MONO}`;
-  const label = `${selectedSocial.label.toUpperCase()} · ${selectedSocial.handle}`;
-  const lw = ctx.measureText(label).width;
-  ctx.fillText(label, width - lw - 40, height - 58);
+  ctx.font = `600 22px ${FONT_MONO}`;
+  ctx.fillText(`${selectedSocial.label.toUpperCase()}  ·  ${selectedSocial.handle}`, 56, height - 42);
 
   bundle.texture.needsUpdate = true;
 }
 
 export function drawChannelTagPlate(bundle: SpatialCanvasBundle, social: SocialChannel, active: boolean): void {
-  const { ctx } = bundle;
-  drawObsidianBackdrop(bundle, social.color, active);
-  ctx.fillStyle = active ? '#ffffff' : '#d4d4d8';
-  ctx.font = `700 26px ${FONT_DISPLAY}`;
-  ctx.fillText(social.label.toUpperCase(), 24, 46);
+  const { ctx, width, height } = bundle;
+  ctx.clearRect(0, 0, width, height);
+  traceChamferedPath(ctx, 4, 4, width - 8, height - 8, 10, 22, 10, 18);
+  ctx.fillStyle = active ? 'rgba(20, 24, 38, 0.94)' : 'rgba(8, 10, 16, 0.86)';
+  ctx.fill();
+  ctx.strokeStyle = active ? '#ffffff' : hexToRgba(social.color, 0.45);
+  ctx.lineWidth = active ? 2.5 : 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = active ? '#ffffff' : '#e4e4e7';
+  ctx.font = `700 30px ${FONT_DISPLAY}`;
+  ctx.fillText(social.label.toUpperCase(), 24, 48);
   ctx.fillStyle = active ? '#9bb4ff' : '#a1a1aa';
-  ctx.font = `500 18px ${FONT_MONO}`;
-  ctx.fillText(social.handle, 24, 78);
+  ctx.font = `500 21px ${FONT_MONO}`;
+  ctx.fillText(social.handle, 24, 82);
   bundle.texture.needsUpdate = true;
 }
 

@@ -20,6 +20,7 @@ import {
   SKILL_NODES,
   SOCIAL_CHANNELS,
   TECH_NODES,
+  WORLD_ZONES,
   type ProjectItem,
   type SocialChannel,
 } from '../../data/portfolioData';
@@ -126,6 +127,10 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
     subject.trim() || 'Project Inquiry — Nova Slayer Portfolio'
   )}&body=${encodeURIComponent(message.trim())}`;
 
+  const prevZone = activeZone > 0 ? WORLD_ZONES[activeZone - 1] : null;
+  const currentZone = WORLD_ZONES[activeZone] ?? WORLD_ZONES[0];
+  const nextZone = activeZone < WORLD_ZONES.length - 1 ? WORLD_ZONES[activeZone + 1] : null;
+
   return (
     <div
       data-chrome-stage={!settled && entered ? 'entering' : 'settled'}
@@ -134,6 +139,43 @@ export const SpatialHudControls: React.FC<SpatialHudControlsProps> = ({
         !entered && !settled ? 'opacity-0' : 'opacity-100'
       )}
     >
+      {/* Spatial Journey Compass: Always shows where section came from & what comes next */}
+      <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-[#07080d]/85 px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase shadow-lg">
+        {prevZone ? (
+          <button
+            type="button"
+            onClick={() => {
+              ambientAudio.playSelect();
+              scrollToZone(prevZone.id);
+            }}
+            className="text-zinc-400 transition-colors hover:text-white"
+          >
+            ↑ {prevZone.navLabel}
+          </button>
+        ) : (
+          <span className="text-zinc-600">START</span>
+        )}
+        <span className="text-zinc-700">/</span>
+        <span className="font-semibold text-zinc-100 tabular-nums">
+          {currentZone.code} {currentZone.navLabel}
+        </span>
+        <span className="text-zinc-700">/</span>
+        {nextZone ? (
+          <button
+            type="button"
+            onClick={() => {
+              ambientAudio.playSelect();
+              scrollToZone(nextZone.id);
+            }}
+            className="text-[#9bb4ff] transition-colors hover:text-white"
+          >
+            {nextZone.navLabel} ↓
+          </button>
+        ) : (
+          <span className="text-zinc-500">END</span>
+        )}
+      </div>
+
       {/* Floating Quick Draft Popover (Zone 5 Contact) */}
       {activeZone === 5 && draftOpen && (
         <div className="chrome-surface swiss-panel-enter pointer-events-auto w-full max-w-md rounded-2xl p-4 shadow-2xl">
