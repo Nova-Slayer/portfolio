@@ -19,7 +19,10 @@ export interface DeviceCapabilities {
   meshSubdivisions: number;
 }
 
+let cachedWebGLSupport: boolean | null = null;
+
 export function detectWebGLSupport(): boolean {
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
   if (typeof window === 'undefined' || typeof document === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
@@ -27,8 +30,10 @@ export function detectWebGLSupport(): boolean {
       canvas.getContext('webgl2', { powerPreference: 'default' }) ||
       canvas.getContext('webgl') ||
       canvas.getContext('experimental-webgl');
-    return Boolean(gl);
+    cachedWebGLSupport = Boolean(gl);
+    return cachedWebGLSupport;
   } catch {
+    cachedWebGLSupport = false;
     return false;
   }
 }

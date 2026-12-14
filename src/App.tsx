@@ -30,11 +30,18 @@ export function App() {
   const [inspectedProject, setInspectedProject] = useState<ProjectItem | null>(null);
 
   useEffect(() => {
+    let resizeTimer = 0;
     const onResize = () => {
-      setCapabilities(detectDeviceCapabilities());
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        setCapabilities(detectDeviceCapabilities());
+      }, 150);
     };
     window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   useEffect(() => {

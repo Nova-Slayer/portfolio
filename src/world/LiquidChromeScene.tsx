@@ -148,6 +148,7 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
     const portalAperture = Math.exp(-Math.pow((p - 0.56) * 5.2, 2));
 
     // Update Liquid Chrome uniforms smoothly across all parts
+    worldMotion.velocity = THREE.MathUtils.damp(worldMotion.velocity, 0, 4, dt);
     const velocityRipple = reducedMotion ? 0 : Math.min(0.14, Math.abs(worldMotion.velocity) * 0.08);
     const lightAngle = 0.35 + p * 3.4;
     const accentMix = 0.25 + Math.sin(p * Math.PI * 1.5) * 0.45;

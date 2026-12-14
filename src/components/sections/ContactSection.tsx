@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Mail, Send } from 'lucide-react';
 import { BRAND_PROFILE, SOCIAL_CHANNELS } from '../../data/portfolioData';
 import { ambientAudio } from '../../audio/ambientAudio';
@@ -36,19 +36,68 @@ interface ContactSectionProps {
 export const ContactSection: React.FC<ContactSectionProps> = ({ onLayoutChange }) => {
   const githubChannel = SOCIAL_CHANNELS.find((c) => c.id === 'github');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopyEmail = async () => {
     ambientAudio.playSelect();
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(BRAND_PROFILE.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(BRAND_PROFILE.email);
+        ok = true;
+      }
     } catch {
-      // Clipboard fallback when blocked
+      ok = false;
+    }
+
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = BRAND_PROFILE.email;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch {
+        ok = false;
+      }
+    }
+
+    if (ok) {
+      setCopyFailed(false);
+      setCopied(true);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2000);
+    } else {
       setCopied(false);
+      setCopyFailed(true);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopyFailed(false);
+        copyTimerRef.current = null;
+      }, 4000);
     }
   };
 
@@ -145,6 +194,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onLayoutChange }
                       <span>{composerOpen ? 'Close Draft' : 'Quick Draft'}</span>
                     </button>
                   </div>
+
+                  {copyFailed && (
+                    <p className="mt-3 font-mono text-xs text-zinc-400">
+                      Copy failed — select manually:{' '}
+                      <span className="select-all text-zinc-100">{BRAND_PROFILE.email}</span>
+                    </p>
+                  )}
 
                   {/* Interactive Quick Draft Mail Composer */}
                   {composerOpen && (
