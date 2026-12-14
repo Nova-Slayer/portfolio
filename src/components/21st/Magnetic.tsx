@@ -2,6 +2,9 @@ import React, { useRef } from 'react';
 import { motion, useSpring } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
+const prefersReducedMotion =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 interface MagneticProps {
   children: React.ReactNode;
   className?: string;
@@ -23,8 +26,7 @@ export const Magnetic: React.FC<MagneticProps> = ({
   const y = useSpring(0, { stiffness: 260, damping: 20, mass: 0.4 });
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || e.pointerType === 'touch' || !ref.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (disabled || e.pointerType === 'touch' || !ref.current || prefersReducedMotion) return;
     const rect = ref.current.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);

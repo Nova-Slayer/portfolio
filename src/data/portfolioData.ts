@@ -4,9 +4,6 @@ export interface WorldZone {
   code: string;
   navLabel: string;
   title: string;
-  subtitle: string;
-  z: number;
-  accentHex: string;
   progressRange: [number, number];
 }
 
@@ -19,9 +16,6 @@ export interface SkillNode {
   description: string;
   usage: string;
   connections: string[];
-  color: string;
-  position: [number, number, number];
-  shape: 'helix' | 'prism' | 'layers' | 'gyro' | 'hex';
 }
 
 export interface TechNode {
@@ -29,9 +23,6 @@ export interface TechNode {
   name: string;
   role: string;
   description: string;
-  color: string;
-  position: [number, number, number];
-  shape: 'monolith' | 'blade' | 'pillar' | 'pyramid' | 'diamond' | 'ring';
 }
 
 export type ProjectGroup = 'utilities' | 'security' | 'web';
@@ -50,7 +41,6 @@ export interface ProjectItem {
   liveUrl?: string;
   accentColor: string;
   sculpture: 'bot-core' | 'pocket-cubes' | 'cyber-shield' | 'spatial-frame' | 'store-towers' | 'builder-forge';
-  position: [number, number, number];
 }
 
 export interface ServiceItem {
@@ -60,8 +50,6 @@ export interface ServiceItem {
   summary: string;
   deliverables: string[];
   stackNote: string;
-  color: string;
-  position: [number, number, number];
 }
 
 export interface JourneyStep {
@@ -70,7 +58,6 @@ export interface JourneyStep {
   title: string;
   description: string;
   highlight?: string;
-  zOffset: number;
 }
 
 export interface SocialChannel {
@@ -79,8 +66,6 @@ export interface SocialChannel {
   handle: string;
   href: string;
   kind: 'github' | 'youtube' | 'discord' | 'email' | 'instagram' | 'facebook';
-  color: string;
-  angle: number;
 }
 
 export const BRAND_PROFILE = {
@@ -89,7 +74,6 @@ export const BRAND_PROFILE = {
   title: 'Discord Bots & Web Developer',
   tagline: 'Building useful bots and thoughtful web experiences, one project at a time.',
   location: 'New Delhi, India',
-  availability: 'New Delhi, India',
   status: 'Student',
   education: 'Class 12 — Arts with Economics',
   experience: 'Fresher',
@@ -115,9 +99,6 @@ export const WORLD_ZONES: WorldZone[] = [
     code: '01',
     navLabel: 'Home',
     title: 'Home',
-    subtitle: 'Overview & introduction',
-    z: 0,
-    accentHex: '#e4e4e7',
     progressRange: [0, 0.16],
   },
   {
@@ -126,9 +107,6 @@ export const WORLD_ZONES: WorldZone[] = [
     code: '02',
     navLabel: 'About',
     title: 'About',
-    subtitle: 'Background & Android-first workflow',
-    z: -12,
-    accentHex: '#638cff',
     progressRange: [0.16, 0.34],
   },
   {
@@ -137,9 +115,6 @@ export const WORLD_ZONES: WorldZone[] = [
     code: '03',
     navLabel: 'Skills',
     title: 'Skills',
-    subtitle: 'Languages & runtime stack',
-    z: -24,
-    accentHex: '#8e7cf6',
     progressRange: [0.34, 0.52],
   },
   {
@@ -148,9 +123,6 @@ export const WORLD_ZONES: WorldZone[] = [
     code: '04',
     navLabel: 'Projects',
     title: 'Projects',
-    subtitle: 'Discord bots & web builds',
-    z: -36,
-    accentHex: '#d4d4d8',
     progressRange: [0.52, 0.72],
   },
   {
@@ -159,9 +131,6 @@ export const WORLD_ZONES: WorldZone[] = [
     code: '05',
     navLabel: 'Journey',
     title: 'Journey',
-    subtitle: 'Step-by-step progression',
-    z: -48,
-    accentHex: '#638cff',
     progressRange: [0.72, 0.88],
   },
   {
@@ -170,9 +139,6 @@ export const WORLD_ZONES: WorldZone[] = [
     code: '06',
     navLabel: 'Contact',
     title: 'Contact',
-    subtitle: 'Email & social channels',
-    z: -60,
-    accentHex: '#e4e4e7',
     progressRange: [0.88, 1.0],
   },
 ];
@@ -188,9 +154,6 @@ export const SKILL_NODES: SkillNode[] = [
       'Developing strong foundational logic, scripting fluency, and problem-solving patterns through regular practice.',
     usage: 'Automation scripts, algorithmic fundamentals, and backend experiments.',
     connections: ['nodejs', 'javascript'],
-    color: '#60a5fa',
-    position: [0, 2.8, -58],
-    shape: 'helix',
   },
   {
     id: 'html',
@@ -201,9 +164,6 @@ export const SKILL_NODES: SkillNode[] = [
       'Structuring accessible documents, semantic landmarks, and clean web hierarchies for responsive sites.',
     usage: 'Web apps, developer toolkits, and interactive interfaces.',
     connections: ['css', 'javascript'],
-    color: '#38bdf8',
-    position: [-4.2, 2.2, -55.8],
-    shape: 'prism',
   },
   {
     id: 'css',
@@ -214,9 +174,6 @@ export const SKILL_NODES: SkillNode[] = [
       'Crafting responsive layouts, dark obsidian palettes, fluid typography, and purposeful micro-motion.',
     usage: 'Modern UI styling, grid architecture, and responsive mobile design.',
     connections: ['html', 'javascript'],
-    color: '#818cf8',
-    position: [-2.6, 4.3, -61.2],
-    shape: 'layers',
   },
   {
     id: 'javascript',
@@ -227,9 +184,6 @@ export const SKILL_NODES: SkillNode[] = [
       'Adding interactive behavior, DOM manipulation, client-side utility logic, and API calls to web builds.',
     usage: 'Client-side security tools, browser utilities, and interactive dashboards.',
     connections: ['html', 'css', 'nodejs', 'python'],
-    color: '#93c5fd',
-    position: [3.2, 4.0, -56.2],
-    shape: 'gyro',
   },
   {
     id: 'nodejs',
@@ -240,9 +194,6 @@ export const SKILL_NODES: SkillNode[] = [
       'Powering Discord bots, Express backend routes, and connected bot dashboard APIs.',
     usage: 'discord.js automations, slash-command systems, and Express dashboard APIs.',
     connections: ['javascript', 'python'],
-    color: '#a78bfa',
-    position: [4.4, 2.0, -61.0],
-    shape: 'hex',
   },
 ];
 
@@ -253,9 +204,6 @@ export const TECH_NODES: TechNode[] = [
     role: 'Version Control & Open Building',
     description:
       'Hosting public repositories, tracking commits, and sharing every learning milestone openly.',
-    color: '#60a5fa',
-    position: [-4.8, 1.9, -85.5],
-    shape: 'monolith',
   },
   {
     id: 'vscode',
@@ -263,9 +211,6 @@ export const TECH_NODES: TechNode[] = [
     role: 'Primary Code Environment',
     description:
       'Everyday workspace for editing, structuring modules, and refining web and bot codebases.',
-    color: '#38bdf8',
-    position: [-2.6, 2.4, -89.5],
-    shape: 'blade',
   },
   {
     id: 'supabase',
@@ -273,9 +218,6 @@ export const TECH_NODES: TechNode[] = [
     role: 'Database & Backend Layer',
     description:
       'Exploring PostgreSQL storage, auth flows, and real-time persistence for connected apps.',
-    color: '#818cf8',
-    position: [0, 2.8, -91.2],
-    shape: 'pillar',
   },
   {
     id: 'vercel',
@@ -283,9 +225,6 @@ export const TECH_NODES: TechNode[] = [
     role: 'Edge Web Deployment',
     description:
       'Shipping frontend builds and fast web experiments live with clean continuous deploys.',
-    color: '#93c5fd',
-    position: [2.6, 2.4, -89.5],
-    shape: 'pyramid',
   },
   {
     id: 'netlify',
@@ -293,9 +232,6 @@ export const TECH_NODES: TechNode[] = [
     role: 'Static & Web Hosting',
     description:
       'Deploying static web utilities and browser tools quickly for public access.',
-    color: '#a78bfa',
-    position: [4.8, 1.9, -85.5],
-    shape: 'diamond',
   },
   {
     id: 'express',
@@ -303,9 +239,6 @@ export const TECH_NODES: TechNode[] = [
     role: 'Node.js Web & Dashboard Server',
     description:
       'Building lightweight HTTP endpoints and backend routing for Discord bot dashboards.',
-    color: '#60a5fa',
-    position: [0, 1.5, -84.2],
-    shape: 'ring',
   },
 ];
 
@@ -325,7 +258,6 @@ export const PROJECTS: ProjectItem[] = [
     githubUrl: 'https://github.com/Nova-Slayer/DevPocket',
     accentColor: '#60a5fa',
     sculpture: 'pocket-cubes',
-    position: [3.9, 2.2, -117],
   },
   {
     id: 'cyberlab',
@@ -342,7 +274,6 @@ export const PROJECTS: ProjectItem[] = [
     githubUrl: 'https://github.com/Nova-Slayer/cyberlab',
     accentColor: '#38bdf8',
     sculpture: 'cyber-shield',
-    position: [-4.1, 2.1, -121.5],
   },
   {
     id: 'portfolio',
@@ -360,7 +291,6 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://nvsl.netlify.app',
     accentColor: '#8b5cf6',
     sculpture: 'spatial-frame',
-    position: [4.1, 2.1, -125],
   },
   {
     id: 'discord-bot-store',
@@ -377,7 +307,6 @@ export const PROJECTS: ProjectItem[] = [
     githubUrl: 'https://github.com/Nova-Slayer/Discord-Bot-Store-Advanced',
     accentColor: '#818cf8',
     sculpture: 'store-towers',
-    position: [-3.8, 2.3, -129],
   },
 ];
 
@@ -393,8 +322,6 @@ export const SERVICES: ServiceItem[] = [
       'Clean Node.js / discord.js handler architecture',
     ],
     stackNote: 'Node.js · discord.js',
-    color: '#3b82f6',
-    position: [-4.4, 2.0, -151],
   },
   {
     id: 'websites',
@@ -407,8 +334,6 @@ export const SERVICES: ServiceItem[] = [
       'Deploy-ready builds for Vercel or Netlify',
     ],
     stackNote: 'HTML · CSS · JavaScript · React',
-    color: '#60a5fa',
-    position: [0, 2.4, -155.5],
   },
   {
     id: 'dashboards',
@@ -421,8 +346,6 @@ export const SERVICES: ServiceItem[] = [
       'Clean responsive control panels for communities',
     ],
     stackNote: 'Node.js · Express · Supabase',
-    color: '#8b5cf6',
-    position: [4.4, 2.0, -151],
   },
 ];
 
@@ -433,7 +356,6 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     title: 'Learning development',
     description:
       'Starting out with curiosity, learning core software concepts directly from an Android device without a laptop.',
-    zOffset: 0,
   },
   {
     id: 'exploring-python',
@@ -442,7 +364,6 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     description:
       'Working consistently through Python fundamentals, logic building, and problem-solving patterns.',
     highlight: '56% progress',
-    zOffset: -4.5,
   },
   {
     id: 'building-websites',
@@ -450,7 +371,6 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     title: 'Building websites',
     description:
       'Designing responsive interfaces and client-side utilities with HTML, CSS, and JavaScript.',
-    zOffset: -9,
   },
   {
     id: 'discord-bots',
@@ -458,7 +378,6 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     title: 'Creating Discord bots',
     description:
       'Turning automation ideas into interactive Discord bots using Node.js, slash commands, and event handlers.',
-    zOffset: -13.5,
   },
   {
     id: 'backend-experiments',
@@ -466,7 +385,6 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     title: 'Experimenting with backend technologies',
     description:
       'Connecting Express servers and exploring Supabase databases for bot dashboards and full-stack flows.',
-    zOffset: -18,
   },
   {
     id: 'sharing-github',
@@ -474,7 +392,6 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     title: 'Sharing development progress on GitHub',
     description:
       'Publishing open repositories, iterating continuously, and learning in public one commit at a time.',
-    zOffset: -22.5,
   },
 ];
 
@@ -485,8 +402,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: 'Nova-Slayer',
     href: 'https://github.com/Nova-Slayer',
     kind: 'github',
-    color: '#60a5fa',
-    angle: 0,
   },
   {
     id: 'youtube',
@@ -494,8 +409,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@novaslayeryt',
     href: 'https://youtube.com/@novaslayeryt',
     kind: 'youtube',
-    color: '#818cf8',
-    angle: Math.PI / 3,
   },
   {
     id: 'discord',
@@ -503,17 +416,13 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: 'Join Server',
     href: 'https://discord.gg/VTU9XYJeqR',
     kind: 'discord',
-    color: '#8b5cf6',
-    angle: (Math.PI * 2) / 3,
   },
   {
     id: 'email',
     label: 'Email',
-    handle: 'chandansharma35831@gmail.com',
-    href: 'mailto:chandansharma35831@gmail.com',
+    handle: BRAND_PROFILE.email,
+    href: `mailto:${BRAND_PROFILE.email}`,
     kind: 'email',
-    color: '#38bdf8',
-    angle: Math.PI,
   },
   {
     id: 'instagram',
@@ -521,8 +430,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@chandanvx.exe',
     href: 'https://www.instagram.com/chandanvx.exe',
     kind: 'instagram',
-    color: '#a78bfa',
-    angle: (Math.PI * 4) / 3,
   },
   {
     id: 'facebook',
@@ -530,7 +437,5 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: 'chandanvx',
     href: 'https://www.facebook.com/chandanvx',
     kind: 'facebook',
-    color: '#3b82f6',
-    angle: (Math.PI * 5) / 3,
   },
 ];

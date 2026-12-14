@@ -10,7 +10,7 @@ import {
 } from '../../data/portfolioData';
 import { cn } from '../../lib/utils';
 import { ambientAudio } from '../../audio/ambientAudio';
-import { setCameraFocusOffset, worldMotion } from '../../state/worldStore';
+import { setCameraFocusOffset } from '../../state/worldStore';
 import { ObsidianBentoCard } from '../ui/ObsidianBentoCard';
 
 const RING_R = 54;
@@ -45,7 +45,6 @@ export const SkillsSection: React.FC = () => {
 
   const handleSelectSkill = (skill: SkillNode) => {
     setSelectedSkill(skill);
-    worldMotion.hoveredSkillId = skill.id;
     ambientAudio.playSelect();
     setCameraFocusOffset(
       SKILL_CAMERA_OFFSET[skill.id] ?? [0, 0.15, -0.25],
@@ -144,11 +143,7 @@ export const SkillsSection: React.FC = () => {
                           }
                         }}
                         onMouseEnter={() => {
-                          worldMotion.hoveredSkillId = skill.id;
                           ambientAudio.playHover();
-                        }}
-                        onMouseLeave={() => {
-                          worldMotion.hoveredSkillId = null;
                         }}
                         className={cn(
                           'row-hairline-sweep fluid-interactive group flex w-full items-center justify-between border-b border-white/10 py-3.5 text-left last:border-b-0',

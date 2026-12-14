@@ -7,12 +7,10 @@ import * as THREE from 'three';
 export const worldMotion = {
   progress: 0,
   velocity: 0,
-  activeZone: 0,
   entered: false,
   pointerX: 0,
   pointerY: 0,
   hoveredProjectId: null as string | null,
-  hoveredSkillId: null as string | null,
   focusOffset: new THREE.Vector3(0, 0, 0),
   focusTargetOffset: new THREE.Vector3(0, 0, 0),
   focusActive: false,

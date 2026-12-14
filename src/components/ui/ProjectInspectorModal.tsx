@@ -104,8 +104,9 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
     const dialog = dialogRef.current;
     if (dialog?.open) {
       dialog.close();
+    } else {
+      onClose();
     }
-    onClose();
   };
 
   return (

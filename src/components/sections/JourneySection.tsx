@@ -1,5 +1,5 @@
 import React from 'react';
-import { JOURNEY_STEPS } from '../../data/portfolioData';
+import { JOURNEY_STEPS, BRAND_PROFILE } from '../../data/portfolioData';
 import { ObsidianBentoCard } from '../ui/ObsidianBentoCard';
 
 export const JourneySection: React.FC = () => {
@@ -32,7 +32,7 @@ export const JourneySection: React.FC = () => {
             </h2>
           </div>
           <p data-reveal className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400">
-            Growing from mobile curiosity in New Delhi into Discord automation,
+            Growing from mobile curiosity in {BRAND_PROFILE.location.split(',')[0]} into Discord automation,
             backend experiments, and interactive web builds.
           </p>
         </div>

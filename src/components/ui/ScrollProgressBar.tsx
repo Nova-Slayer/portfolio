@@ -29,7 +29,7 @@ export const ScrollProgressBar: React.FC<ScrollProgressBarProps> = ({
         {zone.code}
       </span>
       <span>/</span>
-      <span className="tabular-nums">0{WORLD_ZONES.length}</span>
+      <span className="tabular-nums">{String(WORLD_ZONES.length).padStart(2, '0')}</span>
       <span className="text-zinc-600">—</span>
       <span key={zone.title} className="swiss-panel-enter text-zinc-300">
         {zone.title}

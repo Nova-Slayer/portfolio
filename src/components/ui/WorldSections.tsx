@@ -62,7 +62,6 @@ export const WorldSections: React.FC<WorldSectionsProps> = ({
 
           if (nextZone !== lastZoneRef.current) {
             lastZoneRef.current = nextZone;
-            worldMotion.activeZone = nextZone;
             onZoneChange(nextZone);
             ambientAudio.playZoneShift(nextZone);
           }
