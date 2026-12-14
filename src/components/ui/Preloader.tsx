@@ -71,7 +71,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ visible, reducedMotion }) 
   return (
     <div
       role="status"
-      aria-live="polite"
       aria-label="Loading portfolio"
       className={cn(
         'pointer-events-none fixed inset-0 z-[100] overflow-hidden',

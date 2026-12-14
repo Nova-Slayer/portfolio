@@ -36,12 +36,16 @@ class AmbientAudioEngine {
     return this.ctx;
   }
 
-  private enable(): void {
+  private async enable(): Promise<void> {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     if (ctx.state === 'suspended') {
-      void ctx.resume();
+      try {
+        await ctx.resume();
+      } catch {
+        // Ignore resume failure
+      }
     }
 
     if (!this.masterGain) {

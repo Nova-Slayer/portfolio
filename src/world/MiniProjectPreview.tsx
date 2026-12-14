@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ProjectItem } from '../data/portfolioData';
@@ -6,7 +6,6 @@ import { createLiquidChromeMaterial } from './shaders/liquidChromeShader';
 
 interface MiniProjectPreviewProps {
   kind: ProjectItem['sculpture'];
-  color?: string;
   reducedMotion: boolean;
 }
 
@@ -58,17 +57,35 @@ const MiniSculpture: React.FC<MiniProjectPreviewProps> = ({
 
 const MiniProjectPreview: React.FC<MiniProjectPreviewProps> = ({
   kind,
-  color,
   reducedMotion,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [0, 0.25, 4.0], fov: 40 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'default' }}
-    >
-      <MiniSculpture kind={kind} color={color} reducedMotion={reducedMotion} />
-    </Canvas>
+    <div ref={containerRef} className="h-full w-full">
+      <Canvas
+        dpr={[1, 1.5]}
+        frameloop={inView ? 'always' : 'never'}
+        camera={{ position: [0, 0.25, 4.0], fov: 40 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'default' }}
+      >
+        <MiniSculpture kind={kind} reducedMotion={reducedMotion} />
+      </Canvas>
+    </div>
   );
 };
 

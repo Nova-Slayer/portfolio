@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import type { DeviceCapabilities } from '../lib/utils';
 import { CameraRig } from './CameraRig';
 import { LiquidChromeScene } from './LiquidChromeScene';
@@ -8,12 +8,24 @@ interface NovaWorldCanvasProps {
   capabilities: DeviceCapabilities;
   onWorldReady: () => void;
   onContextLost: () => void;
+  onContextRestored?: () => void;
 }
+
+const WorldReadyProbe: React.FC<{ onReady: () => void }> = ({ onReady }) => {
+  const calledRef = useRef(false);
+  useFrame(() => {
+    if (calledRef.current) return;
+    calledRef.current = true;
+    onReady();
+  });
+  return null;
+};
 
 const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
   capabilities,
   onWorldReady,
   onContextLost,
+  onContextRestored,
 }) => {
   const [hidden, setHidden] = useState(false);
   const unmountedRef = useRef(false);
@@ -57,13 +69,19 @@ const NovaWorldCanvas: React.FC<NovaWorldCanvasProps> = ({
             e.preventDefault();
             onContextLost();
           };
+          const handleRestored = () => {
+            if (unmountedRef.current) return;
+            onContextRestored?.();
+          };
           canvas.addEventListener('webglcontextlost', handleLost);
+          canvas.addEventListener('webglcontextrestored', handleRestored);
           cleanupRef.current = () => {
             canvas.removeEventListener('webglcontextlost', handleLost);
+            canvas.removeEventListener('webglcontextrestored', handleRestored);
           };
-          onWorldReady();
         }}
       >
+        <WorldReadyProbe onReady={onWorldReady} />
         <fogExp2 attach="fog" args={['#030305', 0.022]} />
 
         <CameraRig

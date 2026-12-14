@@ -139,6 +139,7 @@ export function App() {
             capabilities={capabilities}
             onWorldReady={() => setWorldReady(true)}
             onContextLost={() => setContextLost(true)}
+            onContextRestored={() => setContextLost(false)}
           />
         </Suspense>
       ) : (

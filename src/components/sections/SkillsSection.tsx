@@ -116,12 +116,33 @@ export const SkillsSection: React.FC = () => {
                     return (
                       <button
                         key={skill.id}
+                        id={`skill-tab-${skill.id}`}
                         data-stagger-item
                         data-active={isSelected ? 'true' : undefined}
                         type="button"
                         role="tab"
                         aria-selected={isSelected}
+                        aria-controls="skill-panel"
+                        tabIndex={isSelected ? 0 : -1}
                         onClick={() => handleSelectSkill(skill)}
+                        onKeyDown={(e) => {
+                          let nextIdx = -1;
+                          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                            nextIdx = (idx + 1) % SKILL_NODES.length;
+                          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                            nextIdx = (idx - 1 + SKILL_NODES.length) % SKILL_NODES.length;
+                          } else if (e.key === 'Home') {
+                            nextIdx = 0;
+                          } else if (e.key === 'End') {
+                            nextIdx = SKILL_NODES.length - 1;
+                          }
+                          if (nextIdx >= 0) {
+                            e.preventDefault();
+                            const targetSkill = SKILL_NODES[nextIdx];
+                            handleSelectSkill(targetSkill);
+                            document.getElementById(`skill-tab-${targetSkill.id}`)?.focus();
+                          }
+                        }}
                         onMouseEnter={() => {
                           worldMotion.hoveredSkillId = skill.id;
                           ambientAudio.playHover();
@@ -184,8 +205,10 @@ export const SkillsSection: React.FC = () => {
             <div data-scroll-scale className="lg:col-span-7">
               <div data-clip-reveal className="h-full">
                 <ObsidianBentoCard
+                  id="skill-panel"
                   tilt
                   role="tabpanel"
+                  aria-labelledby={`skill-tab-${selectedSkill.id}`}
                   aria-label={`${selectedSkill.name} details`}
                   className="h-full p-6 sm:p-8"
                 >
@@ -446,15 +469,7 @@ export const SkillsSection: React.FC = () => {
                     active={isSelected}
                     className="h-full p-0"
                   >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveService(service);
-                        ambientAudio.playSelect();
-                      }}
-                      onMouseEnter={() => ambientAudio.playHover()}
-                      className="relative flex h-full w-full flex-col justify-between p-6 text-left"
-                    >
+                    <div className="relative flex h-full w-full flex-col justify-between p-6 text-left">
                       {isSelected && (
                         <motion.span
                           layoutId="service-active-line"
@@ -468,9 +483,18 @@ export const SkillsSection: React.FC = () => {
                           <span>{service.index}</span>
                           <span>{service.stackNote}</span>
                         </div>
-                        <h4 className="mt-3 font-display text-xl font-semibold text-zinc-100">
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setActiveService(service);
+                            ambientAudio.playSelect();
+                          }}
+                          onMouseEnter={() => ambientAudio.playHover()}
+                          className="mt-3 block w-full text-left font-display text-xl font-semibold text-zinc-100 transition-colors hover:text-white focus:outline-none focus-visible:underline"
+                        >
                           {service.title}
-                        </h4>
+                        </button>
                         <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                           {service.summary}
                         </p>
@@ -484,7 +508,7 @@ export const SkillsSection: React.FC = () => {
                           </li>
                         ))}
                       </ul>
-                    </button>
+                    </div>
                   </ObsidianBentoCard>
                 </div>
               );

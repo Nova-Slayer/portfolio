@@ -109,19 +109,15 @@ export const LiquidChromeScene: React.FC<LiquidChromeSceneProps> = ({
     return geo;
   }, [particleCount]);
 
-  useEffect(() => {
-    return () => {
-      coreGeo.dispose();
-      lobeGeo.dispose();
-      ringAGeo.dispose();
-      ringBGeo.dispose();
-      particleGeo.dispose();
-      moteSprite?.dispose();
-      coreMat.dispose();
-      lobeMat.dispose();
-      ringMat.dispose();
-    };
-  }, [coreGeo, lobeGeo, ringAGeo, ringBGeo, particleGeo, moteSprite, coreMat, lobeMat, ringMat]);
+  useEffect(() => () => coreGeo.dispose(), [coreGeo]);
+  useEffect(() => () => lobeGeo.dispose(), [lobeGeo]);
+  useEffect(() => () => ringAGeo.dispose(), [ringAGeo]);
+  useEffect(() => () => ringBGeo.dispose(), [ringBGeo]);
+  useEffect(() => () => particleGeo.dispose(), [particleGeo]);
+  useEffect(() => () => { moteSprite?.dispose(); }, [moteSprite]);
+  useEffect(() => () => coreMat.dispose(), [coreMat]);
+  useEffect(() => () => lobeMat.dispose(), [lobeMat]);
+  useEffect(() => () => ringMat.dispose(), [ringMat]);
 
   const smoothedProgress = useRef(0);
   const smoothedSplit = useRef(0);

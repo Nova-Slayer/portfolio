@@ -180,9 +180,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       as="article"
                       tilt
                       active={isSelected}
-                      onMouseEnter={() => handleFocusProject(project)}
+                      onClick={() => handleFocusProject(project)}
                       onMouseLeave={() => {
                         worldMotion.hoveredProjectId = null;
+                        setCameraFocusOffset(null);
                       }}
                       className="h-full p-6"
                     >
@@ -329,7 +330,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     >
                       <MiniProjectPreview
                         kind={activeProject.sculpture}
-                        color={activeProject.accentColor}
                         reducedMotion={reducedMotion}
                       />
                     </Suspense>

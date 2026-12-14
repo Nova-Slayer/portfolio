@@ -49,22 +49,41 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ enabled }) => {
       targetX = e.clientX;
       targetY = e.clientY;
       visible = true;
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      hoveringInteractive = Boolean(el?.closest('a, button, [role="button"], summary'));
+      schedule();
+    };
+
+    const onPointerOver = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const target = e.target instanceof Element ? e.target : null;
+      hoveringInteractive = Boolean(target?.closest('a, button, [role="button"], summary'));
+      schedule();
+    };
+
+    const onPointerOut = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const related = e.relatedTarget instanceof Element ? e.relatedTarget : null;
+      hoveringInteractive = Boolean(related?.closest('a, button, [role="button"], summary'));
       schedule();
     };
 
     const onLeave = () => {
       visible = false;
+      hoveringInteractive = false;
       schedule();
     };
 
+    document.body.classList.add('custom-cursor-active');
     window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerover', onPointerOver, { passive: true });
+    document.addEventListener('pointerout', onPointerOut, { passive: true });
     document.addEventListener('pointerleave', onLeave);
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      document.body.classList.remove('custom-cursor-active');
       window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerover', onPointerOver);
+      document.removeEventListener('pointerout', onPointerOut);
       document.removeEventListener('pointerleave', onLeave);
     };
   }, [enabled]);

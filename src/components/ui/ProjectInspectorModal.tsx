@@ -152,7 +152,6 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                 >
                   <MiniProjectPreview
                     kind={project.sculpture}
-                    color={project.accentColor}
                     reducedMotion={reducedMotion}
                   />
                 </Suspense>

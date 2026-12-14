@@ -36,12 +36,18 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const firstNavBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
+    const focusTimer = window.setTimeout(() => {
+      firstNavBtnRef.current?.focus();
+    }, 30);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenuOpen(false);
+        toggleBtnRef.current?.focus();
       }
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -52,6 +58,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => {
+      window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown, true);
     };
@@ -149,6 +156,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           </button>
 
           <button
+            ref={toggleBtnRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
@@ -173,11 +181,12 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             className="pointer-events-auto border-t border-white/10 bg-[#050507]/95 px-4 py-4 md:hidden"
           >
             <div className="flex flex-col divide-y divide-white/[0.06]">
-              {NAV_ITEMS.map((item) => {
+              {NAV_ITEMS.map((item, idx) => {
                 const isCurrent = activeZone === item.zoneIndex;
                 return (
                   <button
                     key={item.id}
+                    ref={idx === 0 ? firstNavBtnRef : undefined}
                     type="button"
                     onClick={() => handleNavigate(item.id)}
                     className={cn(
