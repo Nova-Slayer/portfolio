@@ -27,6 +27,11 @@ export interface TechNode {
 
 export type ProjectGroup = 'utilities' | 'security' | 'web';
 
+export interface ProjectMetric {
+  label: string;
+  value: string;
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -34,11 +39,15 @@ export interface ProjectItem {
   category: string;
   group: ProjectGroup;
   status: string;
+  featured?: boolean;
   description: string;
   details: string;
+  highlights?: string[];
+  metrics?: ProjectMetric[];
   technologies: string[];
   githubUrl?: string;
   liveUrl?: string;
+  releaseUrl?: string;
   accentColor: string;
   sculpture: 'bot-core' | 'pocket-cubes' | 'cyber-shield' | 'spatial-frame' | 'store-towers' | 'builder-forge';
 }
@@ -250,31 +259,54 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Offline Developer Instrument OS',
     group: 'utilities',
     status: 'Live',
+    featured: true,
     description:
-      'A tactile, zero-lag developer instrument OS with 150 local-first utilities, Spotlight command palette, and an Android APK release.',
+      'A tactile, zero-lag developer instrument OS with 150 local-first utilities, ⌘K Spotlight palette, and an Android APK release.',
     details:
-      'Offline-first PWA (nullkit-v3) featuring a multi-view app shell (Home, Tools, Saved, Sets, Log, Prefs), 4 surface tones, 3 catalog views, Instrument Studio Sheet, and keyboard-first ⌘K / Ctrl+K navigation.',
-    technologies: ['JavaScript', 'PWA', 'Offline-first', 'Android'],
+      'Offline-first PWA (nullkit-v3) featuring a 6-view app shell (Home, Tools, Saved, Sets, Log, Prefs), 4 Obsidian-to-OLED surface tones, 3 catalog views, Instrument Studio Sheet, and zero-FOUC theme persistence.',
+    highlights: [
+      '150 offline developer instruments across formatting, crypto, web & math',
+      'Multi-view shell with ⌘K Spotlight palette & Instrument Studio Sheet',
+      'Pre-paint 4-tone surface system + native Android APK release',
+    ],
+    metrics: [
+      { label: 'Instruments', value: '150 Tools' },
+      { label: 'Runtime', value: 'Offline PWA' },
+      { label: 'Mobile', value: 'Android APK' },
+    ],
+    technologies: ['JavaScript', 'Offline PWA', 'Service Worker', 'Android APK'],
     githubUrl: 'https://github.com/Nova-Slayer/DevPocket',
     liveUrl: 'https://nullkit.web.app',
-    accentColor: '#60a5fa',
+    releaseUrl: 'https://github.com/Nova-Slayer/DevPocket/releases',
+    accentColor: '#9bb4ff',
     sculpture: 'pocket-cubes',
   },
   {
-    id: 'veltrix-studio',
+    id: 'monolith-studio',
     index: '02',
-    name: 'Veltrix Studio',
-    category: 'Full-Stack Web Studio',
+    name: 'Monolith Studio',
+    category: 'Workspace & Client Portal',
     group: 'web',
     status: 'Live',
+    featured: true,
     description:
-      'A modern full-stack web studio platform built with React 18, TypeScript, Tailwind CSS, and Supabase.',
+      'Tactile precision workspace and client portal for tracking projects, tasks, live shareable progress links, notes, and focus sessions.',
     details:
-      'Engineered with a clean TypeScript + Vite frontend, Tailwind styling, and Supabase backend integration for auth, policies, and cloud data.',
+      'Built with React 18, TypeScript, Tailwind CSS, TanStack Query, and Supabase Auth & database policies—combining project dashboards, calendars, Markdown notes, habits, focus timers, and public client portals.',
+    highlights: [
+      'Unified workspace for projects, tasks, notes, calendar & focus rounds',
+      'Shareable public project progress links for direct client review',
+      'Supabase authentication, access rules & customizable density/theme',
+    ],
+    metrics: [
+      { label: 'Core', value: 'Client Portal' },
+      { label: 'Backend', value: 'Supabase' },
+      { label: 'Stack', value: 'React 18 + TS' },
+    ],
     technologies: ['React 18', 'TypeScript', 'Tailwind', 'Supabase'],
     githubUrl: 'https://github.com/Nova-Slayer/Monolith-Studio',
     liveUrl: 'https://monolithio.web.app',
-    accentColor: '#a78bfa',
+    accentColor: '#b4a7ff',
     sculpture: 'builder-forge',
   },
   {
@@ -287,27 +319,45 @@ export const PROJECTS: ProjectItem[] = [
     description:
       'A browser-based security toolkit for hashing, JWT inspection, encoding and network calculations.',
     details:
-      'Runs entirely in the browser with client-side cryptography primitives, token structure inspection, encoding helpers, and subnet calculation tools.',
+      'Runs entirely in the browser with client-side cryptography primitives, token structure inspection, encoding helpers, and IPv4 subnet calculation tools.',
+    highlights: [
+      'Zero-backend hashing, Base64/URL encoding & JWT header/payload inspection',
+      'Fast IPv4 subnet & network range calculations in pure browser JS',
+    ],
+    metrics: [
+      { label: 'Privacy', value: '100% Local' },
+      { label: 'Focus', value: 'Crypto & Net' },
+      { label: 'Engine', value: 'WebCrypto' },
+    ],
     technologies: ['HTML', 'CSS', 'JavaScript'],
     githubUrl: 'https://github.com/Nova-Slayer/cyberlab',
-    accentColor: '#38bdf8',
+    accentColor: '#8cb8ff',
     sculpture: 'cyber-shield',
   },
   {
     id: 'portfolio',
     index: '04',
     name: 'Portfolio',
-    category: 'Interactive Web Architecture',
+    category: 'Interactive 3D Web Architecture',
     group: 'web',
     status: 'Live',
     description:
-      'A personal home on the web for collecting experiments, projects and the progress behind them.',
+      'A personal home on the web for collecting experiments, projects and the 3D engineering behind them.',
     details:
-      'Interactive web portfolio bringing together projects, technical exploration, and responsive 3D geometry built around mobile and desktop browsers.',
-    technologies: ['TypeScript', 'React', 'Three.js'],
+      'Interactive web portfolio combining React 19, Three.js custom GLSL liquid-chrome shaders, GSAP scroll choreography, and responsive mobile-first optimization.',
+    highlights: [
+      'Scroll-driven GSAP camera rig with custom GLSL liquid-chrome sculpture',
+      'Accessible top-layer project inspector & subtle spatial WebAudio cues',
+    ],
+    metrics: [
+      { label: '3D Engine', value: 'Three.js + R3F' },
+      { label: 'Motion', value: 'GSAP 60fps' },
+      { label: 'Surface', value: 'Liquid Chrome' },
+    ],
+    technologies: ['TypeScript', 'React', 'Three.js', 'GSAP'],
     githubUrl: 'https://github.com/Nova-Slayer/portfolio',
     liveUrl: 'https://nvsl.web.app',
-    accentColor: '#8b5cf6',
+    accentColor: '#c4c9d8',
     sculpture: 'spatial-frame',
   },
   {
@@ -320,10 +370,19 @@ export const PROJECTS: ProjectItem[] = [
     description:
       'A discovery platform for Discord bots, focused on clean frontend architecture and user experience.',
     details:
-      'Designed around structured bot browsing, clear visual hierarchy, and responsive layout patterns for Discord communities.',
+      'Designed around structured bot browsing, clear visual hierarchy, and responsive layout patterns built specifically for Discord communities.',
+    highlights: [
+      'Structured category browsing & clean card hierarchy for community bots',
+      'Responsive navigation patterns tuned for mobile & desktop Discord users',
+    ],
+    metrics: [
+      { label: 'Focus', value: 'Discovery UI' },
+      { label: 'Domain', value: 'Discord' },
+      { label: 'Layout', value: 'Responsive' },
+    ],
     technologies: ['Frontend', 'Discord'],
     githubUrl: 'https://github.com/Nova-Slayer/Discord-Bot-Store-Advanced',
-    accentColor: '#818cf8',
+    accentColor: '#9fb0ff',
     sculpture: 'store-towers',
   },
 ];

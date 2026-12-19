@@ -14,12 +14,23 @@ const MiniSculpture: React.FC<MiniProjectPreviewProps> = ({
   reducedMotion,
 }) => {
   const ref = useRef<THREE.Group>(null);
+  const scaleRef = useRef(0.84);
   const curvedMorph = kind === 'bot-core' || kind === 'spatial-frame' || kind === 'builder-forge';
+  const targetAccentMix =
+    kind === 'builder-forge' || kind === 'spatial-frame' ? 0.65 : 0.2;
+
   const chromeMat = useMemo(
     () => createLiquidChromeMaterial(curvedMorph ? 0.065 : 0),
     [curvedMorph]
   );
   const ringMat = useMemo(() => createLiquidChromeMaterial(0), []);
+
+  useEffect(() => {
+    scaleRef.current = reducedMotion ? 1 : 0.8;
+    if (ref.current && !reducedMotion) {
+      ref.current.rotation.y += 0.45;
+    }
+  }, [kind, reducedMotion]);
 
   useEffect(() => {
     return () => {
@@ -33,9 +44,21 @@ const MiniSculpture: React.FC<MiniProjectPreviewProps> = ({
     const t = reducedMotion ? 0 : state.clock.elapsedTime;
     chromeMat.uniforms.uTime.value = t;
     ringMat.uniforms.uTime.value = t;
-    if (!ref.current || reducedMotion) return;
-    ref.current.rotation.y += dt * 0.55;
-    ref.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.6) * 0.14;
+    chromeMat.uniforms.uAccentMix.value = THREE.MathUtils.damp(
+      chromeMat.uniforms.uAccentMix.value,
+      targetAccentMix,
+      5,
+      dt
+    );
+
+    if (!ref.current) return;
+    scaleRef.current = THREE.MathUtils.damp(scaleRef.current, 1, 7.5, dt);
+    ref.current.scale.setScalar(scaleRef.current);
+
+    if (reducedMotion) return;
+    ref.current.rotation.y += dt * 0.52;
+    ref.current.rotation.x = Math.sin(t * 0.65) * 0.14;
+    ref.current.rotation.z = Math.cos(t * 0.45) * 0.06;
   });
 
   return (

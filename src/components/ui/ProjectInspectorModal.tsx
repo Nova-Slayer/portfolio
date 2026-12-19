@@ -176,6 +176,34 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                   {project.details}
                 </p>
 
+                {project.metrics && project.metrics.length > 0 && (
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    {project.metrics.map((metric) => (
+                      <div
+                        key={metric.label}
+                        className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2"
+                      >
+                        <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-500">
+                          {metric.label}
+                        </div>
+                        <div className="mt-0.5 text-xs font-medium text-zinc-100">
+                          {metric.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {project.highlights && project.highlights.length > 0 && (
+                  <ul className="mt-4 space-y-1.5 border-l border-white/15 pl-3">
+                    {project.highlights.map((item) => (
+                      <li key={item} className="text-xs leading-relaxed text-zinc-300">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 <div className="mt-5">
                   <h3 className="font-mono text-[0.68rem] tracking-[0.2em] text-zinc-500 uppercase">
                     Technology Stack
@@ -184,7 +212,7 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                     {project.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="border border-white/12 px-2.5 py-1 font-mono text-xs text-zinc-300"
+                        className="rounded-full border border-white/12 bg-white/[0.02] px-2.5 py-0.5 font-mono text-[11px] text-zinc-300"
                       >
                         {tech}
                       </span>
@@ -193,28 +221,40 @@ export const ProjectInspectorModal: React.FC<ProjectInspectorModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
-                {project.githubUrl && (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 font-mono text-xs font-semibold text-zinc-950 transition-colors hover:bg-white"
-                  >
-                    <GitHubMark className="h-4 w-4" />
-                    <span>GitHub Repository</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-
+              <div className="flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-mono text-xs font-medium text-zinc-100 transition-colors hover:border-white/60 hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 font-mono text-xs font-semibold text-zinc-950 transition-colors hover:bg-white"
                   >
                     <span>Live Demo</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-mono text-xs font-medium text-zinc-100 transition-colors hover:border-white/55 hover:text-white"
+                  >
+                    <GitHubMark className="h-4 w-4" />
+                    <span>GitHub</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+
+                {project.releaseUrl && (
+                  <a
+                    href={project.releaseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-2 font-mono text-xs text-zinc-200 transition-colors hover:border-white/45 hover:text-white"
+                  >
+                    <span>Android APK</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 )}
